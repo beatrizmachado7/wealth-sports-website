@@ -1,0 +1,33 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import { marked } from 'marked';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import AthleteCard from '../components/AthleteCard.astro';
+import { getAthletes } from '../lib/content';
+import { t, route, newsPath, fmtDate, type Lang } from '../i18n';
+const { item, lang } = Astro.props as { item: CollectionEntry<'noticias'>; lang: Lang };
+const en = lang === 'en';
+const ui = t(lang).newsPage;
+const d = item.data;
+const title = en && d.titleEn ? d.titleEn : d.title;
+const excerpt = en && d.excerptEn ? d.excerptEn : d.excerpt;
+const { Content } = await render(item);
+const bodyEn = en && d.bodyEn ? await marked.parse(d.bodyEn) : '';
+const athletes = await getAthletes();
+const linked = athletes.filter((a) => d.athletes.includes(a.id));
+const cover = d.cover ?? linked[0]?.data.photo;
+const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: title, datePublished: d.date.toISOString(), description: excerpt, inLanguage: en ? 'en' : 'pt-PT', publisher: { '@id': `${Astro.site}#organization` }, ...(cover ? { image: new URL((await getImage({ src: cover, width: 1200, format: 'jpg' })).src, Astro.site).href } : {}) };
+---
+<Base lang={lang} alt={newsPath(en ? 'pt' : 'en', item.id)} title={title} description={excerpt} image={cover} type="article" jsonLd={ld}>
+  <PageHero top={title} compact long edge="light">
+    <div class="article-meta"><time datetime={d.date.toISOString()}>{fmtDate(lang, d.date)}</time>{d.sourceUrl && <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.source}: {d.sourceName ?? '—'}</a>}</div>
+  </PageHero>
+  <section class="section section--light"><div class="shell">
+    <div class="article-layout">{d.cover && <figure class="article-cover"><Picture src={d.cover} alt={title} formats={['webp']} widths={[480, 900, 1350, d.cover.width]} sizes="(max-width:900px) 92vw, 40vw" quality={88} /></figure>}
+    <div class="prose"><p><strong>{excerpt}</strong></p>{en && bodyEn ? <Fragment set:html={bodyEn} /> : <Content />}</div></div>
+    {linked.length > 0 && <div class="athlete-grid" style="margin-top:60px">{linked.map((a) => <AthleteCard athlete={a} index={athletes.indexOf(a)} lang={lang} />)}</div>}
+    <p style="margin-top:50px"><a class="text-link" href={route(lang, 'news')}>{ui.all}</a></p>
+  </div></section>
+</Base>

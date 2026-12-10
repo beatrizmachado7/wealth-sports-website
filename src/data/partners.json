@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "name": "FLATY", "logo": "/parceiros/partner-1.png", "url": "", "replace": true },
+    { "name": "THEDOORS", "logo": "/parceiros/partner-2.png", "url": "", "replace": true },
+    { "name": "My House", "logo": "/parceiros/partner-3.png", "url": "", "replace": true },
+    { "name": "Property", "logo": "/parceiros/partner-4.png", "url": "", "replace": true },
+    { "name": "HumanShelter", "logo": "/parceiros/partner-5.png", "url": "", "replace": true }
+  ]
+}

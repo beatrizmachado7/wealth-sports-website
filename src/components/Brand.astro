@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/wealth-logo-gold.png';
+import badge from '../assets/brand/wealth-badge.png';
+/** Logótipo oficial (versão dourada do perfil de Instagram @wealth_sports) */
+const { large = false } = Astro.props;
+---
+{large ? (
+  <span class="brand brand-large"><Image src={badge} alt="Wealth Sports Management" class="brand-badge" width={150} densities={[1, 2]} loading="lazy" /></span>
+) : (
+  <span class="brand"><Image src={logo} alt="Wealth Sports Management" class="brand-logo" height={44} densities={[1, 2]} loading="eager" /></span>
+)}

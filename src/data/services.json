@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "gestao-de-carreiras",
+      "title": "Gestão de Carreiras",
+      "tag": "Planeamento",
+      "description": "Planeamento individualizado e suporte estratégico contínuo para potenciar o percurso desportivo de cada atleta.",
+      "titleEn": "Career Management",
+      "tagEn": "Planning",
+      "descriptionEn": "Individual planning and continuous strategic support to boost each athlete's sporting career."
+    },
+    {
+      "id": "negociacao-de-contratos",
+      "title": "Negociação de Contratos",
+      "tag": "Representação",
+      "description": "Representação ativa em negociações com clubes e marcas, assegurando visibilidade e valorização.",
+      "titleEn": "Contract Negotiation",
+      "tagEn": "Representation",
+      "descriptionEn": "Active representation in negotiations with clubs and brands, ensuring visibility and value."
+    },
+    {
+      "id": "marketing-e-imagem",
+      "title": "Marketing e Imagem",
+      "tag": "Posicionamento",
+      "description": "Trabalhamos a imagem do atleta nas redes sociais, media e com marcas, fortalecendo a sua presença e valorização.",
+      "titleEn": "Marketing & Image",
+      "tagEn": "Positioning",
+      "descriptionEn": "We build the athlete's image across social media, the press and with brands, strengthening their presence and value."
+    },
+    {
+      "id": "apoio-juridico-e-financeiro",
+      "title": "Apoio Jurídico e Financeiro",
+      "tag": "Proteção",
+      "description": "Consultoria jurídica e financeira especializada, assegurando que o futuro do atleta está protegido com visão e responsabilidade.",
+      "titleEn": "Legal & Financial Support",
+      "tagEn": "Protection",
+      "descriptionEn": "Specialised legal and financial advice, ensuring the athlete's future is protected with vision and responsibility."
+    },
+    {
+      "id": "consultoria-de-performance",
+      "title": "Consultoria de Performance",
+      "tag": "Evolução",
+      "description": "Garantimos o acesso a especialistas em treino, nutrição e psicologia para maximizar o rendimento.",
+      "titleEn": "Performance Consulting",
+      "tagEn": "Development",
+      "descriptionEn": "We provide access to specialists in training, nutrition and psychology to maximise performance."
+    },
+    {
+      "id": "scouting-e-recrutamento",
+      "title": "Scouting e Recrutamento",
+      "tag": "Desenvolvimento",
+      "description": "Identificamos atletas promissores e acompanhamos o seu desenvolvimento rumo a uma carreira profissional de sucesso.",
+      "titleEn": "Scouting & Recruitment",
+      "tagEn": "Growth",
+      "descriptionEn": "We identify promising athletes and support their development towards a successful professional career."
+    }
+  ]
+}

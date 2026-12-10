@@ -1,0 +1,10 @@
+---
+import { t, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang).video;
+---
+<dialog id="video-dialog" class="video-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title">{ui.dialog}</h2><button type="button" id="dialog-close" class="dialog-close" aria-label={ui.close}>✕</button></div>
+  <div class="dialog-media" id="dialog-media"></div>
+  <div class="dialog-foot"><div><p id="dialog-note"></p><p class="dialog-consent">{ui.consent}</p></div><a id="dialog-external" href="#" target="_blank" rel="noopener noreferrer">{ui.external}</a></div>
+</dialog>

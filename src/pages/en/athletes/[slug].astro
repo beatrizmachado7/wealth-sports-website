@@ -1,0 +1,10 @@
+---
+import View from '../../../views/Athlete.astro';
+import { getAthletes } from '../../../lib/content';
+export async function getStaticPaths() {
+  const athletes = await getAthletes();
+  return athletes.map((athlete) => ({ params: { slug: athlete.id }, props: { athlete, athletes } }));
+}
+const { athlete, athletes } = Astro.props;
+---
+<View lang="en" athlete={athlete} athletes={athletes} />

@@ -1,0 +1,9 @@
+---
+interface Props { title: string; text?: string; dark?: boolean }
+const { title, text } = Astro.props;
+---
+<div class="section-bar" data-reveal>
+  <div><h2 class="display" set:html={title} /></div>
+  {text && <p>{text}</p>}
+  <slot />
+</div>

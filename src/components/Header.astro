@@ -1,0 +1,33 @@
+---
+import Brand from './Brand.astro';
+import SocialIcons from './SocialIcons.astro';
+import { t, route, type Lang } from '../i18n';
+interface Props { lang: Lang; alt: string }
+const { lang, alt } = Astro.props;
+const ui = t(lang);
+const path = Astro.url.pathname;
+const nav = (['home', 'athletes', 'about', 'services', 'team', 'news'] as const).map((k) => ({ href: route(lang, k), label: ui.nav[k] }));
+const home = route(lang, 'home');
+const isActive = (href: string) => (href === home ? path === home : path.startsWith(href));
+---
+<header class="site-header" id="site-header">
+  <div class="shell header-inner">
+    <a href={home} aria-label={ui.homeLabel}><Brand /></a>
+    <nav class="desktop-nav" aria-label={ui.navMain}>
+      {nav.map((n) => <a href={n.href} class:list={{ active: isActive(n.href) }} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="header-actions">
+      <SocialIcons label={ui.social} class="header-social" />
+      <a class="lang-switch" href={alt} hreflang={lang === 'pt' ? 'en' : 'pt-PT'} lang={lang === 'pt' ? 'en' : 'pt-PT'} aria-label={`${ui.langSwitch}: ${ui.langOther}`}>
+        <span aria-current="true" class="lang-on">{lang.toUpperCase()}</span><span aria-hidden="true">/</span><span>{ui.langOtherShort}</span>
+      </a>
+      <a class="header-contact" href={route(lang, 'contact')}>{ui.contactCta}</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label={ui.openMenu} data-label-open={ui.openMenu} data-label-close={ui.closeMenu} aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" aria-label={ui.navMobile} hidden>
+    {nav.map((n) => <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
+    <a class="mobile-menu-contact" href={route(lang, 'contact')}>{ui.nav.contact}</a>
+    <div class="mobile-menu-foot"><SocialIcons label={ui.social} /><a href={alt} class="lang-switch">{ui.langOther}</a></div>
+  </nav>
+</header>

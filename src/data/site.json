@@ -1,0 +1,63 @@
+{
+  "name": "Wealth Sports Management",
+  "legalName": "WEALTH SPORTS MANAGEMENT, LDA",
+  "nif": "516081942",
+  "tagline": "Gerimos talentos, impulsionamos carreiras",
+  "description": "Agência de gestão de carreiras e representação de futebolistas e treinadores. Gerimos talentos, impulsionamos carreiras.",
+  "email": "info@wealthsports.pt",
+  "phone": "+351 962 802 138",
+  "phoneHref": "+351962802138",
+  "address": {
+    "street": "Praça 25 de Abril 66, 1.º Esq.",
+    "postalCode": "2460-018",
+    "city": "Alcobaça",
+    "country": "Portugal"
+  },
+  "presence": [
+    {
+      "city": "Lisboa · Porto",
+      "country": "Portugal"
+    },
+    {
+      "city": "São Paulo",
+      "country": "Brasil"
+    },
+    {
+      "city": "Toronto",
+      "country": "Canadá"
+    }
+  ],
+  "social": {
+    "instagram": "https://www.instagram.com/wealth_sports/",
+    "youtube": "https://www.youtube.com/@WealthsportsPT",
+    "facebook": "https://www.facebook.com/WealthSports/",
+    "linkedin": "https://pt.linkedin.com/company/wealth-sports-management"
+  },
+  "transfermarkt": "https://www.transfermarkt.pt/wealth-sports-management/beraterfirma/berater/7165",
+  "home": {
+    "heroAthlete": "arnas-voitinovicius",
+    "heroText": "Estratégia, proximidade e visão de longo prazo para levar cada atleta mais longe.",
+    "aboutTitle": "A paixão pelo desporto e pela gestão de talento",
+    "aboutText": "Pomos o atleta no centro de tudo e acompanhamo-lo em cada etapa da carreira, do primeiro contrato aos grandes palcos.",
+    "aboutText2": "O sucesso constrói-se com planeamento, dedicação e apoio constante. Cada decisão é tomada com visão e propósito."
+  },
+  "ceoQuote": {
+    "title": "O melhor esforço para todos os nossos clientes",
+    "text": "Na Wealth Sports Management, cada cliente recebe uma dedicação total, com soluções pensadas à medida das suas necessidades. Com profissionalismo, empenho e proximidade, garantimos um acompanhamento contínuo e eficaz, sempre com foco nos melhores resultados, dentro e fora do campo.",
+    "author": "Pedro Maia, CEO"
+  },
+  "en": {
+    "tagline": "We manage talent, we drive careers",
+    "description": "Career management and representation agency for football players and coaches. We manage talent, we drive careers.",
+    "heroText": "Strategy, closeness and a long-term vision to take every athlete further.",
+    "aboutTitle": "A passion for sport and talent management",
+    "aboutText": "We put the athlete at the centre of everything and stand by them at every stage of their career, from the first contract to the biggest stages.",
+    "aboutText2": "Success is built on planning, dedication and constant support. Every decision is made with vision and purpose.",
+    "ceoQuote": {
+      "title": "Our best effort for every client",
+      "text": "At Wealth Sports Management, every client receives our full dedication, with solutions tailored to their needs. With professionalism, commitment and closeness, we guarantee continuous and effective support, always focused on the best results, on and off the pitch.",
+      "author": "Pedro Maia, CEO"
+    }
+  },
+  "youtubeChannelId": "UCyzBFegWAiTMd1f91dgl9Sg"
+}

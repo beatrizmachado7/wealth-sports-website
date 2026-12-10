@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+import heroBg from '../assets/uploads/agencia/antonio-germano-jogo.jpg';
+import { t, route, tCountry, tCity, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const en = lang === 'en';
+const ui = t(lang).contactPage;
+---
+<Base lang={lang} alt={route(en ? 'pt' : 'en', 'contact')} title={t(lang).nav.contact} description={`${ui.desc} ${site.email} · ${site.phone} · ${site.address.street}, ${site.address.postalCode} ${site.address.city}.`}>
+  <PageHero bg={heroBg} edge="dark" top={ui.title} bottom={ui.accent} compact description={ui.text} />
+  <section class="section section--dim"><div class="shell contact-layout">
+    <div class="contact-details">
+      <h2 set:html={ui.heading} />
+      <p>{ui.intro}</p>
+      <div class="contact-data">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        <address>{site.legalName}<br />{site.address.street}<br />{site.address.postalCode} {site.address.city}, {tCountry(lang, site.address.country)}</address>
+        <span>{site.presence.map((p) => `${tCity(lang, p.city)} (${tCountry(lang, p.country)})`).join(' · ')}</span>
+      </div>
+    </div>
+    <form id="contact-form" class="contact-form" name="contacto" method="POST" action={route(lang, 'thanks')} data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="contacto" />
+      <input type="hidden" name="idioma" value={lang} />
+      <p class="hp-field" aria-hidden="true"><label>{ui.honeypot} <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <h3>{ui.formTitle}</h3>
+      <div class="form-grid">
+        <div class="form-field"><label for="contact-name">{ui.name} *</label><input id="contact-name" name="nome" required maxlength="120" autocomplete="name" placeholder={ui.namePh} aria-describedby="err-nome" /><span class="field-error" id="err-nome"></span></div>
+        <div class="form-field"><label for="contact-email">{ui.email} *</label><input id="contact-email" type="email" name="email" required maxlength="200" autocomplete="email" placeholder={lang === 'en' ? 'name@example.com' : 'nome@exemplo.pt'} aria-describedby="err-email" /><span class="field-error" id="err-email"></span></div>
+        <div class="form-field"><label for="contact-type">{ui.subject}</label><select id="contact-type" name="assunto">{ui.subjects.map((s) => <option>{s}</option>)}</select></div>
+        <div class="form-field"><label for="contact-phone">{ui.phone}</label><input id="contact-phone" type="tel" name="telefone" placeholder="+351 ..." autocomplete="tel" maxlength="40" pattern="[0-9+()\s.\-]{6,40}" aria-describedby="err-telefone" /><span class="field-error" id="err-telefone"></span></div>
+        <div class="form-field full"><label for="contact-message">{ui.message} *</label><textarea id="contact-message" name="mensagem" required minlength="10" maxlength="3500" placeholder={ui.messagePh} aria-describedby="err-mensagem"></textarea><span class="field-error" id="err-mensagem"></span></div>
+      </div>
+      <label class="consent"><input type="checkbox" name="consentimento" value="sim" required aria-describedby="err-consentimento" /><span>{ui.consent[0]} <a href={route(lang, 'privacy')} target="_blank">{ui.consent[1]}</a> {ui.consent[2]} *</span></label>
+      <span class="field-error" id="err-consentimento"></span>
+      <button type="submit" class="action ink">{ui.send}</button>
+      <div class="form-status" id="form-status" role="status" aria-live="polite" hidden></div>
+      <p class="form-help">{ui.help}</p>
+    </form>
+  </div></section>
+</Base>

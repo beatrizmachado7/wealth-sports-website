@@ -1,0 +1,7 @@
+---
+import { Image } from 'astro:assets';
+import pixel from '../assets/brand/overlays/pixel-bottom.png';
+/** tone: 'light' quando a secção seguinte é clara (#F4F4F4); 'dark' quando é escura (padrão subtil) */
+const { tone = 'light' } = Astro.props;
+---
+<div class:list={['pixel-edge', `pixel-edge--${tone}`]} aria-hidden="true"><Image src={pixel} alt="" widths={[760, 1520]} sizes="(max-width:700px) 70vw, 46vw" loading="lazy" /></div>

@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import AthleteCard from '../components/AthleteCard.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import { GROUPS } from '../content.config';
+import { getAthletes, pad } from '../lib/content';
+import { t, route, tGroup, type Lang } from '../i18n';
+import heroBg from '../assets/uploads/agencia/kristupas-liutvinas-jogo.jpg';
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang).roster;
+const athletes = await getAthletes();
+const groups = ['Todos', ...GROUPS];
+const PAGE = 12;
+---
+<Base lang={lang} alt={route(lang === 'pt' ? 'en' : 'pt', 'athletes')} title={t(lang).nav.athletes} description={lang === 'en' ? `Meet the ${athletes.length} athletes represented by Wealth Sports Management: profiles, clubs, positions and highlight videos.` : `Conheça os ${athletes.length} atletas representados pela Wealth Sports Management: percurso, clubes, posições e vídeos de jogo.`}>
+  <PageHero bg={heroBg} top={ui.title} bottom={ui.accent} number={pad(athletes.length)} description={ui.text} />
+  <section class="filters-bar"><div class="shell filter-content">
+    <div class="filter-pills" role="group" aria-label={ui.filter}>
+      {groups.map((g, i) => <button type="button" data-filter-group={g} class:list={['filter-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}>{tGroup(lang, g)}</button>)}
+    </div>
+    <div class="filter-tools">
+      <label class="filter-search"><span class="sr-only">{ui.search}</span><input id="athlete-search" type="search" placeholder={ui.searchPh} autocomplete="off" /><button type="button" id="clear-search" aria-label={ui.clear}>✕</button></label>
+      <label><span class="sr-only">{ui.sort}</span><select id="athlete-sort"><option value="default">{ui.sortFeatured}</option><option value="az">{ui.sortAz}</option><option value="za">{ui.sortZa}</option></select></label>
+    </div>
+  </div></section>
+  <section class="roster-section"><div class="shell">
+    <div class="roster-meta"><span id="roster-count" aria-live="polite">{ui.countInit(athletes.length)}</span><span>{ui.meta}</span></div>
+    <div class="athlete-grid" data-roster-grid data-page-size={PAGE}>
+      {athletes.map((a, i) => <AthleteCard athlete={a} index={i} lang={lang} eager={i < 4} />)}
+    </div>
+    <div class="no-results" id="no-results" hidden><h3>{ui.noResults}</h3><p>{ui.noResultsText}</p><button type="button" class="action ink" id="reset-search">{ui.reset}</button></div>
+    <div class="roster-load"><button type="button" id="load-more" class="action ink" hidden>{ui.more}</button></div>
+  </div></section>
+  <ClosingCta lang={lang} />
+</Base>

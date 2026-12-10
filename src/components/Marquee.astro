@@ -1,0 +1,6 @@
+---
+import { t, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const phrase = t(lang).marquee;
+---
+<div class="marquee" aria-hidden="true"><div class="marquee-content">{Array.from({ length: 8 }).map(() => <><span class="marquee-word">{phrase}</span><span class="marquee-diamond"></span></>)}</div></div>

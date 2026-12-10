@@ -1,0 +1,17 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { t, route, type Lang } from '../i18n';
+const { lang, which } = Astro.props as { lang: Lang; which: 'privacy' | 'cookies' };
+const ui = t(lang).legal;
+const id = lang === 'en' ? `${which}-en` : which === 'privacy' ? 'privacidade' : 'cookies';
+const page = (await getEntry('paginas', id))!;
+const { Content } = await render(page);
+const top = t(lang).legalTop[which];
+const accent = t(lang).legalAccent[which];
+---
+<Base lang={lang} alt={route(lang === 'pt' ? 'en' : 'pt', which)} title={page.data.title} description={ui[which]}>
+  <PageHero top={top} bottom={accent} compact description={page.data.updated ? `${page.data.title} · ${ui.updated}: ${page.data.updated}` : page.data.title} />
+  <section class="section section--light"><div class="shell"><div class="prose"><Content /></div></div></section>
+</Base>

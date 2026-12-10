@@ -1,0 +1,16 @@
+---
+import { Picture } from 'astro:assets';
+import PixelEdge from './PixelEdge.astro';
+interface Props { top: string; bottom?: string; description?: string; number?: string; compact?: boolean; long?: boolean; bg?: ImageMetadata; edge?: 'light' | 'dark' | 'none' }
+const { top, bottom = '', description, number = '', compact = false, long = false, bg, edge = 'light' } = Astro.props;
+---
+<section class:list={['page-hero', { 'compact-hero': compact, 'long-hero': long, 'has-bg': bg }]}>
+  {bg && <Picture src={bg} alt="" pictureAttributes={{ class: 'page-hero-bg' }} formats={['webp']} widths={[480, 860, bg.width]} sizes="(max-width:970px) 100vw, 50vw" quality={88} loading="eager" fetchpriority="high" />}
+  <div class="shell">
+    {number && <div class="page-topline"><span></span><span>{number}</span></div>}
+    <h1 class="display">{top}{bottom && <><br /><span class="outline">{bottom}</span></>}</h1>
+    {description && <p>{description}</p>}
+    <slot />
+  </div>
+  {edge !== 'none' && <PixelEdge tone={edge} />}
+</section>

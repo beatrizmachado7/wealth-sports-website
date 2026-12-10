@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /contactos/obrigado/
+
+Sitemap: https://wealthsports.pt/sitemap-index.xml

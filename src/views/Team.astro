@@ -1,0 +1,31 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import site from '../data/site.json';
+import { getTeam, pad } from '../lib/content';
+import { t, route, tRole, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const en = lang === 'en';
+const ui = t(lang).teamPage;
+const team = await getTeam();
+const role = (m: (typeof team)[number]) => (en && m.data.roleEn ? m.data.roleEn : tRole(lang, m.data.role));
+const ld = team.map((m) => ({ '@context': 'https://schema.org', '@type': 'Person', name: m.data.name, jobTitle: role(m), worksFor: { '@id': `${Astro.site}#organization` } }));
+---
+<Base lang={lang} alt={route(en ? 'pt' : 'en', 'team')} title={t(lang).nav.team} description={ui.desc} jsonLd={ld}>
+  <PageHero edge="dark" top={ui.title} bottom={ui.accent} number={pad(team.length)} description={ui.text} />
+  <section class="section section--dim"><div class="shell">
+    <div class="section-bar" data-reveal><div><h2 class="display" set:html={ui.heading} /></div><p>{(en ? site.en : site).ceoQuote.text}</p></div>
+    <div class="team-grid">
+      {team.map((m, i) => (
+        <article class:list={['team-card', { 'has-photo': m.data.photo }]} data-reveal style={`--d:${i * 0.07}s`}>
+          {m.data.photo && <Picture src={m.data.photo} alt={`${m.data.name}, ${role(m)}`} formats={['webp']} widths={[360, 540]} sizes="(max-width:360px) 92vw, (max-width:1240px) 46vw, 340px" />}
+          <span class="team-num">{pad(i + 1)}</span>
+          <div class="team-info"><span class="team-label">{role(m)}</span><h3>{m.data.name}</h3>{m.data.email && <p><a href={`mailto:${m.data.email}`}>{m.data.email}</a></p>}</div>
+        </article>
+      ))}
+    </div>
+  </div></section>
+  <ClosingCta lang={lang} />
+</Base>

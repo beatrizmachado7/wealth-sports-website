@@ -1,0 +1,103 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AthleteCard from '../components/AthleteCard.astro';
+import VideoCard from '../components/VideoCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import Marquee from '../components/Marquee.astro';
+import PixelEdge from '../components/PixelEdge.astro';
+import SectionBar from '../components/SectionBar.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import InstagramGrid from '../components/InstagramGrid.astro';
+import site from '../data/site.json';
+import servicesData from '../data/services.json';
+import partnersData from '../data/partners.json';
+import { getAthletes, getNews, latestChannelVideos, pad } from '../lib/content';
+import { t, route, tCountry, tCity, type Lang } from '../i18n';
+import s1 from '../assets/uploads/agencia/marlon-junior-jogo.jpg';
+import s2 from '../assets/uploads/agencia/rodrigo-freitas-machico.jpg';
+import s3 from '../assets/uploads/agencia/kristupas-liutvinas-benfica.jpg';
+import s4 from '../assets/uploads/agencia/jota-garces-jogo.jpg';
+import s5 from '../assets/uploads/agencia/tiago-luis-juventude.jpg';
+import s6 from '../assets/uploads/agencia/fabio-amaral-jogo.jpg';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const en = lang === 'en';
+const txt = en ? site.en : { ...site.home, tagline: site.tagline, description: site.description, ceoQuote: site.ceoQuote };
+const services = servicesData.items;
+const partners: { name: string; logo: string; url?: string }[] = partnersData.items;
+const slides = [s1, s2, s3, s4, s5, s6];
+const athletes = await getAthletes();
+const featured = athletes.filter((a) => a.data.featured).slice(0, 4);
+const showcase = featured.length ? featured : athletes.slice(0, 4);
+const latestVideos = await latestChannelVideos(athletes, 4);
+const news = (await getNews()).slice(0, 3);
+---
+<Base lang={lang} alt={route(en ? 'pt' : 'en', 'home')} description={`${txt.tagline}. ${txt.heroText}`}>
+  <section class="hero" data-hero>
+    <div class="hero-slides">
+      {slides.map((img, i) => (
+        <Picture src={img} alt="" pictureAttributes={{ class: i === 0 ? 'is-active' : '' }} formats={['webp']} widths={[480, 860, img.width]} sizes="(max-width:970px) 100vw, 52vw" quality={88} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+      ))}
+    </div>
+    <div class="hero-mark" aria-hidden="true">W</div>
+    <div class="hero-grid">
+      <h1 class="display">{ui.heroTitle[0]}<br /><span class="outline">{ui.heroTitle[1]}</span></h1>
+      <div class="hero-desc"><span class="kicker-num">{pad(athletes.length)} {ui.athletesCount}</span><p>{txt.tagline}. {txt.heroText}</p></div>
+      <div class="hero-cta"><a class="action" href={route(lang, 'athletes')}>{ui.heroCta}</a><a class="text-link" href={route(lang, 'about')}>{ui.heroLink}</a></div>
+      <div class="hero-foot"><small>{site.presence.map((p) => tCity(lang, p.city)).join(' · ')}</small></div>
+    </div>
+    <div class="hero-dots" role="group" aria-label={ui.slidesLabel}>{slides.map((_, i) => <button type="button" aria-label={`${ui.slide} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} data-slide={i}></button>)}</div>
+    <PixelEdge tone="dark" />
+  </section>
+  <Marquee lang={lang} />
+
+  <section class="section section--light"><div class="shell">
+    <SectionBar title={ui.featuredTitle} text={ui.featuredText} />
+    <div class="athlete-grid">{showcase.map((a, i) => <AthleteCard athlete={a} index={i} lang={lang} />)}</div>
+    <p style="margin-top:38px"><a class="text-link" href={route(lang, 'athletes')}>{ui.seeAll(athletes.length)}</a></p>
+  </div></section>
+
+  <section class="feature-about"><div class="shell">
+    <div data-reveal><h2 class="display">{ui.aboutHome[0]}<br />{ui.aboutHome[1]}<br /><span class="outline">{ui.aboutHome[2]}</span></h2></div>
+    <div class="right" data-reveal><p>{txt.aboutText}</p><small>{txt.aboutText2}</small><a href={route(lang, 'about')} class="text-link">{ui.philosophy}</a></div>
+  </div></section>
+
+  {latestVideos.length > 0 && (
+    <section class="video-section"><div class="shell">
+      <SectionBar dark title={ui.latestHighlights} text={ui.latestHighlightsText} />
+      <div class="video-strip">{latestVideos.map(({ a, v }) => <VideoCard athlete={a} video={v} lang={lang} showName />)}</div>
+    </div></section>
+  )}
+
+  <section class="section section--dim"><div class="shell">
+    <SectionBar dark title={ui.servicesTitle} text={ui.servicesText} />
+    <div class="service-rows">{services.map((s, i) => <a class="service-row" href={`${route(lang, 'services')}#${s.id}`} data-reveal><span class="num">{pad(i + 1)}<span class="num-total"> / {pad(services.length)}</span></span><h3>{en ? s.titleEn : s.title}</h3><p>{en ? s.descriptionEn : s.description}</p></a>)}</div>
+  </div></section>
+
+  <section class="presence-strip"><div class="shell"><small>{ui.presenceLabel}</small>{site.presence.map((p) => <b>{tCountry(lang, p.country)}</b>)}</div></section>
+
+  {news.length > 0 && (
+    <section class="section section--light"><div class="shell">
+      <SectionBar title={ui.newsTitle} text={ui.newsText} />
+      <div class="news-grid">{news.map((n) => <NewsCard item={n} lang={lang} />)}</div>
+      <p style="margin-top:38px"><a class="text-link" href={route(lang, 'news')}>{ui.allNews}</a></p>
+    </div></section>
+  )}
+
+  <InstagramGrid lang={lang} />
+
+  {partners.length > 0 && (
+    <section class="section section--dim" style="position:relative"><div class="shell">
+      <div class="section-intro" data-reveal><div><h2 class="display">{ui.partnersTitle}<br /><span class="outline">{ui.partnersAccent}</span></h2></div><div><p>{ui.partnersText}</p></div></div>
+      <div class="partners-grid">{partners.map((p) => (p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer"><img src={p.logo} alt={p.name} loading="lazy" width="200" height="80" /></a> : <span><img src={p.logo} alt={p.name} loading="lazy" width="200" height="80" /></span>))}</div>
+    </div></section>
+  )}
+
+  <section class="section section--light" style="padding:60px 0"><div class="shell social-strip">
+    <div><h2>{ui.followTitle}</h2></div>
+    <div class="social-links"><a href={site.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a><a href={site.social.youtube} target="_blank" rel="noopener noreferrer">YouTube</a><a href={site.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
+  </div></section>
+  <ClosingCta lang={lang} />
+</Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { t, route, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang).thanks;
+---
+<Base lang={lang} alt={route(lang === 'pt' ? 'en' : 'pt', 'thanks')} title={ui.seo} description={ui.text} noindex>
+  <PageHero edge="dark" top={ui.title} bottom={ui.accent} compact description={ui.text}>
+    <p style="margin-top:30px"><a class="action" href={route(lang, 'home')}>{ui.back}</a></p>
+  </PageHero>
+</Base>

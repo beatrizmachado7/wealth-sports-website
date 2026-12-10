@@ -1,0 +1,42 @@
+{
+  "work": [
+    {
+      "title": "Identificação e captação de talento",
+      "text": "Identificamos e desenvolvemos atletas com potencial, preparando-os para uma carreira de alto rendimento.",
+      "titleEn": "Talent identification and recruitment",
+      "textEn": "We identify and develop athletes with potential, preparing them for a high-performance career."
+    },
+    {
+      "title": "Estratégia e acompanhamento profissional",
+      "text": "Planeamos cada etapa da carreira com atenção ao detalhe e foco no crescimento sustentável.",
+      "titleEn": "Strategy and professional support",
+      "textEn": "We plan every stage of the career with attention to detail and a focus on sustainable growth."
+    },
+    {
+      "title": "Gestão de imagem e comunicação",
+      "text": "Desenvolvemos a marca pessoal do atleta com visibilidade estratégica nas redes, media e patrocínios.",
+      "titleEn": "Image management and communication",
+      "textEn": "We develop the athlete's personal brand with strategic visibility across social media, the press and sponsorships."
+    }
+  ],
+  "proposal": [
+    {
+      "title": "Visão internacional",
+      "text": "Abrimos portas em mercados competitivos, criando oportunidades além-fronteiras com clubes e parceiros globais.",
+      "titleEn": "International vision",
+      "textEn": "We open doors in competitive markets, creating opportunities across borders with clubs and partners worldwide."
+    },
+    {
+      "title": "Gestão de imagem e marketing",
+      "text": "Trabalhamos a marca pessoal do atleta, aumentando a visibilidade junto de patrocinadores e media especializados.",
+      "titleEn": "Image management and marketing",
+      "textEn": "We build the athlete's personal brand, increasing visibility with sponsors and specialist media."
+    },
+    {
+      "title": "Representação estratégica",
+      "text": "Planeamos cada passo da carreira com rigor, compromisso e objetivos bem definidos.",
+      "titleEn": "Strategic representation",
+      "textEn": "We plan every step of the career with rigour, commitment and clearly defined goals."
+    }
+  ]
+}
