@@ -2,7 +2,7 @@
 
 Executar: `npm run build && npm test`. Resultados JSON em `test-results/results.json`.
 
-**Última execução: 5 nov 2026 — 25/25 testes aprovados (páginas PT+EN × 8 larguras, traduções, vídeos automáticos do YouTube, botões sem setas, hover dos ícones).**
+**Última execução: 10 dez 2026 — 35/35 testes aprovados (25 originais + 10 da evolução de dezembro em `tests/enhancement.spec.ts`: hero, tipografia, textos aprovados, faixa, mapa de talentos com rato/teclado/toque, coerência grupo/posição, telefone e WhatsApp, movimento reduzido e com movimento). Auditoria axe WCAG 2 A/AA: 0 violações.**
 
 | Teste | Resultado |
 |---|---|

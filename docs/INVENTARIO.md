@@ -268,3 +268,16 @@ Corrigido:
 - Decoração em blocos do rodapé por cima dos links → mais discreta e escondida no telemóvel.
 
 Por decidir (cliente): os 5 logótipos de parceiros são logótipos de modelo (FLATY, THEDOORS, My House…) copiados do site antigo — convém substituí-los por parceiros reais ou esconder a secção.
+
+## 23. Evolução "clean restart" (10 dez 2026)
+
+Recuperado o site original de 5 nov e aplicadas só as alterações aprovadas no novo caderno de encargos. Detalhe completo em `WEALTH-CLEAN-ENHANCEMENT-REPORT.md`.
+
+- Tipografia oficial: Albertus Nova Bold (títulos), Albertus MT Std Italic (itálicos), Gotham Book/Bold (texto e interface). Fontes locais em `public/fonts/`. **Licenças web por confirmar antes de publicar.**
+- Hero: "CARREIRAS QUE / FAZEM *história.*", sem "26 atletas", localizações Lisboa · Porto · Vilnius · São Paulo · Toronto.
+- Faixa: WEALTH SPORTS MANAGEMENT — *A WAY OF LIFE*, mais lenta e com pausa.
+- "MAPA DE TALENTOS": campo horizontal interativo, alimentado pelo campo "Grupo" dos atletas.
+- Títulos: VÍDEOS HIGHLIGHTS, NOTÍCIAS WEALTH, PARCEIROS, A TUA PRÓXIMA JOGADA (sem o botão na homepage).
+- Lituânia na presença internacional.
+- Telefone +1 (416) 419-5984 e WhatsApp (campo novo no CMS).
+- Motion design discreto, que respeita a opção "reduzir movimento".

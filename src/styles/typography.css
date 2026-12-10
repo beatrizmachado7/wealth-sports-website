@@ -49,3 +49,4 @@ body{font-family:var(--font-body);font-weight:var(--fw-body);letter-spacing:0}
 .mobile-menu a{letter-spacing:.06em}
 .ceo-quote cite{font-family:var(--font-accent);font-style:italic;font-weight:400}
 .brand-type{font-family:var(--font-body)}
+.news-card h3,.news-full-card h2,.big-quote,.service-detail h2,.team-card h3,.value-card h3,.contact-details h2,.prose h2{line-height:1.04}

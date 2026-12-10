@@ -202,8 +202,9 @@ test('Alterações pedidas: removidos, faixa, títulos, ícones sociais, sem sub
     await expect(page.locator('.header-social a')).toHaveCount(4);
   }
   await page.goto('/');
-  await expect(page.locator('.marquee-word').first()).toHaveText('Wealth Sports Management | A Way Of Life');
-  await expect(page.locator('main h2').filter({ hasText: 'em movimento' })).toHaveCount(1);
+  await expect(page.locator('.marquee-word').first()).toHaveText('WEALTH SPORTS MANAGEMENT');
+  await expect(page.locator('.marquee-motto').first()).toHaveText('A WAY OF LIFE');
+  await expect(page.locator('main h2').filter({ hasText: 'NOTÍCIAS WEALTH' })).toHaveCount(1);
   await page.goto('/en/news/');
   await expect(page.locator('h1')).toContainText('WEALTH');
   await expect(page.locator('h1')).toContainText('in motion.');

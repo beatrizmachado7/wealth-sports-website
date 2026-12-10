@@ -256,7 +256,7 @@ if (!reduceMotion && document.documentElement.classList.contains('motion-ok')) {
     const vh = innerHeight;
     if (hero) {
       const y = Math.min(scrollY, vh);
-      hero.style.setProperty('--hero-shift', `${(y * 0.06).toFixed(1)}px`); // máx. ~6% da altura do ecrã
+      hero.style.setProperty('--hero-shift', `${(y * 0.05).toFixed(1)}px`); // máx. ~5% da altura do ecrã
     }
     visible.forEach((img) => {
       const r = img.getBoundingClientRect();
