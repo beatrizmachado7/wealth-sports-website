@@ -3,6 +3,7 @@ import '../styles/prototype.css';
 import '../styles/site.css';
 import '../styles/brand.css';
 import '../styles/typography.css';
+import '../styles/enhancement.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import VideoDialog from '../components/VideoDialog.astro';
@@ -45,6 +46,7 @@ const org = {
   url: Astro.site?.href,
   email: site.email,
   telephone: site.phone,
+  contactPoint: [{ '@type': 'ContactPoint', telephone: site.phoneHref, contactType: 'customer service', availableLanguage: ['Portuguese', 'English'] }],
   taxID: site.nif,
   sport: lang === 'en' ? 'Football' : 'Futebol',
   address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.postalCode, addressLocality: site.address.city, addressCountry: 'PT' },

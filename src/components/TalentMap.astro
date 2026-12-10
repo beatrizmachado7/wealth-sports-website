@@ -1,0 +1,138 @@
+---
+/**
+ * Mapa de talentos: campo de futebol horizontal (vista tática de cima, 105 × 68 m)
+ * dividido em 4 setores, da esquerda para a direita: Guarda-redes → Defesas → Médios → Avançados.
+ * Os atletas vêm da coleção "atletas" (campo "Grupo" do CMS). Nada está escrito à mão aqui:
+ * quando um atleta entra, sai ou muda de grupo no CMS, o mapa atualiza-se no build seguinte.
+ */
+import type { Athlete } from '../lib/content';
+import { t, athletePath, tPosition, tClub, type Lang } from '../i18n';
+interface Props { athletes: Athlete[]; lang: Lang }
+const { athletes, lang } = Astro.props;
+const ui = t(lang).map;
+
+/* Setores (coordenadas em décimos de metro: 1050 × 680) */
+const ZONES = [
+  { key: 'Guarda-redes', id: 'gr', x0: 0, x1: 175 },
+  { key: 'Defesas', id: 'def', x0: 175, x1: 420 },
+  { key: 'Médios', id: 'med', x0: 420, x1: 735 },
+  { key: 'Avançados', id: 'ava', x0: 735, x1: 1050 },
+] as const;
+const byZone = ZONES.map((z) => ({ ...z, label: ui.groups[z.key], list: athletes.filter((a) => a.data.group === z.key) }));
+const pct = (v: number) => `${(v / 1050) * 100}%`;
+
+/* Marcadores decorativos: um ponto por atleta, distribuídos em colunas dentro do setor */
+function dots(n: number, x0: number, x1: number) {
+  if (!n) return [];
+  const cols = Math.max(1, Math.ceil(n / 5));
+  const out: { x: number; y: number }[] = [];
+  for (let c = 0; c < cols; c++) {
+    const inCol = Math.ceil((n - out.length) / (cols - c));
+    const x = x0 + ((x1 - x0) * (c + 1)) / (cols + 1);
+    for (let r = 0; r < inCol; r++) out.push({ x, y: 680 * ((r + 1) / (inCol + 1)) });
+  }
+  return out;
+}
+const position = (a: Athlete) => (a.data.positionEn && lang === 'en' ? a.data.positionEn : tPosition(lang, a.data.position));
+---
+<div class="talent-map" data-talent-map>
+  <div class="pitch-wrap">
+    <svg class="pitch" viewBox="-34 -34 1118 748" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="mow" width="105" height="680" patternUnits="userSpaceOnUse"><rect width="52.5" height="680" fill="#121413" /><rect x="52.5" width="52.5" height="680" fill="#0f1110" /></pattern>
+      </defs>
+      <rect x="-34" y="-34" width="1118" height="748" fill="#0b0c0c" />
+      <rect x="0" y="0" width="1050" height="680" fill="url(#mow)" />
+      {byZone.map((z) => <rect class="zone-tint" data-zone={z.key} x={z.x0} y="0" width={z.x1 - z.x0} height="680" />)}
+      <g class="pitch-lines" fill="none">
+        <rect x="0" y="0" width="1050" height="680" />
+        <line x1="525" y1="0" x2="525" y2="680" />
+        <circle cx="525" cy="340" r="91.5" />
+        <rect x="0" y="138.5" width="165" height="403" />
+        <rect x="885" y="138.5" width="165" height="403" />
+        <rect x="0" y="248.4" width="55" height="183.2" />
+        <rect x="995" y="248.4" width="55" height="183.2" />
+        <path d="M165 266.9A91.5 91.5 0 0 1 165 413.1" />
+        <path d="M885 266.9A91.5 91.5 0 0 0 885 413.1" />
+        <path d="M0 10A10 10 0 0 0 10 0M1040 0A10 10 0 0 0 1050 10M1050 670A10 10 0 0 0 1040 680M10 680A10 10 0 0 0 0 670" />
+        <rect class="goal" x="-20" y="303.4" width="20" height="73.2" />
+        <rect class="goal" x="1050" y="303.4" width="20" height="73.2" />
+      </g>
+      <g class="pitch-spots">
+        <circle cx="525" cy="340" r="4.5" /><circle cx="110" cy="340" r="4" /><circle cx="940" cy="340" r="4" />
+      </g>
+      <g class="zone-dividers">{byZone.slice(1).map((z) => <line x1={z.x0} y1="0" x2={z.x0} y2="680" />)}</g>
+      {byZone.map((z) => <rect class="zone-shade" data-zone={z.key} x={z.x0} y="0" width={z.x1 - z.x0} height="680" />)}
+      {byZone.map((z) => <rect class="zone-edge" data-zone={z.key} x={z.x0 + 2} y="2" width={z.x1 - z.x0 - 4} height="676" />)}
+      {byZone.map((z) => (
+        <g class="zone-dots" data-zone={z.key}>{dots(z.list.length, z.x0, z.x1).map((d, i) => <circle cx={d.x} cy={d.y} r="8" style={`--i:${i}`} />)}</g>
+      ))}
+    </svg>
+    <div class="pitch-zones" role="group" aria-label={ui.sectors}>
+      {byZone.map((z) => (
+        <button type="button" class="pitch-zone" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`} style={`left:${pct(z.x0)};width:${pct(z.x1 - z.x0)}`}>
+          <span class="pitch-zone-label">{z.label}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="talent-controls" role="group" aria-label={ui.sectors}>
+    {byZone.map((z) => <button type="button" class="talent-control" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`}>{z.label}</button>)}
+  </div>
+
+  <div class="talent-lists">
+    <p class="talent-hint" data-talent-hint>{ui.hint}</p>
+    {byZone.map((z) => (
+      <div class="talent-list" id={`talent-${z.id}`} data-zone={z.key} role="region" aria-label={z.label}>
+        <h3 class="talent-list-title">{z.label}</h3>
+        {z.list.length ? (
+          <ul>
+            {z.list.map((a, i) => (
+              <li style={`--i:${i}`}>
+                <a href={athletePath(lang, a.id)}>
+                  <span class="tl-name">{a.data.name}</span>
+                  <span class="tl-meta"><span>{position(a)}</span><span>{a.data.club ? tClub(lang, a.data.club) : ui.noClub}</span></span>
+                  <span class="sr-only"> — {ui.profile}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="talent-empty">{ui.empty}</p>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  /* Interação do mapa: hover (rato), clique/toque e foco por teclado. A seleção mantém-se
+     até ser escolhido outro setor, por isso a lista não desaparece a caminho de um atleta. */
+  for (const map of document.querySelectorAll<HTMLElement>('[data-talent-map]')) {
+    const buttons = [...map.querySelectorAll<HTMLButtonElement>('button[data-zone]')];
+    const lists = [...map.querySelectorAll<HTMLElement>('.talent-list')];
+    const hint = map.querySelector<HTMLElement>('[data-talent-hint]');
+    const keys = [...new Set(buttons.map((b) => b.dataset.zone!))];
+    map.classList.add('is-interactive');
+    const activate = (key: string) => {
+      if (map.dataset.active === key) return;
+      map.dataset.active = key;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === key)));
+      lists.forEach((l) => { const on = l.dataset.zone === key; l.hidden = !on; l.classList.toggle('is-active', on); });
+      map.querySelectorAll<SVGElement>('[data-zone]').forEach((el) => el.classList.toggle('is-active', el.dataset.zone === key));
+      if (hint) hint.hidden = true;
+    };
+    lists.forEach((l) => { l.hidden = true; });
+    for (const b of buttons) {
+      b.addEventListener('click', () => activate(b.dataset.zone!));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(b.dataset.zone!); });
+      b.addEventListener('focus', () => activate(b.dataset.zone!));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const group = buttons.filter((x) => x.parentElement === b.parentElement);
+        const i = keys.indexOf(b.dataset.zone!) + (e.key === 'ArrowRight' ? 1 : -1);
+        const next = group.find((x) => x.dataset.zone === keys[(i + keys.length) % keys.length]);
+        if (next) { e.preventDefault(); next.focus(); }
+      });
+    }
+  }
+</script>

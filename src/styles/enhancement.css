@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Alterações aprovadas (dez 2026) — mantêm a composição original da homepage
+   ========================================================================== */
+
+/* Hero: "CARREIRAS QUE" mais pequeno e centrado sobre "FAZEM história." --------- */
+.hero-title{display:inline-flex;flex-direction:column;align-items:center;margin:0;width:max-content;max-width:100%;justify-self:start;align-self:start}
+.hero-title .ht-top{display:block;font-size:.5em;line-height:1;letter-spacing:.02em;margin-bottom:.12em}
+.hero-title .ht-main{display:block;white-space:nowrap;line-height:.98}
+.hero-title .ht-main .outline{font-size:1.06em;letter-spacing:-.01em;margin-left:.04em}
+.hero h1.hero-title{font-size:clamp(58px,8.6vw,140px)}
+.hero-foot small{font-family:var(--font-body);font-weight:var(--fw-body);letter-spacing:.2em}
+@media (max-width:970px){.hero h1.hero-title{font-size:clamp(44px,12.6vw,96px)}}
+@media (max-width:360px){.hero h1.hero-title{font-size:42px}}
+@media (max-width:700px){.hero-foot small{font-size:10px;letter-spacing:.14em;line-height:1.7}}
+
+/* Faixa animada: WEALTH SPORTS MANAGEMENT — A WAY OF LIFE ---------------------- */
+.marquee{position:relative}
+.marquee-content{gap:0;animation-duration:var(--mq-dur,56s);will-change:transform}
+.marquee-item{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px);padding-right:clamp(28px,3vw,48px);white-space:nowrap}
+.marquee .marquee-word{font-family:var(--font-body);font-weight:var(--fw-body);font-size:clamp(13px,1.15vw,17px);letter-spacing:.26em;text-transform:uppercase;color:var(--white)}
+.marquee-dash{color:var(--gold);font-family:var(--font-body);font-size:clamp(13px,1.15vw,17px)}
+.marquee-motto{font-family:var(--font-accent);font-style:italic;font-weight:400;font-size:clamp(17px,1.6vw,24px);letter-spacing:.04em;color:var(--gold);text-transform:none}
+.marquee.is-paused .marquee-content,.marquee:hover .marquee-content{animation-play-state:paused}
+.marquee-toggle{position:absolute;right:clamp(10px,2vw,24px);top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid rgba(160,126,84,.55);background:rgba(13,13,13,.92);color:var(--gold);transition:background .25s,color .25s}
+.marquee-toggle:hover,.marquee-toggle:focus-visible{background:var(--gold);color:var(--ink)}
+.mq-ico{display:block}
+.mq-pause{width:8px;height:10px;border-inline:2px solid currentColor}
+.mq-play{width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor;margin-left:2px}
+.marquee-toggle .mq-play,.marquee.is-paused .marquee-toggle .mq-pause{display:none}
+.marquee.is-paused .marquee-toggle .mq-play{display:block}
+@media (prefers-reduced-motion:reduce){
+  .marquee-content{animation:none!important;transform:none!important}
+  .marquee-toggle{display:none}
+}
+
+/* Agência: CADA CARREIRA, (Albertus Bold) + um projeto. (Albertus Italic) ---------- */
+.feature-about h2.about-title{font-size:clamp(50px,6.6vw,106px);line-height:.98}
+.about-title .at-top{display:block;max-width:7.2em}
+.about-title .outline{display:block;font-size:1.08em;margin-top:.04em}
+.feature-about .right p.about-second{font-family:var(--font-body);font-weight:var(--fw-body);font-style:normal;text-transform:none;letter-spacing:0;margin:0}
+@media (max-width:700px){.feature-about h2.about-title{font-size:clamp(40px,11.4vw,64px)}}
+
+/* Títulos de secção sem texto introdutório (Highlights, Parceiros) -------------- */
+.partners-intro{grid-template-columns:minmax(0,1fr)}
+
+/* Contactos: WhatsApp ------------------------------------------------------------ */
+.wa-link{display:inline-flex!important;align-items:center;gap:9px}
+.wa-link .icon-wa{flex:none;color:var(--gold)}
+.contact-data .wa-link{width:fit-content}
+
+/* ==========================================================================
+   Mapa de talentos — campo horizontal, vista tática
+   ========================================================================== */
+.talent-map{width:min(100%,calc(74vh * 1118 / 748),1180px);margin-inline:auto;--pitch-ink:#0b0c0c;--pitch-line:rgba(244,244,244,.38);margin-top:clamp(24px,3vw,40px)}
+.pitch-wrap{position:relative;width:100%;aspect-ratio:1118/748;background:var(--pitch-ink);box-shadow:0 30px 60px -30px rgba(5,7,6,.55);overflow:hidden}
+.pitch{position:absolute;inset:0;width:100%;height:100%}
+.pitch-lines{stroke:var(--pitch-line);stroke-width:2.2}
+.pitch-lines .goal{stroke:rgba(244,244,244,.55)}
+.pitch-spots{fill:rgba(244,244,244,.6)}
+.zone-dividers line{stroke:rgba(160,126,84,.35);stroke-width:1.4;stroke-dasharray:6 9}
+.zone-tint{fill:rgba(160,126,84,0);transition:fill .35s ease}
+.zone-shade{fill:#050706;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.zone-edge{fill:none;stroke:var(--gold);stroke-width:3;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.zone-dots circle{fill:rgba(160,126,84,.5);stroke:rgba(5,7,6,.9);stroke-width:2;transition:fill .3s ease,transform .45s cubic-bezier(.2,.7,.2,1);transform-box:fill-box;transform-origin:center}
+.talent-map[data-active] .zone-shade:not(.is-active){opacity:.62}
+.talent-map[data-active] .zone-tint.is-active{fill:rgba(160,126,84,.16)}
+.talent-map[data-active] .zone-edge.is-active{opacity:1}
+.talent-map[data-active] .zone-dots.is-active circle{fill:var(--gold);transform:scale(1.25)}
+.talent-map[data-active] .zone-dots:not(.is-active) circle{fill:rgba(160,126,84,.28)}
+
+/* setores clicáveis (botões HTML por cima do SVG) */
+.pitch-zones{position:absolute;inset:calc(34 / 748 * 100%) calc(34 / 1118 * 100%)}
+.pitch-zone{position:absolute;top:0;bottom:0;display:flex;align-items:flex-start;justify-content:center;padding:clamp(10px,1.6vw,22px) 6px 0;border:0;background:transparent;color:rgba(244,244,244,.82);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pitch-zone-label{font-family:var(--font-body);font-weight:var(--fw-strong);font-size:clamp(9px,.85vw,12px);letter-spacing:.2em;text-transform:uppercase;padding:7px 10px;background:rgba(5,7,6,.72);border:1px solid rgba(160,126,84,.35);transition:color .3s,border-color .3s,background .3s;white-space:nowrap}
+.pitch-zone:hover .pitch-zone-label,.pitch-zone[aria-pressed="true"] .pitch-zone-label{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.pitch-zone:focus-visible{outline:2px solid var(--gold);outline-offset:-6px}
+.talent-map[data-active] .pitch-zone[aria-pressed="false"] .pitch-zone-label{color:rgba(244,244,244,.5)}
+
+/* controlos por baixo do campo (telemóvel) */
+.talent-controls{display:none}
+
+/* lista editorial de atletas */
+.talent-lists{margin-top:clamp(22px,2.6vw,34px)}
+.talent-hint{margin:0;font-size:14px;color:#555;letter-spacing:.02em}
+.talent-list-title{margin:0 0 18px;font:700 11px/1 var(--font-body);letter-spacing:.24em;color:var(--gold2)}
+.talent-list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(20px,3vw,48px);border-top:1px solid var(--darkline)}
+.talent-list li{border-bottom:1px solid var(--darkline);min-width:0}
+.talent-list a{display:flex;flex-direction:column;gap:6px;padding:18px 0 16px;color:var(--ink)}
+.tl-name{font-family:var(--font-display);font-weight:700;font-size:clamp(19px,1.7vw,25px);line-height:1.08;letter-spacing:-.005em;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s ease,color .25s;width:fit-content}
+.tl-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;letter-spacing:.06em;color:#555}
+.tl-meta span+span:before{content:'·';margin-right:14px;color:var(--gold2)}
+.talent-list a:hover .tl-name,.talent-list a:focus-visible .tl-name{color:var(--gold2);background-size:100% 1px}
+.talent-empty{color:#555;font-size:14px}
+/* sem JavaScript: as quatro listas ficam visíveis */
+.talent-map:not(.is-interactive) .talent-hint{display:none}
+.talent-map:not(.is-interactive) .talent-list+.talent-list{margin-top:34px}
+.talent-list[hidden]{display:none}
+
+@media (max-width:970px){.talent-list ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .pitch-zone-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;border:0}
+  .talent-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .talent-control{min-height:44px;padding:10px 8px;border:1px solid rgba(5,7,6,.22);background:transparent;color:var(--ink);font:700 11px/1.2 var(--font-body);letter-spacing:.16em;transition:background .25s,color .25s,border-color .25s}
+  .talent-control[aria-pressed="true"]{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+  .talent-list ul{grid-template-columns:minmax(0,1fr)}
+  .talent-list a{padding:15px 0 13px}
+  .tl-name{font-size:20px}
+}
+@media (min-width:420px) and (max-width:700px){.talent-controls{grid-template-columns:repeat(4,minmax(0,1fr))}.talent-control{font-size:9.5px;letter-spacing:.1em;padding:10px 4px}}

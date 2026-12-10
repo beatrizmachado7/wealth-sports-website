@@ -179,6 +179,7 @@ collections:
           - { label: E-mail, name: email, widget: string }
           - { label: Telefone (visível), name: phone, widget: string }
           - { label: Telefone (link, sem espaços), name: phoneHref, widget: string }
+          - { label: WhatsApp (link wa.me), name: whatsapp, widget: string, required: false, hint: 'Ex.: https://wa.me/14164195984 (indicativo + número, sem espaços nem +)' }
           - label: Morada
             name: address
             widget: object

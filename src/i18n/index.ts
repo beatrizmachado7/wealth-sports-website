@@ -37,7 +37,7 @@ const NATIONALITIES: Record<string, string> = {
 const FOOT: Record<string, string> = { Direito: 'Right', Esquerdo: 'Left', Ambos: 'Both', Ambidestro: 'Both' };
 const NEWS_TYPES: Record<string, string> = { 'Notícia': 'News', 'Convocatória': 'Call-up', 'Transferência': 'Transfer', 'Renovação': 'Contract renewal', 'Marco de carreira': 'Career milestone' };
 const ROLES: Record<string, string> = { CEO: 'CEO', 'Agente FIFA': 'FIFA Agent', 'Sports Manager': 'Sports Manager' };
-const COUNTRIES: Record<string, string> = { Portugal: 'Portugal', Brasil: 'Brazil', 'Canadá': 'Canada' };
+const COUNTRIES: Record<string, string> = { Portugal: 'Portugal', 'Lituânia': 'Lithuania', Brasil: 'Brazil', 'Canadá': 'Canada' };
 const CATEGORIES: Record<string, string> = { Highlights: 'Highlights', Golos: 'Goals', 'Assistências': 'Assists', Entrevistas: 'Interviews', 'Seleção': 'National team' };
 const CATEGORIES_PT: Record<string, string> = { Highlights: 'Resumo' };
 const COMPETITIONS: Record<string, string> = {
@@ -78,15 +78,16 @@ export const UI = {
     navMain: 'Navegação principal', navMobile: 'Menu', openMenu: 'Abrir menu', closeMenu: 'Fechar menu', contactCta: 'Fale connosco',
     social: 'Redes sociais', langSwitch: 'Idioma', langOther: 'English', langOtherShort: 'EN',
     footerTagline: 'Gerimos talentos, impulsionamos carreiras.', explore: 'Explorar', aboutUs: 'Quem somos', contactLabel: 'Contactos', presence: 'Onde estamos',
-    talkToUs: 'Fale com a Wealth', privacy: 'Privacidade', cookies: 'Cookies', complaints: 'Livro de Reclamações', credits: 'Créditos fotográficos',
-    marquee: 'Wealth Sports Management | A Way Of Life',
-    heroCta: 'Conhecer os atletas', heroLink: 'Descobrir a Wealth', athletesCount: 'atletas', slidesLabel: 'Imagens em destaque', slide: 'Imagem',
-    featuredTitle: 'TALENTO QUE<br>SE IMPÕE.', featuredText: 'Os nomes que vestem a Wealth. Conheça o percurso de cada um e reveja os momentos que os definem.', seeAll: (n: number) => `Ver os ${n} atletas`,
-    philosophy: 'A nossa forma de trabalhar', latestHighlights: "DIRETO DO<br><span class='outline'>relvado.</span>", latestHighlightsText: 'Golos, defesas e grandes momentos dos nossos atletas, acabados de sair do canal oficial da Wealth.',
+    talkToUs: 'Fale com a Wealth', whatsapp: 'WhatsApp', whatsappLabel: 'Falar com a Wealth pelo WhatsApp (abre numa nova janela)', privacy: 'Privacidade', cookies: 'Cookies', complaints: 'Livro de Reclamações', credits: 'Créditos fotográficos',
+    marquee: ['WEALTH SPORTS MANAGEMENT', 'A WAY OF LIFE'], marqueePause: 'Pausar a faixa animada', marqueePlay: 'Retomar a faixa animada',
+    heroCta: 'Conhecer os atletas', heroLink: 'Descobrir a Wealth', slidesLabel: 'Imagens em destaque', slide: 'Imagem',
+    featuredTitle: 'MAPA DE TALENTOS', seeAll: 'Ver todos os atletas',
+    map: { label: 'Mapa de talentos: escolha um setor do campo para ver os atletas', sectors: 'Setores do campo', hint: 'Passe o cursor ou toque num setor do campo para ver os atletas.', profile: 'Ver perfil', noClub: 'Sem clube', empty: 'Sem atletas neste setor de momento.', groups: { 'Guarda-redes': 'GUARDA-REDES', Defesas: 'DEFESAS', 'Médios': 'MÉDIOS', 'Avançados': 'AVANÇADOS' } },
+    philosophy: 'A nossa forma de trabalhar', latestHighlights: 'VÍDEOS HIGHLIGHTS',
     servicesTitle: 'TUDO O QUE UMA<br>CARREIRA PRECISA.', servicesText: 'Do contrato à imagem, do rendimento ao futuro: tratamos de tudo para que o atleta se concentre no jogo.',
-    presenceLabel: 'Presença internacional', newsTitle: "A WEALTH<br><span class='outline'>em movimento.</span>", newsText: 'Convocatórias, transferências e conquistas: o que de mais importante acontece no universo Wealth.', allNews: 'Ver todas as notícias',
-    partnersTitle: 'MAIS FORTES', partnersAccent: 'juntos.', partnersText: 'Marcas e parceiros que partilham a nossa ambição e acompanham os atletas Wealth.',
-    followTitle: 'Siga a Wealth de perto.', closing: ['A SUA PRÓXIMA JOGADA', 'começa aqui.'], closingCta: 'Falar com a agência',
+    presenceLabel: 'Presença internacional', newsTitle: 'NOTÍCIAS WEALTH', newsText: 'Convocatórias, transferências e conquistas: o que de mais importante acontece no universo Wealth.', allNews: 'Ver todas as notícias',
+    partnersTitle: 'PARCEIROS',
+    followTitle: 'Siga a Wealth de perto.', closing: ['A TUA PRÓXIMA JOGADA', 'começa aqui.'], closingCta: 'Falar com a agência',
     roster: { title: 'O NOSSO', accent: 'plantel.', text: 'Talento, ambição e caráter. Abra cada perfil para conhecer o percurso, os números e os melhores lances.', filter: 'Filtrar por posição', search: 'Pesquisar atleta', searchPh: 'Procurar atleta ou clube…', clear: 'Limpar pesquisa', sort: 'Ordenar atletas', sortFeatured: 'Em destaque', sortAz: 'Nome (A–Z)', sortZa: 'Nome (Z–A)', count: (n: number) => `${n} ${n === 1 ? 'atleta' : 'atletas'}`, countInit: (n: number) => `${n} atletas`, noResults: 'Nenhum atleta encontrado', noResultsText: 'Experimente outro nome ou escolha outra posição.', reset: 'Limpar filtros', more: 'Ver mais atletas', meta: 'WEALTH SPORTS / PLANTEL' },
     card: { view: 'Ver perfil', viewHl: 'Ver perfil e vídeos', video: 'vídeo', videos: 'vídeos' },
     profile: { back: 'Voltar aos atletas', seeHl: 'Ver vídeos', stats: { position: 'Posição', club: 'Clube', nationality: 'Nacionalidade', competition: 'Competição', birth: 'Data de nascimento', height: 'Altura', foot: 'Pé preferido' }, bioMissing: 'Biografia em breve.', achievements: 'Conquistas', hlText: (n: string) => `Vídeos oficiais e lances de jogo de ${n}.`, filterVideos: 'Filtrar vídeos por categoria', all: 'Todos', emptyTitle: 'Vídeos em breve.', emptyText: (n: string) => `Ainda não há vídeos publicados de ${n}. Para mais informações sobre o atleta, contacte a agência.`, contact: 'Contactar a Wealth', inNews: 'NAS<br>NOTÍCIAS.', others: 'MAIS TALENTO<br>WEALTH.', othersText: 'Descubra outros atletas que confiam na Wealth.', exploreRoster: 'CONHEÇA TODO O PLANTEL.', allAthletes: 'Ver todos os atletas', desc: (n: string, p: string, c: string) => `${n} — ${p}${c ? `, ${c}` : ''}. Percurso, dados e vídeos de jogo na Wealth Sports Management.` },
@@ -102,7 +103,7 @@ export const UI = {
     legal: { privacy: 'Política de privacidade da Wealth Sports Management, Lda.: que dados recolhemos, para que os usamos e como pode exercer os seus direitos.', cookies: 'Política de cookies da Wealth Sports Management: que cookies o site utiliza, para que servem e como os pode gerir.', updated: 'Última atualização' },
     creditsPage: { title: 'CRÉDITOS', accent: 'fotográficos.', text: '', place: 'Local', author: 'Autor', license: 'Licença', source: 'Fonte', desc: 'Créditos das fotografias utilizadas no website da Wealth Sports Management.' },
     seoHome: 'Agência de atletas e gestão de carreiras',
-    heroTitle: ['CARREIRAS QUE', 'fazem história.'], aboutHome: ['CADA', 'CARREIRA,', 'um projeto.'], profileTitle: ['PERCURSO', 'e números.'], hlTitle: ['LANCES QUE', 'contam.'], legalTop: { privacy: 'POLÍTICA DE', cookies: 'POLÍTICA DE' }, legalAccent: { privacy: 'privacidade.', cookies: 'cookies.' }, igFollow: 'Seguir no Instagram',
+    heroTitle: ['CARREIRAS QUE', 'FAZEM', 'história.'], aboutHome: ['CADA CARREIRA,', 'um projeto.'], profileTitle: ['PERCURSO', 'e números.'], hlTitle: ['LANCES QUE', 'contam.'], legalTop: { privacy: 'POLÍTICA DE', cookies: 'POLÍTICA DE' }, legalAccent: { privacy: 'privacidade.', cookies: 'cookies.' }, igFollow: 'Seguir no Instagram',
   },
   en: {
     skip: 'Skip to content', homeLabel: 'Wealth Sports Management — home',
@@ -110,14 +111,15 @@ export const UI = {
     navMain: 'Main navigation', navMobile: 'Mobile navigation', openMenu: 'Open menu', closeMenu: 'Close menu', contactCta: 'Get in touch',
     social: 'Social media', langSwitch: 'Language', langOther: 'Português', langOtherShort: 'PT',
     footerTagline: 'We manage talent, we drive careers.', explore: 'Explore', aboutUs: 'About us', contactLabel: 'Contact', presence: 'Presence',
-    talkToUs: 'Talk to Wealth', privacy: 'Privacy', cookies: 'Cookies', complaints: 'Complaints book', credits: 'Photo credits',
-    marquee: 'Wealth Sports Management | A Way Of Life',
-    heroCta: 'Explore athletes', heroLink: 'Discover Wealth', athletesCount: 'athletes', slidesLabel: 'Featured images', slide: 'Image',
-    featuredTitle: 'TALENT THAT<br>STANDS OUT.', featuredText: 'The names behind the Wealth badge. Explore each journey and relive the moments that define them.', seeAll: (n: number) => `See all ${n} athletes`,
-    philosophy: 'Our philosophy', latestHighlights: "STRAIGHT FROM<br><span class='outline'>the pitch.</span>", latestHighlightsText: "Goals, saves and big moments from our athletes, fresh from Wealth's official channel.",
+    talkToUs: 'Talk to Wealth', whatsapp: 'WhatsApp', whatsappLabel: 'Message Wealth on WhatsApp (opens in a new window)', privacy: 'Privacy', cookies: 'Cookies', complaints: 'Complaints book', credits: 'Photo credits',
+    marquee: ['WEALTH SPORTS MANAGEMENT', 'A WAY OF LIFE'], marqueePause: 'Pause the moving banner', marqueePlay: 'Play the moving banner',
+    heroCta: 'Explore athletes', heroLink: 'Discover Wealth', slidesLabel: 'Featured images', slide: 'Image',
+    featuredTitle: 'TALENT MAP', seeAll: 'See all athletes',
+    map: { label: 'Talent map: choose an area of the pitch to see the athletes', sectors: 'Pitch areas', hint: 'Hover over or tap an area of the pitch to see the athletes.', profile: 'View profile', noClub: 'Without club', empty: 'No athletes in this area at the moment.', groups: { 'Guarda-redes': 'GOALKEEPERS', Defesas: 'DEFENDERS', 'Médios': 'MIDFIELDERS', 'Avançados': 'FORWARDS' } },
+    philosophy: 'Our philosophy', latestHighlights: 'VIDEO HIGHLIGHTS',
     servicesTitle: 'EVERYTHING A<br>CAREER NEEDS.', servicesText: 'From contracts to image, performance to the future: we handle it all so the athlete can focus on the game.',
-    presenceLabel: 'International presence', newsTitle: "WEALTH<br><span class='outline'>in motion.</span>", newsText: 'Call-ups, transfers and milestones: the biggest moments in the Wealth world.', allNews: 'All news',
-    partnersTitle: 'STRONGER', partnersAccent: 'together.', partnersText: 'Brands and partners who share our ambition and stand behind Wealth athletes.',
+    presenceLabel: 'International presence', newsTitle: 'WEALTH NEWS', newsText: 'Call-ups, transfers and milestones: the biggest moments in the Wealth world.', allNews: 'All news',
+    partnersTitle: 'PARTNERS',
     followTitle: 'Follow Wealth up close.', closing: ['YOUR NEXT MOVE', 'starts here.'], closingCta: 'Talk to the agency',
     roster: { title: 'THE', accent: 'squad.', text: 'Talent, ambition and character. Open each profile to discover the journey, the numbers and the best moments.', filter: 'Filter by position', search: 'Search athlete', searchPh: 'Search athlete, club...', clear: 'Clear search', sort: 'Sort athletes', sortFeatured: 'Featured', sortAz: 'Name A–Z', sortZa: 'Name Z–A', count: (n: number) => `${n} ${n === 1 ? 'athlete found' : 'athletes found'}`, countInit: (n: number) => `${n} athletes`, noResults: 'No results', noResultsText: 'Try another name or select a different position.', reset: 'Clear filters', more: 'Show more athletes', meta: 'WEALTH SPORTS / PLAYER ROSTER' },
     card: { view: 'View profile', viewHl: 'View profile and highlights', video: 'video', videos: 'videos' },
@@ -134,7 +136,7 @@ export const UI = {
     legal: { privacy: 'Privacy policy of Wealth Sports Management, Lda.: what data we collect, how we use it and how you can exercise your rights.', cookies: 'Cookie policy of Wealth Sports Management: which cookies the website uses, what they are for and how to manage them.', updated: 'Last updated' },
     creditsPage: { title: 'PHOTO', accent: 'credits.', text: '', place: 'Location', author: 'Author', license: 'Licence', source: 'Source', desc: 'Credits for the photographs used on the Wealth Sports Management website.' },
     seoHome: 'Athlete agency and career management',
-    heroTitle: ['CAREERS THAT', 'make history.'], aboutHome: ['EVERY', 'CAREER,', 'a project.'], profileTitle: ['JOURNEY', '& numbers.'], hlTitle: ['MOMENTS THAT', 'matter.'], legalTop: { privacy: 'PRIVACY', cookies: 'COOKIE' }, legalAccent: { privacy: 'policy.', cookies: 'policy.' }, igFollow: 'Follow on Instagram',
+    heroTitle: ['CAREERS THAT', 'MAKE', 'history.'], aboutHome: ['EVERY CAREER,', 'a project.'], profileTitle: ['JOURNEY', '& numbers.'], hlTitle: ['MOMENTS THAT', 'matter.'], legalTop: { privacy: 'PRIVACY', cookies: 'COOKIE' }, legalAccent: { privacy: 'policy.', cookies: 'policy.' }, igFollow: 'Follow on Instagram',
   },
 } as const;
 export const t = (lang: Lang) => UI[lang];

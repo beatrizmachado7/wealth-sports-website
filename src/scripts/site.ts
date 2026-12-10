@@ -219,3 +219,24 @@ if (heroEl) {
   slides[1]?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
   start();
 }
+
+/* Faixa animada: velocidade lenta e constante (calculada pela largura real) + botão de pausa */
+for (const mq of $$('[data-marquee]')) {
+  const track = $<HTMLElement>('.marquee-content', mq);
+  const btn = $<HTMLButtonElement>('[data-marquee-toggle]', mq);
+  const setSpeed = () => {
+    if (!track) return;
+    const half = track.scrollWidth / 2; // a animação percorre metade do conteúdo
+    const seconds = Math.min(90, Math.max(40, half / 38)); // ~38 px/s
+    track.style.setProperty('--mq-dur', `${seconds.toFixed(1)}s`);
+  };
+  setSpeed();
+  document.fonts?.ready.then(setSpeed);
+  let w = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; setSpeed(); } }, { passive: true });
+  btn?.addEventListener('click', () => {
+    const paused = mq.classList.toggle('is-paused');
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.setAttribute('aria-label', (paused ? btn.dataset.labelPlay : btn.dataset.labelPause) || '');
+  });
+}

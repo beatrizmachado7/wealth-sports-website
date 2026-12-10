@@ -5,8 +5,9 @@
   "tagline": "Gerimos talentos, impulsionamos carreiras",
   "description": "Agência de gestão de carreiras e representação de futebolistas e treinadores. Gerimos talentos, impulsionamos carreiras.",
   "email": "info@wealthsports.pt",
-  "phone": "+351 962 802 138",
-  "phoneHref": "+351962802138",
+  "phone": "+1 (416) 419-5984",
+  "phoneHref": "+14164195984",
+  "whatsapp": "https://wa.me/14164195984",
   "address": {
     "street": "Praça 25 de Abril 66, 1.º Esq.",
     "postalCode": "2460-018",
@@ -17,6 +18,10 @@
     {
       "city": "Lisboa · Porto",
       "country": "Portugal"
+    },
+    {
+      "city": "Vilnius",
+      "country": "Lituânia"
     },
     {
       "city": "São Paulo",

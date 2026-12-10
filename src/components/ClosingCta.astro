@@ -1,6 +1,6 @@
 ---
 import { t, route, type Lang } from '../i18n';
-const { lang } = Astro.props as { lang: Lang };
+const { lang, cta = true } = Astro.props as { lang: Lang; cta?: boolean };
 const ui = t(lang);
 ---
-<section class="closing-cta" style="position:relative;overflow:hidden"><div class="shell"><div data-reveal><h2 class="display">{ui.closing[0]}<br /><span class="outline">{ui.closing[1]}</span></h2></div><a class="action ink" href={route(lang, 'contact')}>{ui.closingCta}</a></div></section>
+<section class="closing-cta" style="position:relative;overflow:hidden"><div class="shell"><div data-reveal><h2 class="display" data-split>{ui.closing[0]}<br /><span class="outline">{ui.closing[1]}</span></h2></div>{cta && <a class="action ink" href={route(lang, 'contact')}>{ui.closingCta}</a>}</div></section>

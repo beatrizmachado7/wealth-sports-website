@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import site from '../data/site.json';
 import heroBg from '../assets/uploads/agencia/antonio-germano-jogo.jpg';
 import { t, route, tCountry, tCity, type Lang } from '../i18n';
@@ -17,6 +18,7 @@ const ui = t(lang).contactPage;
       <div class="contact-data">
         <a href={`mailto:${site.email}`}>{site.email}</a>
         <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        {site.whatsapp && <a class="wa-link" href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t(lang).whatsappLabel}><WhatsAppIcon size={20} /><span>{t(lang).whatsapp}</span></a>}
         <address>{site.legalName}<br />{site.address.street}<br />{site.address.postalCode} {site.address.city}, {tCountry(lang, site.address.country)}</address>
         <span>{site.presence.map((p) => `${tCity(lang, p.city)} (${tCountry(lang, p.country)})`).join(' · ')}</span>
       </div>
