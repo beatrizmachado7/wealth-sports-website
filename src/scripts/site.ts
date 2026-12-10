@@ -21,7 +21,8 @@ document.addEventListener('keydown', (e) => {
 window.matchMedia('(min-width: 971px)').addEventListener('change', (e) => e.matches && setMenu(false));
 
 /* Scroll reveal --------------------------------------------------------- */
-const revealables = $$('[data-reveal]');
+(window as unknown as { __wsReady?: boolean }).__wsReady = true;
+const revealables = $$('[data-reveal],[data-stagger]');
 if (!reduceMotion && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
@@ -239,4 +240,32 @@ for (const mq of $$('[data-marquee]')) {
     btn.setAttribute('aria-pressed', String(paused));
     btn.setAttribute('aria-label', (paused ? btn.dataset.labelPlay : btn.dataset.labelPause) || '');
   });
+}
+
+/* Parallax discreto em fotografias selecionadas (hero e capas de notícias).
+   Só com movimento permitido; usa rAF e só mexe no que está visível. */
+if (!reduceMotion && document.documentElement.classList.contains('motion-ok')) {
+  const hero = $<HTMLElement>('[data-hero]');
+  const covers = $$<HTMLElement>('[data-parallax-group] img.news-cover');
+  const visible = new Set<HTMLElement>();
+  const vio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target as HTMLElement) : visible.delete(e.target as HTMLElement))));
+  covers.forEach((c) => vio.observe(c));
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = innerHeight;
+    if (hero) {
+      const y = Math.min(scrollY, vh);
+      hero.style.setProperty('--hero-shift', `${(y * 0.06).toFixed(1)}px`); // máx. ~6% da altura do ecrã
+    }
+    visible.forEach((img) => {
+      const r = img.getBoundingClientRect();
+      const p = (r.top + r.height / 2 - vh / 2) / vh; // -0,5 … 0,5
+      img.style.setProperty('--py', `${(p * -14).toFixed(1)}px`);
+    });
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  frame();
 }

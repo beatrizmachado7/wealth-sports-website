@@ -35,7 +35,7 @@ function dots(n: number, x0: number, x1: number) {
 }
 const position = (a: Athlete) => (a.data.positionEn && lang === 'en' ? a.data.positionEn : tPosition(lang, a.data.position));
 ---
-<div class="talent-map" data-talent-map>
+<div class="talent-map" data-talent-map data-stagger>
   <div class="pitch-wrap">
     <svg class="pitch" viewBox="-34 -34 1118 748" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       <defs>
