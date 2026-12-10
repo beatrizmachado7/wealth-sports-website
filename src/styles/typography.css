@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Tipografia oficial Wealth Sports Management (dez 2026)
+   - Albertus Nova Bold ........ títulos e afirmações principais
+   - Albertus MT Std Italic .... palavras em itálico dentro dos títulos, "A WAY OF LIFE"
+   - Albertus MT Std Light ..... uso pontual (títulos secundários)
+   - Gotham Book (= Regular) ... texto corrido, navegação, informação
+   - Gotham Bold ............... botões, etiquetas, ênfase
+   Ficheiros locais em /public/fonts (OTF; sem conversão para WOFF2 até haver licença web).
+   ========================================================================== */
+@font-face{font-family:'Albertus Nova';src:url('/fonts/AlbertusNova-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Albertus MT Std';src:url('/fonts/AlbertusMTStd-Italic.otf') format('opentype');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Albertus MT Std';src:url('/fonts/AlbertusMTStd-Light.otf') format('opentype');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'Gotham';src:url('/fonts/Gotham-Book.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Gotham';src:url('/fonts/Gotham-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+
+:root{
+  --font-display:'Albertus Nova','Times New Roman',Georgia,serif;
+  --font-accent:'Albertus MT Std','Albertus Nova',Georgia,serif;
+  --font-light:'Albertus MT Std','Albertus Nova',Georgia,serif;
+  --font-body:'Gotham','Helvetica Neue',Arial,sans-serif;
+  /* tokens antigos passam a apontar para a tipografia oficial */
+  --head:var(--font-display);--body:var(--font-body);--serif:var(--font-accent);
+  --fw-body:400;--fw-strong:700;--fw-display:700;
+}
+html{font-synthesis:none}
+body{font-family:var(--font-body);font-weight:var(--fw-body);letter-spacing:0}
+
+/* Títulos: Albertus Nova Bold (o Albertus pede menos aperto que o Inter) */
+.display,
+.section-bar h2,.section-intro h2,.feature-about h2,.closing-cta h2,.page-hero h1,.profile-hero h1,.profile-summary h2,
+.card-text h3,.athlete-card .card-text h3,.service-row h3,.news-card h3,.news-full-card h2,.video-body h3,.team-card h3,.value-card h3,
+.big-quote,.service-detail h2,.contact-details h2,.contact-form h3,.video-empty h3,.profile-next h2,.no-results h3,
+.ceo-quote blockquote h2,.social-strip h2,.news-empty h2,.prose h2,.dialog-head h2,.presence-strip b{
+  font-family:var(--font-display);font-weight:var(--fw-display);letter-spacing:-.01em
+}
+.display{line-height:.98}
+.hero h1{line-height:.96}
+
+/* Palavras em itálico: Albertus MT Std Italic */
+.outline,.outline-dark,.page-hero .page-topline span:last-child,.card-top b{
+  font-family:var(--font-accent);font-style:italic;font-weight:400;letter-spacing:0
+}
+
+/* Interface e texto: Gotham */
+.lead,.hero-desc p,.page-hero p,.feature-about .right p,.ceo-quote blockquote p,.profile-summary .bio p,
+.section-bar p,.service-row p,.news-card p,.prose,.prose p{font-family:var(--font-body);font-weight:var(--fw-body)}
+.action,.text-link,.desktop-nav a,.mobile-menu a,.lang-switch,.eyebrow,.footer-label,.pill,.achievements h3,
+.kicker-num,.card-top span,.form-field label,.consent,.hero-caption b{font-family:var(--font-body);font-weight:var(--fw-strong)}
+.mobile-menu a{letter-spacing:.06em}
+.ceo-quote cite{font-family:var(--font-accent);font-style:italic;font-weight:400}
+.brand-type{font-family:var(--font-body)}
