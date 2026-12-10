@@ -65,11 +65,11 @@ A estrutura, a ordem das secções, as fotografias, as cores e as páginas inter
 
 | Commit | Fase |
 |---|---|
-| `687a5fa` | Base: site original estável |
-| `38a0c10` | Capturas de base (antes) |
-| `28d4bc8` | Fase 2: tipografia |
-| `7072dd6` | Fases 3 e 4: textos, contactos e mapa de talentos |
-| `0232157` | Fase 5: motion design |
+| `3d00ffc` | Base: site original estável |
+| `89fe8e8` | Capturas de base (antes) |
+| `30ca0fc` | Fase 2: tipografia |
+| `9f2e43c` | Fases 3 e 4: textos, contactos e mapa de talentos |
+| `706443e` | Fase 5: motion design |
 | último commit | QA, testes e relatório |
 
 ## 4. Recuperação e verificação da base
