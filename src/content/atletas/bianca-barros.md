@@ -1,7 +1,7 @@
 ---
 name: "Bianca Barros"
-position: "Defesa Central"
-group: "Defesas"
+position: "Guarda-Redes"
+group: "Guarda-redes"
 nationality: "Portuguesa"
 club: "Racing Power FC"
 competition: "Liga Feminina Sub19"
@@ -13,7 +13,4 @@ published: true
 status: "validar"
 links: {}
 highlights: []
-birthDate: 2009-09-02
-height: 156
-foot: Direito
 ---
