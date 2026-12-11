@@ -170,11 +170,109 @@ test('utilizadores: convite, papel EDITOR sem permissões de administrador', asy
   await ctx.close();
 });
 
+const png = () => sharp({ create: { width: 640, height: 640, channels: 3, background: '#3a5a8a' } }).jpeg().toBuffer();
+const dlgConfirm = async (page: Page, name: string) => page.locator('dialog').getByRole('button', { name }).click();
+
+test('todos os módulos estão operacionais: menu sem «Em breve» e páginas carregam sem erros', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await login(page, 'admin@wealth.test');
+  await expect(page.getByText('Em breve')).toHaveCount(0);
+  for (const [hash, h1] of [['#/m/noticias', 'Notícias'], ['#/m/equipa', 'Equipa'], ['#/m/treinadores', 'Treinadores'], ['#/m/clubes', 'Clubes'], ['#/modulo/paginas', 'Páginas legais'], ['#/modulo/parceiros', 'Parceiros'], ['#/modulo/definicoes', 'Definições'], ['#/modulo/contactos', 'Contactos'], ['#/modulo/traducoes', 'Traduções'], ['#/fotografias', 'Fotografias'], ['#/highlights', 'Highlights']]) {
+    await page.goto('/admin/' + hash);
+    await expect(page.locator('main h1').first()).toHaveText(h1);
+  }
+  expect(errors).toEqual([]);
+  await page.goto('/admin/#/m/noticias'); await expect(page.locator('tbody tr')).toHaveCount(3);
+  await page.screenshot({ path: `${SHOTS}/10-noticias-lista.png`, fullPage: true });
+  await page.goto('/admin/#/m/equipa'); await expect(page.locator('tbody tr')).toHaveCount(4);
+  await page.goto('/admin/#/fotografias'); await expect(page.locator('.gitem').first()).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/14-fotografias.png` });
+  await page.goto('/admin/#/highlights'); await expect(page.locator('tbody tr').first()).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/15-highlights.png` });
+  await page.goto('/admin/#/modulo/traducoes'); await expect(page.getByText(/Traduções em falta|Não há traduções em falta/)).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/16-traducoes.png`, fullPage: true });
+});
+
+test('notícia: criar pela interface, carregar capa e publicar; o ficheiro só existe depois de publicar', async ({ page }, info) => {
+  await login(page, 'admin@wealth.test');
+  await page.goto('/admin/#/m/noticias/novo');
+  await page.locator('#f-title').fill('Vitória histórica em Dezembro');
+  await page.locator('#f-date').fill('2026-12-09');
+  await page.locator('#f-excerpt').fill('Resumo da notícia criada nos testes.');
+  await page.locator('[data-p="__body"]').fill('Texto completo da notícia de teste.');
+  await page.locator('#save').click();
+  await expect(page).toHaveURL(/#\/m\/noticias\/2026-12-vitoria-historica-em-dezembro/);
+  expect(existsSync(`${ROOT}/src/content/noticias/2026-12-vitoria-historica-em-dezembro.md`)).toBe(false);
+  await page.locator('[data-up="cover"]').setInputFiles({ name: 'capa.jpg', mimeType: 'image/jpeg', buffer: await png() });
+  await expect(page.locator('.toast')).toContainText('Imagem carregada');
+  await expect(page.locator('img.imgprev')).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/11-noticia-editor.png`, fullPage: true });
+  await page.locator('#publish').click(); await dlgConfirm(page, 'Publicar');
+  await expect(page.locator('.toast').last()).toContainText('Publicado');
+  const md = readFileSync(`${ROOT}/src/content/noticias/2026-12-vitoria-historica-em-dezembro.md`, 'utf8');
+  expect(md).toMatch(/published: true/); expect(md).toMatch(/Texto completo da notícia de teste\./); expect(md).toMatch(/cover: \.\.\/\.\.\/assets\/uploads\/noticias\//);
+  expect(readdirSync(`${ROOT}/src/assets/uploads/noticias`).some((f) => f.startsWith('2026-12-vitoria'))).toBe(true);
+  // validação visível
+  await page.goto('/admin/#/m/noticias/novo'); await page.locator('#save').click();
+  await expect(page.locator('.err').first()).toBeVisible();
+  void info;
+});
+
+test('clube: o logótipo é convertido em PNG transparente 256×256', async ({ page }) => {
+  await login(page, 'admin@wealth.test');
+  await page.goto('/admin/#/m/clubes/novo');
+  await page.locator('#f-name').fill('CD Exemplo'); await page.locator('#f-country').fill('Portugal');
+  await page.locator('#save').click();
+  await expect(page).toHaveURL(/#\/m\/clubes\/cd-exemplo/);
+  const logo = await sharp({ create: { width: 800, height: 300, channels: 3, background: '#ffffff' } }).composite([{ input: await sharp({ create: { width: 180, height: 180, channels: 3, background: '#117733' } }).png().toBuffer(), left: 310, top: 60 }]).jpeg().toBuffer();
+  await page.locator('[data-up="logo"]').setInputFiles({ name: 'logo.jpg', mimeType: 'image/jpeg', buffer: logo });
+  await expect(page.locator('.toast')).toContainText('Imagem carregada');
+  await page.locator('#save').click();
+  await page.locator('#publish').click(); await dlgConfirm(page, 'Publicar');
+  await expect(page.locator('.toast').last()).toContainText('Publicado');
+  const f = readdirSync(`${ROOT}/src/assets/uploads/clubes`).find((x) => x.startsWith('cd-exemplo'))!;
+  const meta = await sharp(`${ROOT}/src/assets/uploads/clubes/${f}`).metadata();
+  expect([meta.format, meta.width, meta.height, meta.hasAlpha]).toEqual(['png', 256, 256, true]);
+  await page.screenshot({ path: `${SHOTS}/12-clube-editor.png`, fullPage: true });
+  await page.goto('/admin/#/m/clubes'); await expect(page.getByText('CD Exemplo')).toBeVisible();
+});
+
+test('contactos e parceiros: editar e publicar altera apenas o que mudou', async ({ page }) => {
+  await login(page, 'admin@wealth.test');
+  const before = JSON.parse(readFileSync(`${ROOT}/src/data/site.json`, 'utf8'));
+  await page.goto('/admin/#/modulo/contactos');
+  await page.locator('#f-email').fill('geral@wealthsports.pt');
+  await page.locator('#save').click(); await expect(page.locator('.toast').last()).toContainText('Rascunho guardado');
+  await page.screenshot({ path: `${SHOTS}/13-contactos.png`, fullPage: true });
+  await page.locator('#publish').click(); await dlgConfirm(page, 'Publicar');
+  await expect(page.locator('.toast').last()).toContainText('Publicado');
+  const after = JSON.parse(readFileSync(`${ROOT}/src/data/site.json`, 'utf8'));
+  expect(after.email).toBe('geral@wealthsports.pt');
+  expect({ ...after, email: before.email }).toEqual(before);
+  // parceiros
+  const n = JSON.parse(readFileSync(`${ROOT}/src/data/partners.json`, 'utf8')).items.length;
+  await page.goto('/admin/#/modulo/parceiros');
+  await page.locator('[data-add="items"]').click();
+  await page.locator('#f-items_' + n + '_name').fill('Parceiro Novo');
+  await page.locator('#save').click(); await expect(page.locator('.toast').last()).toContainText('Rascunho guardado');
+  await page.locator('#publish').click(); await dlgConfirm(page, 'Publicar');
+  await expect(page.locator('.toast').last()).toContainText('Publicado');
+  expect(JSON.parse(readFileSync(`${ROOT}/src/data/partners.json`, 'utf8')).items.length).toBe(n + 1);
+});
+
+test('editor sem permissão de administrador: não vê Publicar nos módulos', async ({ page }) => {
+  await login(page, 'editora@wealth.test');
+  await page.goto('/admin/#/m/noticias/novo');
+  await expect(page.locator('#save')).toBeVisible(); await expect(page.locator('#publish')).toHaveCount(0); await expect(page.locator('#submit')).toBeVisible();
+  const r = await page.request.post('/api/m/noticias/x/publish', { headers: { 'x-csrf-token': 'x' } });
+  expect([401, 403]).toContain(r.status());
+});
+
 test('responsivo: sem overflow horizontal em 390, 768, 1024, 1440 e 1920; menu móvel funciona', async ({ page }) => {
   await login(page, 'admin@wealth.test');
   for (const [w, h] of [[390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width: w, height: h });
-    for (const hash of ['#/', '#/atletas', '#/atletas/carlos-exemplo', '#/utilizadores']) {
+    for (const hash of ['#/', '#/atletas', '#/atletas/carlos-exemplo', '#/utilizadores', '#/m/noticias', '#/m/noticias/novo', '#/m/clubes/novo', '#/modulo/contactos', '#/modulo/parceiros', '#/modulo/traducoes', '#/fotografias', '#/highlights']) {
       await page.goto('/admin/' + hash); await page.waitForTimeout(250);
       const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(o, `overflow ${w}px ${hash}`).toBeLessThanOrEqual(0);

@@ -5,19 +5,19 @@ import sharp from 'sharp';
 import { createApi } from '../../portal/server/api.ts';
 import { createFsStore } from '../../portal/server/store.ts';
 import { createFsBackend } from '../../portal/server/content-backend.ts';
-import { processPhoto } from '../../portal/server/image.ts';
+import { processPhoto, processLogo } from '../../portal/server/image.ts';
 
 export const SETUP = 'codigo-de-configuracao-de-teste';
 export const PW = 'palavra-passe-segura-123';
 
 export async function makeEnv(opts: { now?: () => number } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'wealth-portal-'));
-  for (const d of ['src/content/atletas', 'src/content/noticias', 'src/data', 'src/assets/uploads/atletas']) {
+  for (const d of ['src/content/atletas', 'src/content/noticias', 'src/content/equipa', 'src/content/paginas', 'src/content/treinadores', 'src/content/clubes', 'src/data', 'src/assets/uploads', 'public/parceiros']) {
     await mkdir(join(root, d), { recursive: true });
     await cp(join(process.cwd(), d), join(root, d), { recursive: true });
   }
   const content = createFsBackend(root);
-  const api = createApi({ store: createFsStore(join(root, '.data')), content, secret: 'x'.repeat(40), setupToken: SETUP, secureCookies: false, processImage: processPhoto, now: opts.now });
+  const api = createApi({ store: createFsStore(join(root, '.data')), content, secret: 'x'.repeat(40), setupToken: SETUP, secureCookies: false, processImage: processPhoto, processLogo, now: opts.now });
   const call = async (method: string, path: string, o: { body?: unknown; cookie?: string; csrf?: string; raw?: Buffer; headers?: Record<string, string> } = {}) => {
     const headers: Record<string, string> = { ...(o.headers || {}) };
     if (o.cookie) headers.cookie = o.cookie;

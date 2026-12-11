@@ -72,6 +72,7 @@ const noticias = defineCollection({
       sourceName: z.string().optional(),
       sourceUrl: z.string().url().optional(),
       published: z.boolean().default(true),
+      archived: z.boolean().default(false),
       titleEn: z.string().optional(),
       excerptEn: z.string().optional(),
       bodyEn: z.string().optional(),
@@ -89,6 +90,7 @@ const equipa = defineCollection({
       email: z.string().email().optional().or(z.literal('')),
       order: z.number().default(10),
       published: z.boolean().default(true),
+      archived: z.boolean().default(false),
     }),
 });
 
@@ -97,4 +99,37 @@ const paginas = defineCollection({
   schema: z.object({ title: z.string(), updated: z.string().optional() }),
 });
 
-export const collections = { atletas, noticias, equipa, paginas };
+const treinadores = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/treinadores' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      nationality: z.string().default(''),
+      club: z.string().default(''),
+      competition: z.string().default(''),
+      birthDate: z.coerce.date().optional(),
+      photo: image().optional(),
+      photoAlt: z.string().optional(),
+      links: z.object({ transfermarkt: z.string().optional(), zerozero: z.string().optional(), instagram: z.string().optional() }).default({}),
+      featured: z.boolean().default(false),
+      order: z.number().default(100),
+      published: z.boolean().default(true),
+      archived: z.boolean().default(false),
+      bioEn: z.string().optional(),
+    }),
+});
+
+const clubes = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/clubes' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      country: z.string().optional(),
+      /** PNG com fundo transparente, gerado automaticamente pelo portal */
+      logo: image().optional(),
+      published: z.boolean().default(true),
+      archived: z.boolean().default(false),
+    }),
+});
+
+export const collections = { atletas, noticias, equipa, paginas, treinadores, clubes };

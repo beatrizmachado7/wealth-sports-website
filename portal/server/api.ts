@@ -3,6 +3,7 @@
  * Autenticação por cookie de sessão (HttpOnly, SameSite=Strict) + token CSRF por sessão.
  * TODAS as permissões são verificadas aqui, no servidor; a interface apenas esconde botões.
  */
+import { registerModules } from './modules.ts';
 import { hashPassword, verifyPassword, passwordProblem, randomToken, sha256, hmac, safeEqual } from './crypto.ts';
 import type { Store } from './store.ts';
 import type { ContentBackend, FileChange } from './content-backend.ts';
@@ -257,10 +258,11 @@ export function createApi(cfg: Config) {
       const raw = await content.readText('src/content/noticias/' + f);
       if (raw && parseDocument(raw.split(/^---\s*$/m)[1] || '').toJS()?.published !== false) news++;
     }
+    const md = await mods.draftCounts();
     const recent = (await store.list('audit/')).slice(-8).reverse();
     return json(200, {
       athletes: active.length, news, highlights: active.reduce((n, a) => n + a.data.highlights.filter((h) => h.published !== false).length, 0),
-      drafts: drafts.filter(Boolean).length, needInfo, pendingApproval: drafts.filter((d) => d?.workflow === 'em_revisao').length,
+      drafts: drafts.filter(Boolean).length + md.total, needInfo, pendingApproval: drafts.filter((d) => d?.workflow === 'em_revisao').length + md.pending,
       recent: await Promise.all(recent.map((k) => store.get(k))),
     });
   });
@@ -277,7 +279,7 @@ export function createApi(cfg: Config) {
     let out = rows.filter((r) => (!q || `${r.name} ${r.club}`.toLowerCase().includes(q)) && (!f('position') || r.position === f('position')) && (!f('country') || r.country === f('country')) && (!f('competition') || r.competition === f('competition')) && (!f('state') || r.state === f('state') || r.workflow === f('state')));
     const sort = f('sort') || 'name';
     out = out.sort((a, b) => String((a as any)[sort] ?? '').localeCompare(String((b as any)[sort] ?? ''), 'pt'));
-    const page = Math.max(1, Number(f('page')) || 1), size = 20;
+    const page = Math.max(1, Number(f('page')) || 1), size = f('all') ? 1000 : 20;
     const opts = (k: 'position' | 'country' | 'competition') => [...new Set(rows.map((r) => r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
     return json(200, { total: out.length, page, pageSize: size, rows: out.slice((page - 1) * size, page * size), filters: { position: opts('position'), country: opts('country'), competition: opts('competition') } });
   });
@@ -435,6 +437,8 @@ export function createApi(cfg: Config) {
     const jobs = await Promise.all(keys.map((k) => store.get<any>(k)));
     return json(200, { jobs });
   });
+
+  const mods = registerModules({ route: route as any, store, content, processPhoto: cfg.processImage, processLogo: cfg.processLogo, thumbnail: cfg.thumbnail, now, iso, fail, json, audit, ADMIN, EDIT });
 
   async function handle(req: Request): Promise<Response> {
     const url = new URL(req.url);

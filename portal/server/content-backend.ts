@@ -17,7 +17,7 @@ export interface ContentBackend {
 }
 
 /** Só permite caminhos dentro das pastas de conteúdo geridas pelo portal. */
-const ALLOWED = ['src/content/', 'src/assets/uploads/', 'src/data/'];
+const ALLOWED = ['src/content/', 'src/assets/uploads/', 'src/data/', 'public/parceiros/'];
 export function assertManaged(path: string) {
   if (path.includes('..') || path.startsWith('/') || !ALLOWED.some((p) => path.startsWith(p))) throw new Error(`caminho não permitido: ${path}`);
 }

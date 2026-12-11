@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import type { Athlete } from '../lib/content';
-import { visibleHighlights, normalize, pad } from '../lib/content';
+import { visibleHighlights, normalize, pad, getClubLogos } from '../lib/content';
 import { t, athletePath, tPosition, tGroup, tNationality, tClub, type Lang } from '../i18n';
 interface Props { athlete: Athlete; index: number; lang: Lang; eager?: boolean }
 const { athlete, index, lang, eager = false } = Astro.props;
@@ -10,6 +10,7 @@ const d = athlete.data;
 const hl = visibleHighlights(athlete).length;
 const position = d.positionEn && lang === 'en' ? d.positionEn : tPosition(lang, d.position);
 const nat = tNationality(lang, d.nationality);
+const clubLogo = d.club ? (await getClubLogos()).get(d.club.trim().toLowerCase()) : undefined;
 const search = normalize([d.name, d.nationality, nat, d.position, position, d.club].join(' '));
 ---
 <a href={athletePath(lang, athlete.id)} class="athlete-card" aria-label={`${hl ? ui.viewHl : ui.view}: ${d.name}`}
@@ -22,7 +23,7 @@ const search = normalize([d.name, d.nationality, nat, d.position, position, d.cl
   <span class="card-top"><span>{tGroup(lang, d.group)}</span><b>{pad(index + 1)}</b></span>
   <span class="card-text">
     <span>
-      <small>{nat}{d.club ? ` · ${tClub(lang, d.club)}` : ''}</small>
+      <small>{nat}{d.club ? <> · {clubLogo && <img class="club-logo" src={clubLogo.src} width="14" height="14" alt="" loading="lazy" decoding="async" />}{tClub(lang, d.club)}</> : ''}</small>
       <h3>{d.name}</h3>
       <p>{position}{hl ? <span class="card-badge"> · <svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {hl} {hl === 1 ? ui.video : ui.videos}</span> : ''}</p>
     </span>

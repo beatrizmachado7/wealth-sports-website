@@ -1,3 +1,4 @@
+import { createModules } from './modules-ui.ts';
 /* Wealth Management Portal — interface. Toda a autorização real acontece na API; aqui só se adapta a interface ao papel. */
 type Role = 'ADMINISTRADOR' | 'EDITOR' | 'CONSULTA';
 interface User { id: string; email: string; name: string; role: Role; active: boolean; pendingInvite?: boolean; lastLoginAt?: string }
@@ -51,6 +52,10 @@ function confirmDialog(title: string, text: string, ok = 'Confirmar', danger = f
   });
 }
 
+const M = createModules({
+  api, esc, $, $$, shell: (a, t, i) => shell(a, t, i), toast, confirmDialog, badge, fmt, canEdit, isAdmin, setDirty: (v) => { dirty = v; },
+});
+
 /* ------------------------------------------------------------------ Shell */
 const ICONS: Record<string, string> = {
   home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 4.5a3.5 3.5 0 010 7M22 20c0-3-2-4.8-5-5.3"/>',
@@ -62,12 +67,12 @@ const ico = (n: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[
 const NAV: { key: string; label: string; icon: string; href?: string; admin?: boolean }[] = [
   { key: 'visao', label: 'Visão geral', icon: 'home', href: '#/' },
   { key: 'atletas', label: 'Atletas', icon: 'user', href: '#/atletas' },
-  { key: 'treinadores', label: 'Treinadores', icon: 'users' }, { key: 'clubes', label: 'Clubes', icon: 'club' }, { key: 'noticias', label: 'Notícias', icon: 'news' },
-  { key: 'highlights', label: 'Highlights', icon: 'play' }, { key: 'fotografias', label: 'Fotografias', icon: 'img' }, { key: 'paginas', label: 'Páginas', icon: 'doc' },
-  { key: 'equipa', label: 'Equipa', icon: 'users' }, { key: 'parceiros', label: 'Parceiros', icon: 'hand' }, { key: 'traducoes', label: 'Traduções', icon: 'globe' },
-  { key: 'contactos', label: 'Contactos', icon: 'mail' },
+  { key: 'treinadores', label: 'Treinadores', icon: 'users', href: '#/m/treinadores' }, { key: 'clubes', label: 'Clubes', icon: 'club', href: '#/m/clubes' }, { key: 'noticias', label: 'Notícias', icon: 'news', href: '#/m/noticias' },
+  { key: 'highlights', label: 'Highlights', icon: 'play', href: '#/highlights' }, { key: 'fotografias', label: 'Fotografias', icon: 'img', href: '#/fotografias' }, { key: 'paginas', label: 'Páginas', icon: 'doc', href: '#/modulo/paginas' },
+  { key: 'equipa', label: 'Equipa', icon: 'users', href: '#/m/equipa' }, { key: 'parceiros', label: 'Parceiros', icon: 'hand', href: '#/modulo/parceiros' }, { key: 'traducoes', label: 'Traduções', icon: 'globe', href: '#/modulo/traducoes' },
+  { key: 'contactos', label: 'Contactos', icon: 'mail', href: '#/modulo/contactos' },
   { key: 'utilizadores', label: 'Utilizadores', icon: 'shield', href: '#/utilizadores', admin: true },
-  { key: 'definicoes', label: 'Definições', icon: 'cog' },
+  { key: 'definicoes', label: 'Definições', icon: 'cog', href: '#/modulo/definicoes' },
 ];
 
 function shell(active: string, title: string, inner: string) {
@@ -391,6 +396,10 @@ async function route() {
     else if (path === '/atletas') await viewAthletes(params);
     else if (path.startsWith('/atletas/')) await viewAthlete(decodeURIComponent(path.slice(9)), params.get('tab') || 'geral');
     else if (path === '/utilizadores' && isAdmin()) await viewUsers();
+    else if (path.startsWith('/m/')) { const [, , mod, id] = path.split('/'); if (id) await M.viewRecord(mod, decodeURIComponent(id)); else await M.viewList(mod); }
+    else if (path.startsWith('/modulo/')) await M.viewDocModule(path.slice(8), params.get('tab'));
+    else if (path === '/fotografias') await M.viewMedia(params);
+    else if (path === '/highlights') await M.viewHighlights(params);
     else { shell('visao', 'Página não encontrada', '<p class="empty">Esta página não existe.</p>'); }
   } catch (e) {
     if (S.user) shell('visao', 'Erro', `<div class="banner bad" role="alert">${esc((e as Error).message)}</div>`);

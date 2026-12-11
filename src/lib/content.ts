@@ -97,3 +97,17 @@ export function splitName(name: string) {
 }
 
 export const normalize = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Logótipos de clubes (PNG gerados pelo portal), indexados pelo nome do clube em minúsculas. */
+let clubLogos: Promise<Map<string, ImageMetadata>> | undefined;
+export function getClubLogos() {
+  clubLogos ??= getCollection('clubes', ({ data }) => data.published && !data.archived).then(
+    (clubs) => new Map(clubs.filter((c) => c.data.logo).map((c) => [c.data.name.trim().toLowerCase(), c.data.logo!] as [string, ImageMetadata])),
+  );
+  return clubLogos;
+}
+
+export async function getCoaches() {
+  const all = await getCollection('treinadores', ({ data }) => data.published && !data.archived);
+  return all.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'pt'));
+}

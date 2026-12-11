@@ -159,3 +159,6 @@ html,body{overflow-x:clip}
 @media (max-width:700px){.profile-stats .shell{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-stats .stat,.profile-stats .stat:nth-child(odd){padding:16px 12px}}
 @media (max-width:700px){.athlete-card .card-text h3{font-size:clamp(19px,5.2vw,30px);overflow-wrap:normal;word-break:normal;hyphens:manual}}
 @media (max-width:360px){.athlete-card .card-text h3{font-size:30px}}
+
+/* Logótipo do clube à esquerda do nome (gerado pelo portal) */
+.club-logo{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.3em;margin-right:.4em}
