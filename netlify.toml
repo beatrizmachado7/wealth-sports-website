@@ -30,5 +30,15 @@
   [headers.values]
     X-Robots-Tag = "noindex"
 
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
 [functions]
   directory = "netlify/functions"
+
+# A função do portal lê o conteúdo publicado (snapshot do deploy) e usa sharp
+[functions."api"]
+  included_files = ["src/content/**", "src/assets/uploads/**", "src/data/**"]
+  external_node_modules = ["sharp"]
