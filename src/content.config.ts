@@ -23,6 +23,8 @@ const atletas = defineCollection({
       featured: z.boolean().default(false),
       order: z.number().default(100),
       published: z.boolean().default(true),
+      /** arquivado pelo portal: sai das listagens, do mapa e do sitemap (published fica false) */
+      archived: z.boolean().default(false),
       /** validar | confirmado — controlo editorial interno, nunca mostrado ao público */
       status: z.enum(['validar', 'confirmado']).default('validar'),
       links: z

@@ -20,7 +20,8 @@
     "@netlify/functions": "^6.1.0",
     "astro": "^5.18.2",
     "marked": "^14.1.4",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "yaml": "^2.9.1"
   },
   "type": "module",
   "private": true,

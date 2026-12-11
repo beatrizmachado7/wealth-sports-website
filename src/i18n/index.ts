@@ -24,11 +24,9 @@ export const athletePath = (lang: Lang, slug: string) => `${ROUTES.athletes[lang
 export const newsPath = (lang: Lang, slug: string) => `${ROUTES.news[lang]}${slug}/`;
 
 /** Mapas de tradução de dados estruturados (o CMS guarda em PT) */
-const POSITIONS: Record<string, string> = {
-  'Guarda-Redes': 'Goalkeeper', 'Defesa Central': 'Centre-Back', 'Lateral Esquerdo': 'Left-Back', 'Lateral Direito': 'Right-Back',
-  'Médio Defensivo': 'Defensive Midfielder', 'Médio Centro': 'Central Midfielder', 'Médio Ofensivo': 'Attacking Midfielder',
-  'Extremo Esquerdo': 'Left Winger', 'Extremo Direito': 'Right Winger', 'Ponta de Lança': 'Striker', 'Avançado': 'Forward',
-};
+import positionsData from '../data/positions.json';
+/** Fonte única das posições: src/data/positions.json (também usada pelo portal de gestão). */
+const POSITIONS: Record<string, string> = Object.fromEntries(positionsData.items.map((p) => [p.pt, p.en]));
 const GROUPS: Record<string, string> = { Todos: 'All', 'Guarda-redes': 'Goalkeepers', Defesas: 'Defenders', 'Médios': 'Midfielders', 'Avançados': 'Forwards' };
 const NATIONALITIES: Record<string, string> = {
   Portuguesa: 'Portuguese', Brasileira: 'Brazilian', Lituana: 'Lithuanian', Canadiana: 'Canadian', Espanhola: 'Spanish',

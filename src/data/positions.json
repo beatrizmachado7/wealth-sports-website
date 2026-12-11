@@ -1,0 +1,15 @@
+{
+  "items": [
+    { "id": "gr", "pt": "Guarda-Redes", "en": "Goalkeeper", "group": "Guarda-redes" },
+    { "id": "dc", "pt": "Defesa Central", "en": "Centre-Back", "group": "Defesas" },
+    { "id": "le", "pt": "Lateral Esquerdo", "en": "Left-Back", "group": "Defesas" },
+    { "id": "ld", "pt": "Lateral Direito", "en": "Right-Back", "group": "Defesas" },
+    { "id": "md", "pt": "Médio Defensivo", "en": "Defensive Midfielder", "group": "Médios" },
+    { "id": "mc", "pt": "Médio Centro", "en": "Central Midfielder", "group": "Médios" },
+    { "id": "mo", "pt": "Médio Ofensivo", "en": "Attacking Midfielder", "group": "Médios" },
+    { "id": "ee", "pt": "Extremo Esquerdo", "en": "Left Winger", "group": "Avançados" },
+    { "id": "ed", "pt": "Extremo Direito", "en": "Right Winger", "group": "Avançados" },
+    { "id": "pl", "pt": "Ponta de Lança", "en": "Striker", "group": "Avançados" },
+    { "id": "av", "pt": "Avançado", "en": "Forward", "group": "Avançados" }
+  ]
+}

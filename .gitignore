@@ -6,3 +6,5 @@ playwright-report/
 .netlify/
 .DS_Store
 .env
+.portal-data/
+.env.local
