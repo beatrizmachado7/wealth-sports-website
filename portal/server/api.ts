@@ -20,6 +20,8 @@ interface Draft { id: string; data: Athlete['data']; body: string; version: numb
 
 export interface Config {
   store: Store; content: ContentBackend; secret: string; setupToken?: string; secureCookies: boolean;
+  /** Acesso direto: sem login próprio; a proteção é feita fora (ex.: login da equipa Netlify). Só por opção explícita. */
+  openAccess?: boolean;
   now?: () => number; processImage?: (input: Buffer) => Promise<Buffer>; thumbnail?: (input: Buffer, width: number) => Promise<Buffer>;
   netlify?: { token: string; siteId: string; fetchImpl?: typeof fetch };
 }
@@ -82,6 +84,14 @@ export function createApi(cfg: Config) {
   }
 
   async function currentSession(req: Request): Promise<{ user: User; session: Session } | null> {
+    if (cfg.openAccess) {
+      let user = await store.get<User>('users/acesso-direto');
+      if (!user) {
+        user = { id: 'acesso-direto', email: 'acesso-direto@wealth.local', name: 'Equipa Wealth', role: 'ADMINISTRADOR', active: true, passwordHash: null, createdAt: iso() };
+        await store.set('users/acesso-direto', user);
+      }
+      return { user, session: { id: 'acesso-direto', userId: user.id, csrf: hmac(cfg.secret, 'csrf-acesso-direto'), createdAt: now(), lastSeen: now(), expires: now() + SESSION_MAX } };
+    }
     const raw = readCookie(req);
     const [id, sig] = raw.split('.');
     if (!id || !sig || !safeEqual(sig, hmac(cfg.secret, id))) return null;

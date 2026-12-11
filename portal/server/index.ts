@@ -10,7 +10,8 @@ import { processPhoto, thumbnail } from './image.ts';
  */
 export async function createFromEnv(env: Record<string, string | undefined> = process.env) {
   const mode = env.PORTAL_MODE === 'github' ? 'github' : 'local';
-  const secret = env.PORTAL_SESSION_SECRET || '';
+  const openAccess = env.PORTAL_OPEN_ACCESS === 'sim';
+  const secret = env.PORTAL_SESSION_SECRET || (openAccess && env.GITHUB_TOKEN ? 'acesso-direto:' + env.GITHUB_TOKEN : '');
   if (secret.length < 32) throw new Error('PORTAL_SESSION_SECRET em falta ou demasiado curta (mínimo 32 caracteres).');
   const root = env.PORTAL_CONTENT_ROOT || process.cwd();
   let store, content;
@@ -23,7 +24,7 @@ export async function createFromEnv(env: Record<string, string | undefined> = pr
     content = createFsBackend(root);
   }
   return createApi({
-    store, content, secret, setupToken: env.PORTAL_SETUP_TOKEN || undefined, secureCookies: mode === 'github' || env.PORTAL_SECURE_COOKIES === '1',
+    store, content, secret, setupToken: env.PORTAL_SETUP_TOKEN || undefined, openAccess, secureCookies: mode === 'github' || env.PORTAL_SECURE_COOKIES === '1',
     processImage: processPhoto, thumbnail,
     netlify: env.NETLIFY_API_TOKEN && env.NETLIFY_SITE_ID ? { token: env.NETLIFY_API_TOKEN, siteId: env.NETLIFY_SITE_ID } : undefined,
   });

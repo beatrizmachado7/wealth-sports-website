@@ -193,3 +193,15 @@ async function getPublished(e: Awaited<ReturnType<typeof makeEnv>>, id: string) 
   return (await e.call('GET', `/api/athletes/${id}`, { cookie: e.admin.cookie })).json.published.data;
 }
 function toAthleteInput(d: any) { return { ...d, photo: undefined }; }
+
+test('acesso direto: só com opção explícita; sem login quando ativo', async () => {
+  const { createFromEnv } = await import('../../portal/server/index.ts');
+  const base = { PORTAL_MODE: 'local', PORTAL_SESSION_SECRET: 'x'.repeat(40), PORTAL_DATA_DIR: '/tmp/wealth-open-' + Date.now(), PORTAL_CONTENT_ROOT: process.cwd() };
+  const off = await createFromEnv(base);
+  assert.equal((await off.handle(new Request('http://t/api/overview'))).status, 401);
+  const on = await createFromEnv({ ...base, PORTAL_OPEN_ACCESS: 'sim' });
+  const r = await on.handle(new Request('http://t/api/overview'));
+  assert.equal(r.status, 200);
+  const sess = await (await on.handle(new Request('http://t/api/session'))).json();
+  assert.equal(sess.user.role, 'ADMINISTRADOR');
+});
