@@ -1,7 +1,7 @@
 import { createApi } from './api.ts';
 import { createFsStore, createBlobStore } from './store.ts';
 import { createFsBackend, createGithubBackend } from './content-backend.ts';
-import { processPhoto } from './image.ts';
+import { processPhoto, thumbnail } from './image.ts';
 
 /**
  * Configuração por variáveis de ambiente (ver .env.example).
@@ -24,7 +24,7 @@ export async function createFromEnv(env: Record<string, string | undefined> = pr
   }
   return createApi({
     store, content, secret, setupToken: env.PORTAL_SETUP_TOKEN || undefined, secureCookies: mode === 'github' || env.PORTAL_SECURE_COOKIES === '1',
-    processImage: processPhoto,
+    processImage: processPhoto, thumbnail,
     netlify: env.NETLIFY_API_TOKEN && env.NETLIFY_SITE_ID ? { token: env.NETLIFY_API_TOKEN, siteId: env.NETLIFY_SITE_ID } : undefined,
   });
 }

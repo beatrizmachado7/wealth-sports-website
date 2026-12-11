@@ -8,7 +8,10 @@
     "preview": "astro preview",
     "check": "astro check",
     "cms": "npx decap-server",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:portal": "node --test --experimental-strip-types tests/portal/*.test.ts",
+    "test:portal:e2e": "playwright test -c playwright.portal.config.ts",
+    "portal:dev": "npx --yes concurrently -k -n astro,portal \"astro dev --port 4323\" \"node --experimental-strip-types --env-file-if-exists=.env.local portal/dev-server.ts\""
   },
   "author": "",
   "license": "ISC",

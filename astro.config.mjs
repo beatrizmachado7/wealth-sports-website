@@ -50,6 +50,7 @@ function legacyRedirects() {
 export default defineConfig({
   site: process.env.SITE_URL || 'https://wealthsports.pt',
   trailingSlash: 'always',
+  devToolbar: { enabled: false },
   build: { format: 'directory' },
   // Miniaturas do YouTube descarregadas e otimizadas no build (sem pedidos ao Google no browser)
   image: { domains: ['i.ytimg.com'] },

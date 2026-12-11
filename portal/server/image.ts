@@ -8,3 +8,5 @@ export async function processPhoto(input: Buffer): Promise<Buffer> {
   if ((meta.width || 0) < 400 || (meta.height || 0) < 400) throw new Error('A fotografia é demasiado pequena (mínimo 400 px).');
   return img.rotate().resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
+
+export const thumbnail = (input: Buffer, width: number) => sharp(input).resize({ width, withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer();

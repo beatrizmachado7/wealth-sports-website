@@ -20,7 +20,7 @@ interface Draft { id: string; data: Athlete['data']; body: string; version: numb
 
 export interface Config {
   store: Store; content: ContentBackend; secret: string; setupToken?: string; secureCookies: boolean;
-  now?: () => number; processImage?: (input: Buffer) => Promise<Buffer>;
+  now?: () => number; processImage?: (input: Buffer) => Promise<Buffer>; thumbnail?: (input: Buffer, width: number) => Promise<Buffer>;
   netlify?: { token: string; siteId: string; fetchImpl?: typeof fetch };
 }
 
@@ -407,14 +407,16 @@ export function createApi(cfg: Config) {
     await audit(user, 'carregar_fotografia', 'atleta', id);
     return json(200, { draft: d });
   });
-  route('GET', '/athletes/:id/photo', 'any', async ({ params }) => {
+  route('GET', '/athletes/:id/photo', 'any', async ({ params, url }) => {
     const id = params[0];
     const view = await athleteView(id);
     const pending = view.draft?.photoPending ? await store.getBinary(`media/athletes/${id}`) : null;
     const p = photoPath(view.published?.data.photo);
     const data = pending ?? (p ? await content.readBinary(p) : null);
     if (!data) throw fail(404, 'Sem fotografia.');
-    return new Response(data, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+    const w = Number(url.searchParams.get('w')) || 0;
+    const out = w > 0 && w <= 1600 && cfg.thumbnail ? await cfg.thumbnail(data, w) : data;
+    return new Response(out, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=60', 'X-Content-Type-Options': 'nosniff' } });
   });
 
   // Estado da publicação
