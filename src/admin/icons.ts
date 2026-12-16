@@ -1,0 +1,22 @@
+const P: Record<string, string> = {
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  whistle: 'M3 10h11a5 5 0 110 10 5 5 0 01-4-2H3v-8zM8 10V7',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z',
+  news: 'M5 4h12v16H7a2 2 0 01-2-2V4zM17 8h3v10a2 2 0 01-2 2M9 8h5M9 12h5M9 16h3',
+  play: 'M5 4l14 8-14 8V4z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5h.01',
+  team: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a3 3 0 100-6M18 20a6 6 0 00-3-5',
+  handshake: 'M3 12l4-4 4 2 3-2 7 6-5 5-3-1-3 2-7-6zM11 10l3 4',
+  globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+  users: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6',
+  cog: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19 12l2-1-2-4-2 .8-1.5-1L15 4h-4l-.5 2.8-1.5 1L7 7l-2 4 2 1v2l-2 1 2 4 2-.8 1.5 1L11 20h4l.5-2.8 1.5-1 2 .8 2-4-2-1v-2z',
+  plus: 'M12 5v14M5 12h14',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  chevrons: 'M11 7l-5 5 5 5M18 7l-5 5 5 5',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
+};
+export const icon = (n: string, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] ?? ''}"/></svg>`;

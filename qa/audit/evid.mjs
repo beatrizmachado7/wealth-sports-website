@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch();const S='docs/qa/phase-01/screenshots/';
+const shot=async(u,w,name,sel)=>{const c=await b.newContext({viewport:{width:w,height:900}});const p=await c.newPage();await p.goto('http://localhost:4321'+u,{waitUntil:'networkidle'});await p.waitForTimeout(2500);
+if(sel){const e=p.locator(sel).first();await e.scrollIntoViewIfNeeded();await p.waitForTimeout(1500);}await p.screenshot({path:S+name});await c.close()};
+await shot('/atletas/tiago-luis/',1440,'QA-DATA-tiago-luis-perfil-1440.png');
+await shot('/atletas/',1440,'QA-DATA-contagem-plantel-1440.png');
+await shot('/',1440,'QA-CONTENT-parceiros-demo-1440.png','.partners-grid');
+await shot('/atletas/nojus-stankevicius/',390,'QA-DATA-nojus-perfil-390.png');
+await shot('/atletas/vitor-sao-bento/',1440,'QA-DATA-vitor-sao-bento-1440.png');
+await shot('/cookies/',1440,'QA-PRIV-cookies-1440.png');
+await b.close();
