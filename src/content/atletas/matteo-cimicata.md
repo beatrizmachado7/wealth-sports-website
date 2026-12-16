@@ -1,8 +1,7 @@
 ---
 name: "Matteo Cimicata"
 position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Canadiana"
+countries: ["CA"]
 club: ""
 competition: ""
 foot: "Direito"

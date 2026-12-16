@@ -1,8 +1,7 @@
 ---
 name: "Vítor São Bento"
 position: "Guarda-Redes"
-group: "Guarda-redes"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "SC Vianense"
 competition: "Liga 3"
 birthDate: 1993-08-09
@@ -25,7 +24,7 @@ highlights:
     credit: "Wealthsports Management (YouTube oficial)"
 legacyUrl: "/atleta/vitor-emanuel-goncalves-sao-bento/"
 bioEn: |
-  Vítor Emanuel Gonçalves São Bento, born on 9 August 1992 in Galegos (Santa Maria), Barcelos, Portugal, is a goalkeeper standing 1.90 m tall.
+  Vítor Emanuel Gonçalves São Bento, from Galegos (Santa Maria), Barcelos, Portugal, is a goalkeeper.
 
   He began his development at Santa Maria FC (2001–2008), followed by SC Braga (2008–2009), CD Aves (2009–2010) and Varzim SC (2010–2011).
 
@@ -43,7 +42,7 @@ bioEn: |
 youtubeAliases: ["Vítor São Bento"]
 ---
 
-Vítor Emanuel Gonçalves São Bento, nascido a 9 de agosto de 1992 em Galegos (Santa Maria), Barcelos, Portugal, é um guarda-redes com 1,90 m de altura.
+Vítor Emanuel Gonçalves São Bento, natural de Galegos (Santa Maria), Barcelos, Portugal, é um guarda-redes.
 
 Iniciou a sua formação no Santa Maria FC (2001-2008), passando pelo SC Braga (2008-2009), CD Aves (2009-2010) e Varzim SC (2010-2011).
 

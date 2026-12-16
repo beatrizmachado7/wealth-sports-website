@@ -1,9 +1,8 @@
 ---
 name: "Rodrigo Freitas"
-position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
-club: ""
+position: "Médio Defensivo"
+countries: ["PT"]
+club: "Ex-Marítimo"
 competition: ""
 birthDate: 2007-03-31
 height: 182

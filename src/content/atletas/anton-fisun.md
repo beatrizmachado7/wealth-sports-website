@@ -1,8 +1,7 @@
 ---
 name: "Anton Fisun"
-position: "Defesa Central"
-group: "Defesas"
-nationality: "Portuguesa"
+position: "Médio Defensivo"
+countries: ["PT"]
 club: "CS Marítimo Sub23"
 competition: "Liga Next Gen"
 birthDate: 2007-04-12

@@ -21,8 +21,8 @@ const title = lang === 'en' && video.titleEn ? video.titleEn : video.title;
       <Picture src={athlete.data.photo} alt="" class="video-thumb-fallback" formats={['webp']} widths={[400, 640]} sizes="(max-width:700px) 92vw, 33vw" quality={80} loading="lazy" />
     ) : video.thumbnail ? (
       typeof video.thumbnail === 'string'
-        ? <Picture src={video.thumbnail} inferSize alt="" formats={['webp']} widths={[400, 640, 960]} sizes="(max-width:700px) 92vw, 33vw" quality={85} loading="lazy" />
-        : <Picture src={video.thumbnail} alt="" formats={['webp']} widths={[400, 640]} sizes="(max-width:700px) 92vw, 33vw" quality={85} loading="lazy" />
+        ? <Picture src={video.thumbnail} inferSize alt="" formats={['webp']} widths={[400, 640, 960]} sizes="(max-width:700px) 92vw, 33vw" quality={76} loading="lazy" />
+        : <Picture src={video.thumbnail} alt="" formats={['webp']} widths={[400, 640]} sizes="(max-width:700px) 92vw, 33vw" quality={76} loading="lazy" />
     ) : <strong aria-hidden="true">W</strong>}
     <span class="video-cat">{cat}</span>
     <span class="video-play" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>

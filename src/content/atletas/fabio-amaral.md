@@ -1,8 +1,7 @@
 ---
 name: "Fábio Amaral"
 position: "Extremo Direito"
-group: "Avançados"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Estrela da Amadora Sub 23"
 competition: "Liga Next Gen"
 birthDate: 2006-03-15

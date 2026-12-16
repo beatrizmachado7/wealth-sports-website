@@ -1,8 +1,7 @@
 ---
 name: "Camila Bastos"
 position: "Defesa Central"
-group: "Defesas"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "SCU Torreense"
 competition: "Liga Feminina Sub19 / Liga BPI"
 foot: "Direito"

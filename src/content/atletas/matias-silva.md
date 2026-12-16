@@ -2,7 +2,7 @@
 name: "Matias Silva"
 position: "A confirmar"
 group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "CD Nacional"
 competition: "Liga Portugal Betclic / Campeonato Nacional Sub19"
 photo: ../../assets/uploads/atletas/matias-silva.jpg

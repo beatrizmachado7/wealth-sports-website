@@ -1,8 +1,7 @@
 ---
 name: "Rafael Moreira"
-position: "Extremo Esquerdo"
-group: "Avançados"
-nationality: "Portuguesa"
+position: "Extremo Direito"
+countries: ["PT"]
 club: "CD Mafra"
 competition: "Liga 3"
 birthDate: 2002-04-05
@@ -21,7 +20,7 @@ legacyUrl: "/atleta/rafael-mascarenhas-moreira/"
 bioEn: |
   Rafael Mascarenhas Moreira is a young Portuguese right winger, born on 5 April 2002 in Lisbon.
 
-  Standing 1.83 m tall, he stands out for his pace, dribbling and versatility on the wings, making him a promising attacking player.
+  He stands out for his pace, dribbling and versatility on the wings, making him a promising attacking player.
 
   He came through the youth ranks of GD São Julião do Tojal, GS Loures, SC Espinho, GD Estoril Praia and Sporting CP, where he was part of the U23 team until 2023.
 
@@ -32,7 +31,7 @@ bioEn: |
 
 Rafael Mascarenhas Moreira é um jovem extremo-direito português, nascido a 5 de abril de 2002 em Lisboa.
 
-Com 1,83 m de altura, destaca-se pela sua velocidade, capacidade de drible e versatilidade nas alas, sendo um atleta promissor no setor ofensivo.
+Destaca-se pela sua velocidade, capacidade de drible e versatilidade nas alas, sendo um atleta promissor no setor ofensivo.
 
 Começou a sua jornada nos escalões de formação do GD São Julião do Tojal, GS Loures, SC Espinho, GD Estoril Praia e Sporting CP, onde integrou a equipa Sub-23 até 2023.
 

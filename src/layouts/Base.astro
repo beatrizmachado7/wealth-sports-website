@@ -1,18 +1,20 @@
 ---
-import '@fontsource/inter/300.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/playfair-display/400-italic.css';
-import '@fontsource/playfair-display/600-italic.css';
-import '@fontsource/playfair-display/600.css';
 import '../styles/prototype.css';
 import '../styles/site.css';
 import '../styles/brand.css';
+import '../styles/typography.css';
+import '../styles/enhancement.css';
+import '../styles/refine.css';
+import '../styles/system.css';
+import '../styles/motion.css';
+import '../styles/global.css';
+import { wcPage } from '../lib/wc';
+import { socialVisible } from '../lib/social';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import VideoDialog from '../components/VideoDialog.astro';
+import designState from '../content/visual/design.json';
+import { designCss, validateDesign } from '../../wc/core/design';
 import site from '../data/site.json';
 import { t, LOCALE, OG_LOCALE, type Lang } from '../i18n';
 import { getImage } from 'astro:assets';
@@ -52,10 +54,11 @@ const org = {
   url: Astro.site?.href,
   email: site.email,
   telephone: site.phone,
+  contactPoint: [{ '@type': 'ContactPoint', telephone: site.phoneHref, contactType: 'customer service', availableLanguage: ['Portuguese', 'English'] }],
   taxID: site.nif,
   sport: lang === 'en' ? 'Football' : 'Futebol',
   address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.postalCode, addressLocality: site.address.city, addressCountry: 'PT' },
-  sameAs: Object.values(site.social).concat(site.transfermarkt),
+  sameAs: socialVisible.filter((i) => i.url.startsWith('https:')).map((i) => i.url).concat(site.transfermarkt),
 };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 ---
@@ -83,12 +86,16 @@ const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
   <meta property="og:image:height" content="630" />
   {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href="/fonts/AlbertusNova-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/Gotham-Book.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" />
   <link rel="icon" href="/favicon-512.png" sizes="512x512" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="sitemap" href="/sitemap-index.xml" />
-  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline>(function(d){var h=d.documentElement;h.classList.add('js');try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion-ok')}catch(e){}setTimeout(function(){if(!window.__wsReady)h.classList.add('no-motion-fallback')},3500)})(document)</script>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <style data-wc-design set:html={designCss(validateDesign(designState))}></style>
+  <style data-wc-shell set:html={wcPage('shell', lang).css}></style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">{ui.skip}</a>

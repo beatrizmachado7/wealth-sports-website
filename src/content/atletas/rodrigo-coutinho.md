@@ -1,8 +1,7 @@
 ---
 name: "Rodrigo Coutinho"
 position: "Defesa Central"
-group: "Defesas"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Naval 1893"
 competition: "Campeonato de Portugal"
 birthDate: 2000-04-08

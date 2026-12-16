@@ -1,8 +1,7 @@
 ---
 name: "João Varudo"
 position: "Lateral Esquerdo"
-group: "Defesas"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Sintrense"
 competition: "Campeonato de Portugal"
 birthDate: 1992-07-06
@@ -26,7 +25,7 @@ highlights:
 legacyUrl: "/atleta/joao-manuel-de-jesus-varudo-afonso__trashed/"
 ---
 
-João Manuel de Jesus Varudo Afonso, conhecido como João Varudo, nasceu a 6 de julho de 1992 em Lisboa, Portugal. Atua como defesa, mede 1,84 m.
+João Manuel de Jesus Varudo Afonso, conhecido como João Varudo, nasceu a 6 de julho de 1992 em Lisboa, Portugal. Atua como defesa.
 
 Iniciou a sua formação no Damaiense em 2004/2005, passando pelo Valejas e pelo Outurela, onde também iniciou a sua carreira sénior.
 

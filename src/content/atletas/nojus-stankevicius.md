@@ -1,8 +1,7 @@
 ---
 name: "Nojus Stankevicius"
 position: "Defesa Central"
-group: "Defesas"
-nationality: "Lituana"
+countries: ["LT"]
 club: "FA Šiauliai"
 competition: "TOPLYGA"
 height: 195

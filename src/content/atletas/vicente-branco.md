@@ -1,8 +1,7 @@
 ---
 name: "Vicente Branco"
 position: "Ponta de Lança"
-group: "Avançados"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Casa Pia AC Sub17"
 competition: "Campeonato Nacional Sub17"
 birthDate: 2010-10-29
@@ -13,6 +12,7 @@ featured: false
 order: 100
 published: true
 status: "validar"
+hideFields: ["birthDate"]
 links:
   transfermarkt: ""
   zerozero: "https://www.zerozero.pt/jogador/vicente-branco/1077637"

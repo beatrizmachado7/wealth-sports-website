@@ -1,8 +1,7 @@
 ---
 name: "Artiom Šankin"
 position: "Guarda-Redes"
-group: "Guarda-redes"
-nationality: "Lituana"
+countries: ["LT"]
 club: "Transinvest"
 competition: "TOPLYGA / Pirma Lyga"
 birthDate: 2008-02-03

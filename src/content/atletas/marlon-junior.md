@@ -1,8 +1,7 @@
 ---
 name: "Marlon Júnior"
 position: "Defesa Central"
-group: "Defesas"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Portimonense SC"
 competition: "Liga Portugal Meu Super"
 height: 182

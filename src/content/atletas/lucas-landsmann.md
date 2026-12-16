@@ -1,8 +1,7 @@
 ---
 name: "Lucas Landsmann"
 position: "Defesa Central"
-group: "Defesas"
-nationality: "Brasileira"
+countries: ["BR"]
 club: "GD Torre Moncorvo"
 competition: "AF Bragança Divisão Honra"
 height: 184

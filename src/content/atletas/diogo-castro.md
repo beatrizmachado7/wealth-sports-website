@@ -1,8 +1,7 @@
 ---
 name: "Diogo Castro"
 position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"
 birthDate: 2000-06-26

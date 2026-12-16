@@ -1,8 +1,7 @@
 ---
 name: "Guilherme Alves"
 position: "Guarda-Redes"
-group: "Guarda-redes"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Sporting CP"
 competition: "Campeonato Nacional Sub19 / Liga Next Gen"
 birthDate: 2009-02-17
@@ -13,13 +12,14 @@ featured: false
 order: 100
 published: true
 status: "validar"
+hideFields: ["birthDate"]
 links:
   transfermarkt: ""
   zerozero: "https://www.zerozero.pt/jogador/guilherme-alves/872972?search=1"
 highlights: []
 legacyUrl: "/atleta/1677/"
 bioEn: |
-  Guilherme Francisco Marques Fortunato Alves is a young Portuguese goalkeeper, born on 17 February 2009.
+  Guilherme Francisco Marques Fortunato Alves is a young Portuguese goalkeeper.
 
   Standing 1.87 m tall and right-footed, he stands out for his reach and command of the penalty area, and is one of the most promising goalkeepers in Sporting CP's academy.
 
@@ -30,7 +30,7 @@ bioEn: |
   His progress, in a team focused on technical and tactical development in every position, makes him one of the goalkeepers with the greatest potential in Sporting's next generation of talent, with the expectation of moving up to higher age groups in the coming years.
 ---
 
-Guilherme Francisco Marques Fortunato Alves é um jovem guarda‑redes português, nascido a 17 de fevereiro de 2009.
+Guilherme Francisco Marques Fortunato Alves é um jovem guarda‑redes português.
 
 Com 1,87 m de altura e pé direito, destaca-se pela envergadura e capacidade de comando da área, sendo uma promessa nos guardiões da formação do Sporting CP.
 

@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { positionOf } from './data/positions';
 
 /** Categorias de vídeo suportadas. Só aparecem no site quando têm conteúdo. */
 export const VIDEO_CATEGORIES = ['Highlights', 'Golos', 'Assistências', 'Entrevistas', 'Seleção'] as const;
@@ -11,8 +12,15 @@ const atletas = defineCollection({
     z.object({
       name: z.string(),
       position: z.string(),
-      group: z.enum(GROUPS),
-      nationality: z.string().default(''),
+      /** Só para posições por confirmar; o grupo vem sempre da posição (src/data/positions.ts) */
+      group: z.enum(GROUPS).optional(),
+      /** Códigos ISO (ex.: ["PT"]); nomes e bandeiras em src/data/countries.ts. Vazio = por confirmar. */
+      countries: z.array(z.string().length(2)).default([]),
+      /** Foco da fotografia (object-position), ex.: "50% 18%". */
+      focus: z.string().optional(),
+      focusMobile: z.string().optional(),
+      /** true = clube ainda não confirmado → não mostrar clube nem "Sem clube". */
+      clubUnknown: z.boolean().default(false),
       club: z.string().default(''),
       competition: z.string().default(''),
       birthDate: z.coerce.date().optional(),
@@ -25,6 +33,8 @@ const atletas = defineCollection({
       published: z.boolean().default(true),
       /** validar | confirmado — controlo editorial interno, nunca mostrado ao público */
       status: z.enum(['validar', 'confirmado']).default('validar'),
+      /** Campos sensíveis a ocultar no perfil público (ex.: atletas menores). Ver docs/qa/phase-01-2a/QA-PRIVACY-REVIEW.md */
+      hideFields: z.array(z.enum(['birthDate', 'height', 'foot'])).default([]),
       links: z
         .object({
           transfermarkt: z.string().url().or(z.literal('')).optional(),
@@ -53,7 +63,29 @@ const atletas = defineCollection({
       bioEn: z.string().optional(),
       /** Nomes usados nos títulos dos vídeos do YouTube (ex.: "MARLON JR"). Por defeito usa o nome do atleta. */
       youtubeAliases: z.array(z.string()).optional(),
-      positionEn: z.string().optional(),
+    }).transform((d) => ({ ...d, group: (positionOf(d.position)?.group ?? d.group ?? 'Médios') as (typeof GROUPS)[number] })),
+});
+
+/** Treinadores — coleção separada dos atletas (sem posição, pé, altura ou vídeos). */
+const treinadores = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/treinadores' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      role: z.string().default('Treinador'),
+      roleEn: z.string().default('Coach'),
+      club: z.string().default(''),
+      clubUnknown: z.boolean().default(false),
+      countries: z.array(z.string().length(2)).default([]),
+      photo: image().optional(),
+      photoAlt: z.string().optional(),
+      focus: z.string().optional(),
+      focusMobile: z.string().optional(),
+      order: z.number().default(100),
+      published: z.boolean().default(true),
+      status: z.enum(['validar', 'confirmado']).default('validar'),
+      links: z.object({ zerozero: z.string().url().or(z.literal('')).optional(), transfermarkt: z.string().url().or(z.literal('')).optional(), instagram: z.string().url().or(z.literal('')).optional() }).default({}),
+      bioEn: z.string().optional(),
     }),
 });
 
@@ -95,4 +127,4 @@ const paginas = defineCollection({
   schema: z.object({ title: z.string(), updated: z.string().optional() }),
 });
 
-export const collections = { atletas, noticias, equipa, paginas };
+export const collections = { atletas, treinadores, noticias, equipa, paginas };

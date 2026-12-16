@@ -1,8 +1,7 @@
 ---
 name: "Rui Batalha"
 position: "Extremo Direito"
-group: "Avançados"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Lusitano GC"
 competition: "Liga 3"
 birthDate: 1996-06-29

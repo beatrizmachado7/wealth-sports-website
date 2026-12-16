@@ -1,8 +1,7 @@
 ---
 name: "Hugo Alves"
 position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Becamex HCMC"
 competition: "V.League 1"
 birthDate: 1999-09-02

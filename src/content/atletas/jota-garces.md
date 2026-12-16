@@ -1,8 +1,7 @@
 ---
 name: "Jota Garcês"
-position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
+position: "Médio"
+countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"
 birthDate: 1993-03-07

@@ -1,8 +1,7 @@
 ---
 name: "Tiago Luís"
 position: "Médio Defensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Juventude SC"
 competition: "Campeonato de Portugal"
 birthDate: 1999-12-01
@@ -32,13 +31,13 @@ highlights:
     credit: "Wealthsports Management (YouTube oficial)"
 legacyUrl: "/atleta/tiago-filipe-goncalves-soares-luis/"
 bioEn: |
-  Tiago Filipe Gonçalves Soares Luís is a Portuguese attacking midfielder, born on 1 December 1999 in Queluz, Lisbon.
+  Tiago Filipe Gonçalves Soares Luís is a Portuguese footballer, born on 1 December 1999 in Queluz, Lisbon.
 
-  Standing 1.88 m tall, he stands out for his physical presence, vision and ability to organise play in midfield, making him a solid player with the potential to keep rising in Portuguese football.
+  He stands out for his physical presence, vision and ability to organise play in midfield, making him a solid player with the potential to keep rising in Portuguese football.
 
   He began his development at Pêro Pinheiro and has built a consistent career across several clubs, including an important spell at Guarda FC, following a season at Montalegre.
 
-  His experience and tactical quality make him a key player, as shown by more than 30 matches played last season and his continued place in the starting line-up in 2024/25.
+  His experience and tactical quality make him a key player, as shown by more than 30 matches played in a recent season.
 
   After a spell at Beira-Mar, he joined Juventude SC in the summer of 2026.
 
@@ -46,13 +45,13 @@ bioEn: |
 youtubeAliases: ["Tiago Luís"]
 ---
 
-Tiago Filipe Gonçalves Soares Luís é um médio ofensivo português, nascido a 1 de dezembro de 1999 em Queluz, Lisboa.
+Tiago Filipe Gonçalves Soares Luís é um futebolista português, nascido a 1 de dezembro de 1999 em Queluz, Lisboa.
 
-Com 1,88 m de altura, destaca-se pela sua presença física, visão de jogo e capacidade de organização no meio-campo, sendo um jogador sólido e com potencial para continuar a subir no futebol nacional.
+Destaca-se pela sua presença física, visão de jogo e capacidade de organização no meio-campo, sendo um jogador sólido e com potencial para continuar a subir no futebol nacional.
 
 Começou a sua formação no Pêro Pinheiro e tem vindo a construir uma carreira consistente, passando por vários clubes, incluindo uma etapa importante no Guarda FC, após uma temporada no Montalegre.
 
-A sua experiência e qualidade tática fazem dele um elemento-chave, evidenciado pelos mais de 30 jogos disputados na última temporada e a continuidade como titular nesta época 2024/25.
+A sua experiência e qualidade tática fazem dele um elemento-chave, evidenciado pelos mais de 30 jogos disputados numa temporada recente.
 
 Depois de passar pelo Beira-Mar, no verão de 2026 reforçou o Juventude SC.
 

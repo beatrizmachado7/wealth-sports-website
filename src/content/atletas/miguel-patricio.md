@@ -1,8 +1,7 @@
 ---
 name: "Miguel Patrício"
 position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Rio Ave FC"
 competition: "Liga Portugal Betclic / Liga Next Gen"
 birthDate: 2007-01-27

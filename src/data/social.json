@@ -1,0 +1,41 @@
+{
+  "spacing": 4,
+  "items": [
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "url": "https://www.instagram.com/wealth_sports/",
+      "icon": "instagram",
+      "size": 16,
+      "color": "",
+      "visible": true
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@WealthsportsPT",
+      "icon": "youtube",
+      "size": 16,
+      "color": "",
+      "visible": true
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "url": "https://www.facebook.com/WealthSports/",
+      "icon": "facebook",
+      "size": 16,
+      "color": "",
+      "visible": true
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "url": "https://pt.linkedin.com/company/wealth-sports-management",
+      "icon": "linkedin",
+      "size": 16,
+      "color": "",
+      "visible": true
+    }
+  ]
+}

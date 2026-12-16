@@ -1,8 +1,7 @@
 ---
 name: "Benny Silva"
 position: "Médio Defensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "FA Šiauliai"
 competition: "TOPLYGA"
 birthDate: 2001-05-31
@@ -26,7 +25,7 @@ highlights:
     credit: "Wealthsports Management (YouTube oficial)"
 legacyUrl: "/atleta/bernardo-neves-de-jesus-gouveia-da-silva/"
 bioEn: |
-  Bernardo Neves de Jesus Gouveia da Silva, known as Benny Silva, was born on 31 May 2001 in Lisbon, Portugal. He plays as a midfielder and stands 1.90 m tall.
+  Bernardo Neves de Jesus Gouveia da Silva, known as Benny Silva, was born on 31 May 2001 in Lisbon, Portugal. He plays as a midfielder.
 
   He began his development at Sport Lisboa e Benfica, where he stayed from 2010 to 2020. During this period he progressed through the club's youth teams, standing out for his physical presence and technical ability.
 
@@ -44,7 +43,7 @@ bioEn: |
 youtubeAliases: ["Benny Silva", "Benny"]
 ---
 
-Bernardo Neves de Jesus Gouveia da Silva, conhecido como Benny Silva, nasceu a 31 de maio de 2001 em Lisboa, Portugal. Atua como médio e mede 1,90 m.
+Bernardo Neves de Jesus Gouveia da Silva, conhecido como Benny Silva, nasceu a 31 de maio de 2001 em Lisboa, Portugal. Atua como médio.
 
 Iniciou a sua formação no Sport Lisboa e Benfica, onde permaneceu de 2010 a 2020. Durante este período, evoluiu nas diversas camadas jovens do clube, destacando-se pelo seu porte físico e capacidade técnica.
 

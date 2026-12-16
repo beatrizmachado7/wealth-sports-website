@@ -1,8 +1,7 @@
 ---
 name: "Rodrigo Freitas"
 position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"
 birthDate: 2005-07-27
@@ -26,7 +25,7 @@ highlights:
     credit: "Wealthsports Management (YouTube oficial)"
 legacyUrl: "/atleta/rodrigo-miguel-gouveia-freitas/"
 bioEn: |
-  Rodrigo Miguel Gouveia Freitas, born on 27 July 2005 in Portugal, is a midfielder standing 1.81 m tall.
+  Rodrigo Miguel Gouveia Freitas, born on 27 July 2005 in Portugal, is a midfielder.
 
   He currently represents AD Machico, in the Campeonato de Portugal.
 
@@ -35,7 +34,7 @@ bioEn: |
   Rodrigo Freitas is recognised for his technical ability and vision, qualities that have contributed to his growth in Portuguese football.
 ---
 
-Rodrigo Miguel Gouveia Freitas, nascido a 27 de julho de 2005 em Portugal, é um médio com 1,81 m de altura.
+Rodrigo Miguel Gouveia Freitas, nascido a 27 de julho de 2005 em Portugal, é um médio.
 
 Atualmente, representa o AD Machico, no Campeonato de Portugal.
 

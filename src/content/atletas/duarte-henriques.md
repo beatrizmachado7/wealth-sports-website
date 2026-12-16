@@ -1,8 +1,7 @@
 ---
 name: "Duarte Henriques"
 position: "Defesa Central"
-group: "Defesas"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Atlético CP"
 competition: "Campeonato de Liga 3"
 birthDate: 2003-03-14

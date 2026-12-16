@@ -1,8 +1,7 @@
 ---
 name: "Filipe Chaby"
 position: "Médio Ofensivo"
-group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: ""
 competition: ""
 birthDate: 1994-01-22

@@ -30,7 +30,7 @@
 
 /* Profile hero ----------------------------------------------------------- */
 .profile-hero picture.profile-media{position:absolute;inset:0 0 0 auto;width:min(52vw,820px);z-index:-1;display:block}
-.profile-hero .profile-media img{width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:brightness(.82) contrast(1.04);-webkit-mask-image:linear-gradient(to left,#000 55%,transparent 100%);mask-image:linear-gradient(to left,#000 55%,transparent 100%)}
+.profile-hero .profile-media img{width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:brightness(.82) contrast(1.04);}
 .profile-links{display:flex;flex-wrap:wrap;gap:18px 26px;margin-top:34px}
 .profile-links a{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;border-bottom:1px solid rgba(160,126,84,.5);padding-bottom:6px;color:var(--gold)}
 .profile-links a:hover{border-color:var(--gold)}
@@ -42,7 +42,7 @@
 .achievements li{display:grid;grid-template-columns:110px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--darkline);font-size:14px}
 .achievements small{color:#88643d;font-weight:800;letter-spacing:.1em}
 .achievements ul{list-style:none;margin:0;padding:0}
-@media (max-width:970px){.profile-hero picture.profile-media{width:100%}.profile-hero .profile-media img{opacity:.5;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 55%);mask-image:linear-gradient(to top,transparent 0,#000 55%)}}
+@media (max-width:970px){.profile-hero picture.profile-media{width:100%}body .profile-hero .profile-media img{opacity:1}}
 @media (max-width:700px){.profile-stats .shell{grid-template-columns:repeat(2,minmax(0,1fr))}.achievements li{grid-template-columns:1fr;gap:4px}}
 
 /* Highlights ------------------------------------------------------------- */
@@ -148,8 +148,6 @@
 /* Overflow safety -------------------------------------------------------- */
 html,body{overflow-x:clip}
 .athlete-grid>*,.news-grid>*,.video-grid>*,.team-grid>*{min-width:0}
-
-.long-hero h1{font-size:clamp(46px,7vw,110px)!important;line-height:.9;max-width:1100px;overflow-wrap:normal}
 
 /* Fixes after visual QA */
 .athlete-card{color:var(--white)}

@@ -23,6 +23,12 @@ export async function getAthletes() {
   return all.sort(sortAthletes);
 }
 
+export type Coach = CollectionEntry<'treinadores'>;
+export async function getCoaches() {
+  const all = await getCollection('treinadores', ({ data }) => data.published);
+  return all.sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'pt'));
+}
+
 export async function getNews() {
   const all = await getCollection('noticias', ({ data }) => data.published);
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());

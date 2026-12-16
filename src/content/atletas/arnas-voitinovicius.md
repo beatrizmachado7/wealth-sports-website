@@ -1,8 +1,7 @@
 ---
 name: "Arnas Voitinovičius"
 position: "Guarda-Redes"
-group: "Guarda-redes"
-nationality: "Lituana"
+countries: ["LT"]
 club: "SL Benfica"
 competition: "Liga Portugal Meu Super / Liga Next Gen"
 birthDate: 2006-08-30

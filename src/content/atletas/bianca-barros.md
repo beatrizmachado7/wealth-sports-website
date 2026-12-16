@@ -2,7 +2,7 @@
 name: "Bianca Barros"
 position: "A confirmar"
 group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "Racing Power FC"
 competition: "Liga Feminina Sub19"
 photo: ../../assets/uploads/atletas/bianca-barros.jpg

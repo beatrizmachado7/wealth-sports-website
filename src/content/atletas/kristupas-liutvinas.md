@@ -1,8 +1,7 @@
 ---
 name: "Kristupas Liutvinas"
-position: "Extremo Esquerdo"
-group: "Avançados"
-nationality: "Lituana"
+position: "Médio"
+countries: ["LT"]
 club: "SL Benfica"
 competition: "Campeonato Nacional Sub17 / Sub19"
 foot: "Esquerdo"

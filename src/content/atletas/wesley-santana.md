@@ -2,7 +2,7 @@
 name: "Wesley Santana"
 position: "A confirmar"
 group: "Médios"
-nationality: "Portuguesa"
+countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"
 photo: ../../assets/uploads/atletas/wesley-santana.jpg

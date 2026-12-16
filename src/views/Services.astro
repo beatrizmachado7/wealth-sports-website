@@ -4,18 +4,20 @@ import PageHero from '../components/PageHero.astro';
 import ClosingCta from '../components/ClosingCta.astro';
 import servicesData from '../data/services.json';
 import heroBg from '../assets/uploads/agencia/fabio-cruz-jogo.jpg';
+import { wcPage } from '../lib/wc';
 import { pad } from '../lib/content';
 import { t, route, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const en = lang === 'en';
 const ui = t(lang).servicesPage;
 const services = servicesData.items;
+const W = wcPage('services', lang);
 const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Service', name: en ? s.titleEn : s.title, description: en ? s.descriptionEn : s.description, provider: { '@id': `${Astro.site}#organization` } } })) };
 ---
 <Base lang={lang} alt={route(en ? 'pt' : 'en', 'services')} title={t(lang).nav.services} description={ui.desc} jsonLd={ld}>
-  <PageHero bg={heroBg} top={ui.title} bottom={ui.accent} description={ui.text} />
-  <section class="section section--light"><div class="shell"><div class="details-services">
-    {services.map((s, i) => <article class="service-detail" id={s.id} data-reveal><small>{pad(i + 1)}<span class="num-total"> / {pad(services.length)}</span></small><h2>{en ? s.titleEn : s.title}</h2><p>{en ? s.descriptionEn : s.description}</p></article>)}
+  <PageHero page="services" lang={lang} bg={heroBg} top={ui.title} bottom={ui.accent} description={ui.text} />
+  <section class="section section--dim" data-wc-id="list" data-wc-label="Lista de serviços"><div class="shell"><div class="service-rows" data-wc-list="services">
+    {(() => { let n = 0; return W.list('services', services.length).map(({ key, removed }) => { const b = key[0] === 'b' ? services[Number(key.slice(1))] : undefined; const id = `services.${key}.`; return <article class="service-row" id={b?.id} data-wc-item={key} hidden={removed} data-reveal style={`--d:${(n * 0.06).toFixed(2)}s`}><span class="num" data-wc-num>{removed ? '' : pad(++n)}</span><h2 data-wc-field={`${id}title`} data-wc-default={b ? (en ? b.titleEn : b.title) : ''}>{W.tx(`${id}title`, b ? (en ? b.titleEn : b.title) : '')}</h2><p data-wc-field={`${id}text`} data-wc-default={b ? (en ? b.descriptionEn : b.description) : ''}>{W.tx(`${id}text`, b ? (en ? b.descriptionEn : b.description) : '')}</p></article>; }); })()}
   </div></div></section>
   <ClosingCta lang={lang} />
 </Base>

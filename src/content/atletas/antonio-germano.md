@@ -1,8 +1,7 @@
 ---
 name: "Antônio Germano"
 position: "Lateral Esquerdo"
-group: "Defesas"
-nationality: "Brasileira"
+countries: ["BR"]
 club: "Flamengo S20"
 competition: "Copinha"
 birthDate: 2006-02-26
