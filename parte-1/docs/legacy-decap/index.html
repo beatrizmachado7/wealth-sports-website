@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Wealth Sports — Gestão de conteúdos</title>
+</head>
+<body>
+  <script src="https://unpkg.com/decap-cms@3.17.1/dist/decap-cms.js"></script>
+  <script>
+    // Pré-visualização com o estilo do site para atletas e notícias
+    CMS.registerPreviewStyle('/admin/preview.css');
+    const h = window.h;
+    CMS.registerPreviewTemplate('atletas', ({ entry, widgetFor, getAsset }) => {
+      const d = entry.get('data');
+      const photo = d.get('photo') ? getAsset(d.get('photo')).toString() : '';
+      const vids = (d.get('highlights') || []).toJS ? d.get('highlights').toJS() : [];
+      return h('div', { className: 'pv' },
+        h('div', { className: 'pv-hero' },
+          photo ? h('img', { src: photo, alt: '' }) : null,
+          h('div', {}, h('small', {}, 'WEALTH / ATHLETE PROFILE'), h('h1', {}, d.get('name') || 'Nome do atleta'),
+            h('p', {}, [d.get('position'), d.get('club'), d.get('nationality')].filter(Boolean).join(' · ')),
+            d.get('published') === false ? h('mark', {}, 'NÃO PUBLICADO') : null)),
+        h('div', { className: 'pv-body' }, widgetFor('body')),
+        h('h2', {}, 'Player highlights (' + vids.length + ')'),
+        h('ul', {}, vids.map((v) => h('li', { key: v.url }, `[${v.category || 'Highlights'}] ${v.title} — ${v.provider} — ${v.date || 's/ data'}`))));
+    });
+    CMS.registerPreviewTemplate('noticias', ({ entry, widgetFor }) => {
+      const d = entry.get('data');
+      return h('div', { className: 'pv' }, h('div', { className: 'pv-hero' }, h('div', {}, h('small', {}, d.get('type') || 'Notícia'), h('h1', {}, d.get('title') || 'Título'), h('p', {}, d.get('excerpt')))), h('div', { className: 'pv-body' }, widgetFor('body')));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+Página,Viewport,Componente,Tamanho esperado (px),Tamanho calculado (px),Família,Resultado
+/,1440,H2 secção,44.00,44.00,Albertus Nova,PASS
+/,1440,H3 serviço,22.00,22.00,Gotham,PASS
+/,1440,Nome atleta (cartão),18.00,18.00,Gotham,PASS
+/,1440,Título notícia,22.00,22.00,Gotham,PASS
+/,1440,Título vídeo,22.00,22.00,Gotham,PASS
+/,1440,Texto de apoio,14.00,14.00,Gotham,PASS
+/sobre/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/sobre/,1440,H2 secção,44.00,44.00,Albertus Nova,PASS
+/sobre/,1440,H3 serviço,22.00,22.00,Gotham,PASS
+/sobre/,1440,Texto corrido,16.00,16.00,Gotham,PASS
+/sobre/,1440,Texto de apoio,14.00,14.00,Gotham,PASS
+/servicos/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/servicos/,1440,H3 serviço,22.00,22.00,Gotham,PASS
+/servicos/,1440,Texto de apoio,14.00,14.00,Gotham,PASS
+/equipa/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/equipa/,1440,H2 secção,44.00,44.00,Albertus Nova,PASS
+/equipa/,1440,Nome equipa,18.00,18.00,Gotham,PASS
+/noticias/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/noticias/,1440,Título notícia,22.00,22.00,Gotham,PASS
+/noticias/,1440,Texto de apoio,14.00,14.00,Gotham,PASS
+/contactos/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/contactos/,1440,H2 secção,44.00,44.00,Albertus Nova,PASS
+/atletas/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/atletas/,1440,Nome atleta (cartão),18.00,18.00,Gotham,PASS
+/privacidade/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/privacidade/,1440,Texto corrido,16.00,16.00,Gotham,PASS
+/en/,1440,H2 secção,44.00,44.00,Albertus Nova,PASS
+/en/,1440,H3 serviço,22.00,22.00,Gotham,PASS
+/en/,1440,Nome atleta (cartão),18.00,18.00,Gotham,PASS
+/en/,1440,Título notícia,22.00,22.00,Gotham,PASS
+/en/,1440,Título vídeo,22.00,22.00,Gotham,PASS
+/en/,1440,Texto de apoio,14.00,14.00,Gotham,PASS
+/en/news/,1440,H1 página,64.00,64.00,Albertus Nova,PASS
+/en/news/,1440,Título notícia,22.00,22.00,Gotham,PASS
+/en/news/,1440,Texto de apoio,14.00,14.00,Gotham,PASS
+/atletas/anton-fisun/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/antonio-germano/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/arnas-voitinovicius/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/artiom-sankin/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/benny-silva/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/camila-bastos/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/diogo-castro/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/domantas-valantinas/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/fabio-amaral/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/fabio-cruz/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/filipe-chaby/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/guilherme-alves/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/guilherme-desembargador/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/jota-garces/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/kristupas-liutvinas/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/marlon-junior/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/matteo-cimicata/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/miguel-patricio/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/nojus-stankevicius/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rafael-moreira/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rodrigo-coutinho/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rodrigo-ferreira-freitas/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rodrigo-gouveia-freitas/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rui-batalha/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/tiago-luis/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/tiago-madeira/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/vicente-branco/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/vitor-pisco/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/vitor-sao-bento/,1440,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/,390,H2 secção,30.00,30.00,Albertus Nova,PASS
+/,390,H3 serviço,18.00,18.00,Gotham,PASS
+/,390,Nome atleta (cartão),16.00,16.00,Gotham,PASS
+/,390,Título notícia,18.00,18.00,Gotham,PASS
+/,390,Título vídeo,18.00,18.00,Gotham,PASS
+/,390,Texto de apoio,13.00,13.00,Gotham,PASS
+/sobre/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/sobre/,390,H2 secção,30.00,30.00,Albertus Nova,PASS
+/sobre/,390,H3 serviço,18.00,18.00,Gotham,PASS
+/sobre/,390,Texto corrido,15.00,15.00,Gotham,PASS
+/sobre/,390,Texto de apoio,13.00,13.00,Gotham,PASS
+/servicos/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/servicos/,390,H3 serviço,18.00,18.00,Gotham,PASS
+/servicos/,390,Texto de apoio,13.00,13.00,Gotham,PASS
+/equipa/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/equipa/,390,H2 secção,30.00,30.00,Albertus Nova,PASS
+/equipa/,390,Nome equipa,16.00,16.00,Gotham,PASS
+/noticias/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/noticias/,390,Título notícia,18.00,18.00,Gotham,PASS
+/noticias/,390,Texto de apoio,13.00,13.00,Gotham,PASS
+/contactos/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/contactos/,390,H2 secção,30.00,30.00,Albertus Nova,PASS
+/atletas/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/atletas/,390,Nome atleta (cartão),16.00,16.00,Gotham,PASS
+/privacidade/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/privacidade/,390,Texto corrido,15.00,15.00,Gotham,PASS
+/en/,390,H2 secção,30.00,30.00,Albertus Nova,PASS
+/en/,390,H3 serviço,18.00,18.00,Gotham,PASS
+/en/,390,Nome atleta (cartão),16.00,16.00,Gotham,PASS
+/en/,390,Título notícia,18.00,18.00,Gotham,PASS
+/en/,390,Título vídeo,18.00,18.00,Gotham,PASS
+/en/,390,Texto de apoio,13.00,13.00,Gotham,PASS
+/en/news/,390,H1 página,40.00,40.00,Albertus Nova,PASS
+/en/news/,390,Título notícia,18.00,18.00,Gotham,PASS
+/en/news/,390,Texto de apoio,13.00,13.00,Gotham,PASS
+/atletas/anton-fisun/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/antonio-germano/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/arnas-voitinovicius/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/artiom-sankin/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/benny-silva/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/camila-bastos/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/diogo-castro/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/domantas-valantinas/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/fabio-amaral/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/fabio-cruz/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/filipe-chaby/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/guilherme-alves/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/guilherme-desembargador/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/jota-garces/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/kristupas-liutvinas/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/marlon-junior/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/matteo-cimicata/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/miguel-patricio/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/nojus-stankevicius/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/rafael-moreira/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/rodrigo-coutinho/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/rodrigo-ferreira-freitas/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/rodrigo-gouveia-freitas/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/rui-batalha/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/tiago-luis/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/tiago-madeira/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/vicente-branco/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/vitor-pisco/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/atletas/vitor-sao-bento/,390,Nome do atleta (perfil),40.00,40.00,Albertus Nova,PASS
+/,768,H2 secção,35.04,35.04,Albertus Nova,PASS
+/,768,H3 serviço,19.44,19.44,Gotham,PASS
+/,768,Nome atleta (cartão),16.72,16.72,Gotham,PASS
+/,768,Título notícia,19.44,19.44,Gotham,PASS
+/,768,Título vídeo,19.44,19.44,Gotham,PASS
+/,768,Texto de apoio,13.36,13.36,Gotham,PASS
+/sobre/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/sobre/,768,H2 secção,35.04,35.04,Albertus Nova,PASS
+/sobre/,768,H3 serviço,19.44,19.44,Gotham,PASS
+/sobre/,768,Texto corrido,15.36,15.36,Gotham,PASS
+/sobre/,768,Texto de apoio,13.36,13.36,Gotham,PASS
+/servicos/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/servicos/,768,H3 serviço,19.44,19.44,Gotham,PASS
+/servicos/,768,Texto de apoio,13.36,13.36,Gotham,PASS
+/equipa/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/equipa/,768,H2 secção,35.04,35.04,Albertus Nova,PASS
+/equipa/,768,Nome equipa,16.72,16.72,Gotham,PASS
+/noticias/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/noticias/,768,Título notícia,19.44,19.44,Gotham,PASS
+/noticias/,768,Texto de apoio,13.36,13.36,Gotham,PASS
+/contactos/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/contactos/,768,H2 secção,35.04,35.04,Albertus Nova,PASS
+/atletas/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/atletas/,768,Nome atleta (cartão),16.72,16.72,Gotham,PASS
+/privacidade/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/privacidade/,768,Texto corrido,15.36,15.36,Gotham,PASS
+/en/,768,H2 secção,35.04,35.04,Albertus Nova,PASS
+/en/,768,H3 serviço,19.44,19.44,Gotham,PASS
+/en/,768,Nome atleta (cartão),16.72,16.72,Gotham,PASS
+/en/,768,Título notícia,19.44,19.44,Gotham,PASS
+/en/,768,Título vídeo,19.44,19.44,Gotham,PASS
+/en/,768,Texto de apoio,13.36,13.36,Gotham,PASS
+/en/news/,768,H1 página,48.64,48.64,Albertus Nova,PASS
+/en/news/,768,Título notícia,19.44,19.44,Gotham,PASS
+/en/news/,768,Texto de apoio,13.36,13.36,Gotham,PASS
+/atletas/anton-fisun/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/antonio-germano/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/arnas-voitinovicius/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/artiom-sankin/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/benny-silva/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/camila-bastos/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/diogo-castro/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/domantas-valantinas/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/fabio-amaral/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/fabio-cruz/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/filipe-chaby/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/guilherme-alves/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/guilherme-desembargador/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/jota-garces/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/kristupas-liutvinas/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/marlon-junior/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/matteo-cimicata/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/miguel-patricio/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/nojus-stankevicius/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/rafael-moreira/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/rodrigo-coutinho/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/rodrigo-ferreira-freitas/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/rodrigo-gouveia-freitas/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/rui-batalha/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/tiago-luis/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/tiago-madeira/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/vicente-branco/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/vitor-pisco/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/atletas/vitor-sao-bento/,768,Nome do atleta (perfil),48.64,48.64,Albertus Nova,PASS
+/,1920,H2 secção,44.00,44.00,Albertus Nova,PASS
+/,1920,H3 serviço,22.00,22.00,Gotham,PASS
+/,1920,Nome atleta (cartão),18.00,18.00,Gotham,PASS
+/,1920,Título notícia,22.00,22.00,Gotham,PASS
+/,1920,Título vídeo,22.00,22.00,Gotham,PASS
+/,1920,Texto de apoio,14.00,14.00,Gotham,PASS
+/sobre/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/sobre/,1920,H2 secção,44.00,44.00,Albertus Nova,PASS
+/sobre/,1920,H3 serviço,22.00,22.00,Gotham,PASS
+/sobre/,1920,Texto corrido,16.00,16.00,Gotham,PASS
+/sobre/,1920,Texto de apoio,14.00,14.00,Gotham,PASS
+/servicos/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/servicos/,1920,H3 serviço,22.00,22.00,Gotham,PASS
+/servicos/,1920,Texto de apoio,14.00,14.00,Gotham,PASS
+/equipa/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/equipa/,1920,H2 secção,44.00,44.00,Albertus Nova,PASS
+/equipa/,1920,Nome equipa,18.00,18.00,Gotham,PASS
+/noticias/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/noticias/,1920,Título notícia,22.00,22.00,Gotham,PASS
+/noticias/,1920,Texto de apoio,14.00,14.00,Gotham,PASS
+/contactos/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/contactos/,1920,H2 secção,44.00,44.00,Albertus Nova,PASS
+/atletas/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/atletas/,1920,Nome atleta (cartão),18.00,18.00,Gotham,PASS
+/privacidade/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/privacidade/,1920,Texto corrido,16.00,16.00,Gotham,PASS
+/en/,1920,H2 secção,44.00,44.00,Albertus Nova,PASS
+/en/,1920,H3 serviço,22.00,22.00,Gotham,PASS
+/en/,1920,Nome atleta (cartão),18.00,18.00,Gotham,PASS
+/en/,1920,Título notícia,22.00,22.00,Gotham,PASS
+/en/,1920,Título vídeo,22.00,22.00,Gotham,PASS
+/en/,1920,Texto de apoio,14.00,14.00,Gotham,PASS
+/en/news/,1920,H1 página,64.00,64.00,Albertus Nova,PASS
+/en/news/,1920,Título notícia,22.00,22.00,Gotham,PASS
+/en/news/,1920,Texto de apoio,14.00,14.00,Gotham,PASS
+/atletas/anton-fisun/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/antonio-germano/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/arnas-voitinovicius/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/artiom-sankin/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/benny-silva/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/camila-bastos/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/diogo-castro/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/domantas-valantinas/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/fabio-amaral/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/fabio-cruz/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/filipe-chaby/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/guilherme-alves/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/guilherme-desembargador/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/jota-garces/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/kristupas-liutvinas/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/marlon-junior/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/matteo-cimicata/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/miguel-patricio/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/nojus-stankevicius/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rafael-moreira/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rodrigo-coutinho/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rodrigo-ferreira-freitas/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rodrigo-gouveia-freitas/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/rui-batalha/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/tiago-luis/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/tiago-madeira/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/vicente-branco/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/vitor-pisco/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
+/atletas/vitor-sao-bento/,1920,Nome do atleta (perfil),64.00,64.00,Albertus Nova,PASS
