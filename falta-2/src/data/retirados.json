@@ -1,0 +1,11 @@
+{
+  "_nota": "Atletas retirados do plantel ativo. Os URLs antigos redirecionam (301) para a lista de atletas. Registo guardado em src/content/_arquivo/.",
+  "atletas": [
+    {
+      "slug": "vicente-gomes",
+      "legacy": [
+        "/atleta/vicente-manso-busca-fernandes-gomes/"
+      ]
+    }
+  ]
+}

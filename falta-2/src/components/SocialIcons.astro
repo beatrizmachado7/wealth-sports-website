@@ -1,0 +1,7 @@
+---
+import { social, socialHtml } from '../lib/social';
+interface Props { label: string; class?: string }
+const { label, class: cls = '' } = Astro.props;
+const html = socialHtml();
+---
+{html && <ul class:list={['social-icons', cls]} aria-label={label} data-wc-social-list="icons" style={`gap:${social.spacing}px`} set:html={html} />}

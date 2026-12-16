@@ -1,0 +1,35 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import site from '../data/site.json';
+import { wcPage } from '../lib/wc';
+import { getTeam, pad } from '../lib/content';
+import { t, route, tRole, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const en = lang === 'en';
+const ui = t(lang).teamPage;
+const W = wcPage('team', lang);
+const team = await getTeam();
+const role = (m: (typeof team)[number]) => (en && m.data.roleEn ? m.data.roleEn : tRole(lang, m.data.role));
+const ld = team.map((m) => ({ '@context': 'https://schema.org', '@type': 'Person', name: m.data.name, jobTitle: role(m), worksFor: { '@id': `${Astro.site}#organization` } }));
+---
+<Base lang={lang} alt={route(en ? 'pt' : 'en', 'team')} title={t(lang).nav.team} description={ui.desc} jsonLd={ld}>
+  <PageHero page="team" lang={lang} edge="dark" top={ui.title} bottom={ui.accent} number={pad(W.list('team', team.length).filter((x) => !x.removed).length)} description={ui.text} />
+  <section class="section section--dim" data-wc-id="members" data-wc-label="Membros da equipa"><div class="shell">
+    <div class="section-bar" data-reveal><div><h2 class="display" set:html={W.txh('members.title', ui.heading)} data-wc-field="members.title" data-wc-default={ui.heading} /></div></div>
+    <div class="team-grid" data-wc-list="team" data-wc-list-image>
+      {W.list('team', team.length).map(({ key, removed }, i) => {
+        const m = key[0] === 'b' ? team[Number(key.slice(1))] : undefined; const id = `team.${key}.`; const over = W.image(`${id}image`);
+        const nm = W.tx(`${id}name`, m?.data.name ?? ''); const rl = W.tx(`${id}role`, m ? role(m) : '');
+        return (
+        <article class:list={['team-card', { 'has-photo': !!(over || m?.data.photo) }]} data-wc-item={key} data-wc-photo-orig={m?.data.photo ? '1' : '0'} hidden={removed} data-reveal style={`--d:${i * 0.07}s`}>
+          {over ? <picture data-wc-photo={`${id}image`}><img src={over} alt={`${nm}, ${rl}`} loading="lazy" /></picture> : m?.data.photo && <Picture src={m.data.photo} alt={`${m.data.name}, ${role(m)}`} pictureAttributes={{ 'data-wc-photo': `${id}image` }} formats={['webp']} widths={[360, 540]} sizes="(max-width:360px) 92vw, (max-width:1240px) 46vw, 340px" />}
+          <div class="team-info"><span class="team-label" data-wc-field={`${id}role`} data-wc-default={m ? role(m) : ''}>{rl}</span><h3 data-wc-field={`${id}name`} data-wc-default={m?.data.name ?? ''}>{nm}</h3>{m?.data.email && <p><a href={`mailto:${m.data.email}`}>{m.data.email}</a></p>}</div>
+        </article>
+        ); })}
+    </div>
+  </div></section>
+  <ClosingCta lang={lang} />
+</Base>
