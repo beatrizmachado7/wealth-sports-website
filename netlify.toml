@@ -32,3 +32,7 @@
 
 [functions]
   directory = "netlify/functions"
+
+# A função do painel lê o conteúdo publicado (só responde no site do painel, com WC_ADMIN_SITE=1)
+[functions."wc"]
+  included_files = ["src/content/**", "src/data/**", "src/assets/uploads/**", "src/assets/clubs/**", "public/media/**", "public/parceiros/**", "public/social/**", "public/fonts/custom/**", "src/content.config.ts"]

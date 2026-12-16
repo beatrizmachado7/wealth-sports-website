@@ -1,22 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import site from '../data/site.json';
 import heroBg from '../assets/uploads/agencia/antonio-germano-jogo.jpg';
+import { wcPage } from '../lib/wc';
 import { t, route, tCountry, tCity, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const en = lang === 'en';
 const ui = t(lang).contactPage;
+const W = wcPage('contact', lang);
 ---
 <Base lang={lang} alt={route(en ? 'pt' : 'en', 'contact')} title={t(lang).nav.contact} description={`${ui.desc} ${site.email} · ${site.phone} · ${site.address.street}, ${site.address.postalCode} ${site.address.city}.`}>
-  <PageHero bg={heroBg} edge="dark" top={ui.title} bottom={ui.accent} compact description={ui.text} />
-  <section class="section section--dim"><div class="shell contact-layout">
+  <PageHero page="contact" lang={lang} bg={heroBg} edge="dark" top={ui.title} bottom={ui.accent} description={ui.text} />
+  <section class="section section--dim" data-wc-id="details" data-wc-label="Contactos e formulário"><div class="shell contact-layout">
     <div class="contact-details">
-      <h2 set:html={ui.heading} />
-      <p>{ui.intro}</p>
+      <h2 set:html={W.txh('details.title', ui.heading)} data-wc-field="details.title" data-wc-default={ui.heading} />
       <div class="contact-data">
         <a href={`mailto:${site.email}`}>{site.email}</a>
         <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        {site.whatsapp && <a class="wa-link" href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t(lang).whatsappLabel}><WhatsAppIcon size={20} /><span>{t(lang).whatsapp}</span></a>}
         <address>{site.legalName}<br />{site.address.street}<br />{site.address.postalCode} {site.address.city}, {tCountry(lang, site.address.country)}</address>
         <span>{site.presence.map((p) => `${tCity(lang, p.city)} (${tCountry(lang, p.country)})`).join(' · ')}</span>
       </div>
@@ -25,19 +28,19 @@ const ui = t(lang).contactPage;
       <input type="hidden" name="form-name" value="contacto" />
       <input type="hidden" name="idioma" value={lang} />
       <p class="hp-field" aria-hidden="true"><label>{ui.honeypot} <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-      <h3>{ui.formTitle}</h3>
+      <h3 data-wc-field="form.title" data-wc-default={ui.formTitle}>{W.tx('form.title', ui.formTitle)}</h3>
       <div class="form-grid">
-        <div class="form-field"><label for="contact-name">{ui.name} *</label><input id="contact-name" name="nome" required maxlength="120" autocomplete="name" placeholder={ui.namePh} aria-describedby="err-nome" /><span class="field-error" id="err-nome"></span></div>
-        <div class="form-field"><label for="contact-email">{ui.email} *</label><input id="contact-email" type="email" name="email" required maxlength="200" autocomplete="email" placeholder={lang === 'en' ? 'name@example.com' : 'nome@exemplo.pt'} aria-describedby="err-email" /><span class="field-error" id="err-email"></span></div>
-        <div class="form-field"><label for="contact-type">{ui.subject}</label><select id="contact-type" name="assunto">{ui.subjects.map((s) => <option>{s}</option>)}</select></div>
-        <div class="form-field"><label for="contact-phone">{ui.phone}</label><input id="contact-phone" type="tel" name="telefone" placeholder="+351 ..." autocomplete="tel" maxlength="40" pattern="[0-9+()\s.\-]{6,40}" aria-describedby="err-telefone" /><span class="field-error" id="err-telefone"></span></div>
-        <div class="form-field full"><label for="contact-message">{ui.message} *</label><textarea id="contact-message" name="mensagem" required minlength="10" maxlength="3500" placeholder={ui.messagePh} aria-describedby="err-mensagem"></textarea><span class="field-error" id="err-mensagem"></span></div>
+        <div class="form-field"><label for="contact-name"><span data-wc-field="form.name" data-wc-default={ui.name}>{W.tx('form.name', ui.name)}</span> *</label><input id="contact-name" name="nome" required maxlength="120" autocomplete="name" placeholder={ui.namePh} aria-describedby="err-nome" /><span class="field-error" id="err-nome"></span></div>
+        <div class="form-field"><label for="contact-email"><span data-wc-field="form.email" data-wc-default={ui.email}>{W.tx('form.email', ui.email)}</span> *</label><input id="contact-email" type="email" name="email" required maxlength="200" autocomplete="email" placeholder={lang === 'en' ? 'name@example.com' : 'nome@exemplo.pt'} aria-describedby="err-email" /><span class="field-error" id="err-email"></span></div>
+        <div class="form-field"><label for="contact-type"><span data-wc-field="form.subject" data-wc-default={ui.subject}>{W.tx('form.subject', ui.subject)}</span></label><select id="contact-type" name="assunto">{ui.subjects.map((s) => <option>{s}</option>)}</select></div>
+        <div class="form-field"><label for="contact-phone"><span data-wc-field="form.phone" data-wc-default={ui.phone}>{W.tx('form.phone', ui.phone)}</span></label><input id="contact-phone" type="tel" name="telefone" placeholder="+351 ..." autocomplete="tel" maxlength="40" pattern="[0-9+()\s.\-]{6,40}" aria-describedby="err-telefone" /><span class="field-error" id="err-telefone"></span></div>
+        <div class="form-field full"><label for="contact-message"><span data-wc-field="form.message" data-wc-default={ui.message}>{W.tx('form.message', ui.message)}</span> *</label><textarea id="contact-message" name="mensagem" required minlength="10" maxlength="3500" placeholder={ui.messagePh} aria-describedby="err-mensagem"></textarea><span class="field-error" id="err-mensagem"></span></div>
       </div>
       <label class="consent"><input type="checkbox" name="consentimento" value="sim" required aria-describedby="err-consentimento" /><span>{ui.consent[0]} <a href={route(lang, 'privacy')} target="_blank">{ui.consent[1]}</a> {ui.consent[2]} *</span></label>
       <span class="field-error" id="err-consentimento"></span>
-      <button type="submit" class="action ink">{ui.send}</button>
+      <button type="submit" class="action ink" data-wc-field="form.send" data-wc-default={ui.send}>{W.tx('form.send', ui.send)}</button>
       <div class="form-status" id="form-status" role="status" aria-live="polite" hidden></div>
-      <p class="form-help">{ui.help}</p>
+      <p class="form-help" data-wc-field="form.help" data-wc-default={ui.help}>{W.tx('form.help', ui.help)}</p>
     </form>
   </div></section>
 </Base>

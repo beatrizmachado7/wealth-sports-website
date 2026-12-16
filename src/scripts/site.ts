@@ -21,7 +21,34 @@ document.addEventListener('keydown', (e) => {
 window.matchMedia('(min-width: 971px)').addEventListener('change', (e) => e.matches && setMenu(false));
 
 /* Scroll reveal --------------------------------------------------------- */
-const revealables = $$('[data-reveal]');
+(window as unknown as { __wsReady?: boolean }).__wsReady = true;
+/* Tipografia cinética: os títulos de secção entram palavra a palavra (só com movimento permitido) */
+if (!reduceMotion && document.documentElement.classList.contains('motion-ok')) {
+  $$<HTMLElement>('[data-reveal] h2.display').forEach((h) => {
+    let i = 0;
+    const walk = (node: Node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === Node.TEXT_NODE) {
+          const parts = (n.textContent || '').split(/(\s+)/);
+          if (parts.every((p) => !p.trim())) return;
+          const frag = document.createDocumentFragment();
+          parts.forEach((p) => {
+            if (!p) return;
+            if (!p.trim()) { frag.appendChild(document.createTextNode(p)); return; }
+            const w = document.createElement('span'); w.className = 'kw';
+            const inner = document.createElement('span'); inner.className = 'kw-i'; inner.textContent = p;
+            inner.style.setProperty('--wi', String(i++));
+            w.appendChild(inner); frag.appendChild(w);
+          });
+          n.parentNode!.replaceChild(frag, n);
+        } else if (n.nodeType === Node.ELEMENT_NODE && (n as Element).tagName !== 'BR') walk(n);
+      });
+    };
+    walk(h);
+    h.classList.add('is-split');
+  });
+}
+const revealables = $$('[data-reveal],[data-stagger]');
 if (!reduceMotion && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
@@ -44,7 +71,10 @@ if (grid) {
   const more = $<HTMLButtonElement>('#load-more')!;
   const empty = $('#no-results')!;
 
-  const update = () => {
+  const canAnim = () => !reduceMotion && document.documentElement.classList.contains('motion-ok');
+  const update = (animate = false) => {
+    const before = new Map<HTMLElement, DOMRect>();
+    if (animate && canAnim()) cards.forEach((c) => { if (!c.hidden) before.set(c, c.getBoundingClientRect()); });
     const q = norm(state.query);
     let list = cards.filter((c) => (state.group === 'Todos' || c.dataset.group === state.group) && (!q || (c.dataset.search || '').includes(q)));
     if (state.order === 'az') list.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'pt'));
@@ -52,6 +82,23 @@ if (grid) {
     else list.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
     cards.forEach((c) => { c.hidden = true; });
     list.forEach((c, i) => { grid.appendChild(c); c.hidden = i >= state.count; c.classList.add('is-visible'); });
+    if (animate && canAnim()) {
+      let n = 0;
+      list.forEach((c) => {
+        if (c.hidden) return;
+        const prev = before.get(c);
+        if (prev) {
+          const now = c.getBoundingClientRect();
+          const dx = prev.left - now.left, dy = prev.top - now.top;
+          if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.22,.8,.2,1)' });
+        } else {
+          const ph = c.querySelector<HTMLElement>('.tm-photo'), inf = c.querySelector<HTMLElement>('.tm-info');
+          const delay = Math.min(n++, 10) * 45;
+          ph?.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 640, delay, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' });
+          inf?.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: delay + 120, easing: 'ease-out', fill: 'backwards' });
+        }
+      });
+    }
     count.textContent = (list.length === 1 ? I18N.countOne : I18N.count).replace('{n}', String(list.length));
     more.hidden = list.length <= state.count;
     empty.hidden = list.length > 0;
@@ -63,18 +110,46 @@ if (grid) {
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const g = t.closest<HTMLButtonElement>('[data-filter-group]');
-    if (g) { state.group = g.dataset.filterGroup!; state.count = pageSize; update(); }
-    if (t.closest('#clear-search')) { state.query = ''; search.value = ''; state.count = pageSize; update(); search.focus(); }
-    if (t.closest('#reset-search')) { Object.assign(state, { group: 'Todos', query: '', order: 'default', count: pageSize }); search.value = ''; sort.value = 'default'; update(); }
+    if (g) { state.group = g.dataset.filterGroup!; state.count = pageSize; update(true); }
+    if (t.closest('#clear-search')) { state.query = ''; search.value = ''; state.count = pageSize; update(true); search.focus(); }
+    if (t.closest('#reset-search')) { Object.assign(state, { group: 'Todos', query: '', order: 'default', count: pageSize }); search.value = ''; sort.value = 'default'; update(true); }
     if (t.closest('#load-more')) {
       const firstHidden = cards.find((c) => c.hidden && c.parentElement === grid);
-      state.count += pageSize; update();
+      state.count += pageSize; update(true);
       firstHidden?.focus({ preventScroll: true });
     }
   });
-  search.addEventListener('input', () => { state.query = search.value; state.count = pageSize; update(); });
-  sort.addEventListener('change', () => { state.order = sort.value; state.count = pageSize; update(); });
+  search.addEventListener('input', () => { state.query = search.value; state.count = pageSize; update(true); });
+  sort.addEventListener('change', () => { state.order = sort.value; state.count = pageSize; update(true); });
+  // Guardar o estado ao abrir um perfil; a fotografia recebe o nome da transição partilhada em "pageswap".
+  let openedCard: HTMLAnchorElement | null = null;
+  grid.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.athlete-card');
+    if (!a) return;
+    try { sessionStorage.setItem('ws-dir', JSON.stringify({ ...state, y: scrollY })); } catch { }
+    openedCard = a; // o nome da transição é atribuído em "pageswap", só ao cartão que realmente abre
+  });
+  // Ao voltar atrás, repõe filtro, pesquisa, ordenação, "mostrar mais" e posição de scroll.
+  let restoreY = -1;
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const saved = JSON.parse(sessionStorage.getItem('ws-dir') || 'null');
+    if (saved && nav?.type === 'back_forward' && !params.get('posicao')) {
+      Object.assign(state, { group: saved.group, query: saved.query, order: saved.order, count: saved.count });
+      search.value = state.query; sort.value = state.order; restoreY = saved.y;
+    }
+  } catch { }
   update();
+  if (restoreY >= 0) requestAnimationFrame(() => scrollTo(0, restoreY));
+  const clearNames = () => grid.querySelectorAll<HTMLElement>('.tm-photo').forEach((p) => p.style.removeProperty('view-transition-name'));
+  // Garante que existe no máximo UM elemento com o nome "athlete-photo": nomes duplicados invalidam a transição
+  // ("Transition was aborted because of invalid state"). O nome só é definido quando a navegação vai mesmo
+  // acontecer com transição e é sempre limpo ao voltar (incluindo restauro da cache de histórico).
+  addEventListener('pageswap', (e: any) => {
+    clearNames();
+    if (e.viewTransition && openedCard && !reduceMotion) openedCard.querySelector<HTMLElement>('.tm-photo')?.style.setProperty('view-transition-name', 'athlete-photo');
+  });
+  addEventListener('pageshow', () => { openedCard = null; clearNames(); });
 }
 
 /* Filtro de categorias de vídeo no perfil -------------------------------- */
@@ -215,7 +290,89 @@ if (heroEl) {
     timer = window.setInterval(() => { if (!document.hidden) show(current + 1); }, 6500);
   };
   dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.slide)); start(); }));
-  // pré-carrega o slide seguinte
-  slides[1]?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+  // Os restantes slides só são descarregados depois do carregamento inicial (não competem com a imagem LCP).
+  const ready = () => slides.forEach((s) => s.classList.add('is-ready'));
+  const afterLoad = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(ready, { timeout: 3000 }) : setTimeout(ready, 1500));
+  if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
   start();
 }
+
+/* Faixa animada: velocidade lenta e constante (calculada pela largura real) + botão de pausa */
+for (const mq of $$('[data-marquee]')) {
+  const track = $<HTMLElement>('.marquee-content', mq);
+  const btn = $<HTMLButtonElement>('[data-marquee-toggle]', mq);
+  const setSpeed = () => {
+    if (!track) return;
+    const half = track.scrollWidth / 2; // a animação percorre metade do conteúdo
+    const seconds = Math.min(90, Math.max(40, half / 38)); // ~38 px/s
+    track.style.setProperty('--mq-dur', `${seconds.toFixed(1)}s`);
+  };
+  setSpeed();
+  document.fonts?.ready.then(setSpeed);
+  let w = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; setSpeed(); } }, { passive: true });
+  btn?.addEventListener('click', () => {
+    const paused = mq.classList.toggle('is-paused');
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.setAttribute('aria-label', (paused ? btn.dataset.labelPlay : btn.dataset.labelPause) || '');
+  });
+}
+
+/* Parallax discreto em fotografias selecionadas (hero e capas de notícias).
+   Só com movimento permitido; usa rAF e só mexe no que está visível. */
+if (!reduceMotion && document.documentElement.classList.contains('motion-ok')) {
+  const hero = $<HTMLElement>('[data-hero]');
+  const covers = $$<HTMLElement>('[data-parallax-group] img.news-cover');
+  const visible = new Set<HTMLElement>();
+  const vio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target as HTMLElement) : visible.delete(e.target as HTMLElement))));
+  covers.forEach((c) => vio.observe(c));
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = innerHeight;
+    if (hero) {
+      const y = Math.min(scrollY, vh);
+      hero.style.setProperty('--hero-shift', `${(y * 0.05).toFixed(1)}px`); // máx. ~5% da altura do ecrã
+    }
+    visible.forEach((img) => {
+      const r = img.getBoundingClientRect();
+      const p = (r.top + r.height / 2 - vh / 2) / vh; // -0,5 … 0,5
+      img.style.setProperty('--py', `${(p * -14).toFixed(1)}px`);
+    });
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  frame();
+}
+
+/* Perfil: parallax discreto (a fotografia e o fundo movem-se a velocidades diferentes) ----- */
+{
+  const hero = $<HTMLElement>('.profile-hero');
+  if (hero && !reduceMotion && matchMedia('(min-width: 971px)').matches) {
+    let tick = false;
+    const run = () => {
+      tick = false;
+      const y = Math.min(scrollY, hero.offsetHeight);
+      hero.style.setProperty('--py', `${(y * 0.06).toFixed(1)}px`);
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
+  }
+}
+
+/* Transições entre páginas: uma transição interrompida (voltar atrás a meio, nova navegação, separador em
+   segundo plano) termina com AbortError/InvalidStateError — comportamento esperado do browser. Tratamos
+   as promessas para não gerar rejeições não tratadas; outros erros continuam a ser visíveis. */
+const benignVT = (err: any) => { if (!err || !['AbortError', 'InvalidStateError'].includes(err.name)) throw err; };
+for (const ev of ['pageswap', 'pagereveal'] as const) {
+  addEventListener(ev, (e: any) => {
+    const vt = e.viewTransition;
+    if (!vt) return;
+    vt.ready?.catch(benignVT);
+    vt.updateCallbackDone?.catch(benignVT);
+    vt.finished?.catch(benignVT);
+  });
+}
+
+/* Wealth Control: o agente do editor só existe em desenvolvimento e no site do PAINEL (PUBLIC_WC_ADMIN=1); o site público não o inclui. */
+if (import.meta.env.DEV || import.meta.env.PUBLIC_WC_ADMIN === "1") { void import("../admin/agent.ts"); }
