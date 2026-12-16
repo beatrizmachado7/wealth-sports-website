@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import { parseClub } from '../data/clubs';
+interface Props { club?: string; lang: 'pt' | 'en'; none: string }
+const { club, lang, none } = Astro.props;
+const c = parseClub(club, lang);
+---
+{c ? (
+  <span class="club-tag">
+    {c.logo && <Image class="club-crest" src={c.logo} alt="" width={40} height={40} loading="lazy" />}
+    <span class="club-lines"><span class="club-name">{c.name}</span>{c.suffix && <span class="club-suffix">{c.suffix}</span>}</span>
+  </span>
+) : <span class="club-tag"><span class="club-lines"><span class="club-name">{none}</span></span></span>}
