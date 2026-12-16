@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import wealthControl from './wc/astro-integration.mjs';
 
 /** Gera dist/_redirects (301) a partir dos URLs antigos do WordPress. */
 function legacyRedirects() {
@@ -40,6 +41,12 @@ function legacyRedirects() {
             lines.push(`${legacy.replace(/\/$/, '').padEnd(60)} ${target} 301`);
           }
         }
+        const gone = JSON.parse(readFileSync('src/data/retirados.json', 'utf8')).atletas;
+        for (const g of gone) {
+          for (const from of [`/atletas/${g.slug}/`, `/atletas/${g.slug}`, `/en/athletes/${g.slug}/`, `/en/athletes/${g.slug}`, ...(g.legacy ?? []), ...(g.legacy ?? []).map((l) => l.replace(/\/$/, ''))]) {
+            lines.push(`${from.padEnd(60)} ${from.startsWith('/en/') ? '/en/athletes/' : '/atletas/'} 301`);
+          }
+        }
         lines.push('/en/*                /en/404/        404');
         writeFileSync(`${out}/_redirects`, lines.join('\n') + '\n');
       },
@@ -50,11 +57,13 @@ function legacyRedirects() {
 export default defineConfig({
   site: process.env.SITE_URL || 'https://wealthsports.pt',
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  build: { format: 'directory', inlineStylesheets: 'always' },
   // Miniaturas do YouTube descarregadas e otimizadas no build (sem pedidos ao Google no browser)
   image: { domains: ['i.ytimg.com'] },
+  devToolbar: { enabled: false },
   integrations: [
     sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/obrigado') && !page.includes('/thank-you') && !page.includes('/404') }),
     legacyRedirects(),
+    wealthControl(),
   ],
 });

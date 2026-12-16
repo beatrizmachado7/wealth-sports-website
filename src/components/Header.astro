@@ -2,31 +2,33 @@
 import Brand from './Brand.astro';
 import SocialIcons from './SocialIcons.astro';
 import { t, route, type Lang } from '../i18n';
+import { wcPage } from '../lib/wc';
 interface Props { lang: Lang; alt: string }
 const { lang, alt } = Astro.props;
 const ui = t(lang);
 const path = Astro.url.pathname;
-const nav = (['home', 'athletes', 'about', 'services', 'team', 'news'] as const).map((k) => ({ href: route(lang, k), label: ui.nav[k] }));
+const W = wcPage('shell', lang);
+const nav = (['home', 'athletes', 'about', 'services', 'team', 'news'] as const).map((k) => ({ k, href: route(lang, k), label: W.tx(`shell.nav.${k}.label`, ui.nav[k]) }));
 const home = route(lang, 'home');
 const isActive = (href: string) => (href === home ? path === home : path.startsWith(href));
 ---
-<header class="site-header" id="site-header">
+<header class="site-header" id="site-header" data-wc-id="shell.header" data-wc-label="Cabeçalho">
   <div class="shell header-inner">
-    <a href={home} aria-label={ui.homeLabel}><Brand /></a>
+    <a href={home} aria-label={ui.homeLabel} data-wc-id="shell.logo" data-wc-label="Logótipo"><Brand /></a>
     <nav class="desktop-nav" aria-label={ui.navMain}>
-      {nav.map((n) => <a href={n.href} class:list={{ active: isActive(n.href) }} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
+      {nav.map((n) => <a href={n.href} data-wc-id={`shell.nav.${n.k}`} class:list={{ active: isActive(n.href) }} aria-current={isActive(n.href) ? 'page' : undefined}><span data-wc-field={`shell.nav.${n.k}.label`} data-wc-default={n.label}>{n.label}</span></a>)}
     </nav>
     <div class="header-actions">
       <SocialIcons label={ui.social} class="header-social" />
-      <a class="lang-switch" href={alt} hreflang={lang === 'pt' ? 'en' : 'pt-PT'} lang={lang === 'pt' ? 'en' : 'pt-PT'} aria-label={`${ui.langSwitch}: ${ui.langOther}`}>
+      <a class="lang-switch" href={alt} hreflang={lang === 'pt' ? 'en' : 'pt-PT'} lang={lang === 'pt' ? 'en' : 'pt-PT'} aria-label={`${lang.toUpperCase()}/${ui.langOtherShort} — ${ui.langSwitch}: ${ui.langOther}`}>
         <span aria-current="true" class="lang-on">{lang.toUpperCase()}</span><span aria-hidden="true">/</span><span>{ui.langOtherShort}</span>
       </a>
-      <a class="header-contact" href={route(lang, 'contact')}>{ui.contactCta}</a>
+      <a class="header-contact" data-wc-id="shell.cta" data-wc-link="shell.cta" data-wc-link-kind="button" {...W.link('shell.cta', route(lang, 'contact'))}><span data-wc-field="shell.cta.label" data-wc-default={ui.contactCta}>{W.tx('shell.cta.label', ui.contactCta)}</span></a>
       <button id="menu-toggle" class="menu-toggle" type="button" aria-label={ui.openMenu} data-label-open={ui.openMenu} data-label-close={ui.closeMenu} aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
     </div>
   </div>
   <nav class="mobile-menu" id="mobile-menu" aria-label={ui.navMobile} hidden>
-    {nav.map((n) => <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
+    {nav.map((n) => <a href={n.href} data-wc-id={`shell.nav.${n.k}`} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
     <a class="mobile-menu-contact" href={route(lang, 'contact')}>{ui.nav.contact}</a>
     <div class="mobile-menu-foot"><SocialIcons label={ui.social} /><a href={alt} class="lang-switch">{ui.langOther}</a></div>
   </nav>

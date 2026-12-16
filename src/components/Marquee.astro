@@ -1,6 +1,11 @@
 ---
 import { t, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
-const phrase = t(lang).marquee;
+const ui = t(lang);
+const [brand, motto] = ui.marquee;
+/* 6 repetições: a animação desloca metade (3) para o ciclo ser contínuo, sem saltos */
 ---
-<div class="marquee" aria-hidden="true"><div class="marquee-content">{Array.from({ length: 8 }).map(() => <><span class="marquee-word">{phrase}</span><span class="marquee-diamond"></span></>)}</div></div>
+<div class="marquee" data-marquee>
+  <div class="marquee-content" aria-hidden="true">{Array.from({ length: 6 }).map(() => <span class="marquee-item"><span class="marquee-word">{brand}</span><span class="marquee-dash">—</span><span class="marquee-motto">{motto}</span><span class="marquee-diamond"></span></span>)}</div>
+  <button type="button" class="marquee-toggle" data-marquee-toggle aria-pressed="false" aria-label={ui.marqueePause} data-label-pause={ui.marqueePause} data-label-play={ui.marqueePlay}><span class="mq-ico mq-pause" aria-hidden="true"></span><span class="mq-ico mq-play" aria-hidden="true"></span></button>
+</div>

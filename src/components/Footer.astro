@@ -1,21 +1,24 @@
 ---
 import Brand from './Brand.astro';
+import WhatsAppIcon from './WhatsAppIcon.astro';
 import { Image } from 'astro:assets';
-import pixel from '../assets/brand/overlays/pixel-footer.png';
 import site from '../data/site.json';
 import { t, route, tCountry, tCity, type Lang } from '../i18n';
+import SocialIcons from './SocialIcons.astro';
+import { wcPage } from '../lib/wc';
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
+const W = wcPage('shell', lang);
+const F = (k: string, d: string) => W.tx(`shell.footer.${k}`, d);
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer" id="footer">
-  <Image src={pixel} alt="" class="footer-pixel" width={420} aria-hidden="true" loading="lazy" />
+<footer class="site-footer" id="footer" data-wc-id="shell.footer" data-wc-label="Rodapé">
   <div class="shell">
     <div class="footer-top">
-      <div class="footer-brand"><Brand large /><p>{ui.footerTagline}</p></div>
-      <div class="footer-column"><span class="footer-label">{ui.explore}</span><a href={route(lang, 'athletes')}>{ui.nav.athletes}</a><a href={route(lang, 'about')}>{ui.aboutUs}</a><a href={route(lang, 'services')}>{ui.nav.services}</a><a href={route(lang, 'team')}>{ui.nav.team}</a><a href={route(lang, 'news')}>{ui.nav.news}</a></div>
-      <div class="footer-column"><span class="footer-label">{ui.contactLabel}</span><a href={`mailto:${site.email}`}>{site.email}</a><a href={`tel:${site.phoneHref}`}>{site.phone}</a><span>{site.address.street}<br />{site.address.postalCode} {site.address.city}</span><a href={route(lang, 'contact')}>{ui.talkToUs}</a></div>
-      <div class="footer-column"><span class="footer-label">{ui.presence}</span>{site.presence.map((p) => <span>{tCity(lang, p.city)} | {tCountry(lang, p.country)}</span>)}<a href={site.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a><a href={site.social.youtube} target="_blank" rel="noopener noreferrer">YouTube</a><a href={site.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a><a href={site.transfermarkt} target="_blank" rel="noopener noreferrer">Transfermarkt</a></div>
+      <div class="footer-brand"><Brand /><p data-wc-field="shell.footer.tagline" data-wc-default={ui.footerTagline}>{F('tagline', ui.footerTagline)}</p></div>
+      <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.explore" data-wc-default={ui.explore}>{F('explore', ui.explore)}</span><a href={route(lang, 'athletes')}>{ui.nav.athletes}</a><a href={route(lang, 'about')}>{ui.aboutUs}</a><a href={route(lang, 'services')}>{ui.nav.services}</a><a href={route(lang, 'team')}>{ui.nav.team}</a><a href={route(lang, 'news')}>{ui.nav.news}</a></div>
+      <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.contact" data-wc-default={ui.contactLabel}>{F('contact', ui.contactLabel)}</span><a href={`mailto:${site.email}`}>{site.email}</a><a href={`tel:${site.phoneHref}`}>{site.phone}</a>{site.whatsapp && <a class="wa-link" href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={ui.whatsappLabel}><WhatsAppIcon size={16} /><span>{ui.whatsapp}</span></a>}<span>{site.address.street}<br />{site.address.postalCode} {site.address.city}</span><a href={route(lang, 'contact')}>{ui.talkToUs}</a></div>
+      <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.presence" data-wc-default={ui.presence}>{F('presence', ui.presence)}</span>{site.presence.map((p) => <span>{tCity(lang, p.city)} | {tCountry(lang, p.country)}</span>)}<SocialIcons label={ui.social} class="footer-social" /><a href={site.transfermarkt} target="_blank" rel="noopener noreferrer">Transfermarkt</a></div>
     </div>
     <div class="footer-bottom"><span>© {year} {site.name} · NIF {site.nif}</span><div><a href={route(lang, 'privacy')}>{ui.privacy}</a><a href={route(lang, 'cookies')}>{ui.cookies}</a><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener noreferrer">{ui.complaints}</a></div></div>
   </div>

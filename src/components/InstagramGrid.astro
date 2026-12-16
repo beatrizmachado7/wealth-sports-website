@@ -1,4 +1,5 @@
 ---
+import { socialUrl } from '../lib/social';
 import { Picture } from 'astro:assets';
 import ig from '../data/instagram.json';
 import site from '../data/site.json';
@@ -11,7 +12,7 @@ const items = ig.items.map((i) => ({ ...i, img: files[`../assets/uploads/instagr
   <section class="section section--dim ig-section"><div class="shell">
     <div class="section-bar" data-reveal>
       <div><h2 class="display">@{ig.handle}<br /><span class="outline">instagram.</span></h2></div>
-      <a class="action" href={site.social.instagram} target="_blank" rel="noopener noreferrer">{t(lang).igFollow}</a>
+      <a class="action" href={socialUrl('instagram') || '#'} target="_blank" rel="noopener noreferrer">{t(lang).igFollow}</a>
     </div>
     <div class="ig-grid">
       {items.map((i, k) => (

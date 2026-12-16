@@ -2,29 +2,27 @@
 import { Picture } from 'astro:assets';
 import type { Athlete } from '../lib/content';
 import { visibleHighlights, normalize, pad } from '../lib/content';
-import { t, athletePath, tPosition, tGroup, tNationality, tClub, type Lang } from '../i18n';
+import { t, athletePath, tPosition, tClub, tCountryCode, type Lang } from '../i18n';
 interface Props { athlete: Athlete; index: number; lang: Lang; eager?: boolean }
 const { athlete, index, lang, eager = false } = Astro.props;
 const ui = t(lang).card;
 const d = athlete.data;
 const hl = visibleHighlights(athlete).length;
-const position = d.positionEn && lang === 'en' ? d.positionEn : tPosition(lang, d.position);
-const nat = tNationality(lang, d.nationality);
-const search = normalize([d.name, d.nationality, nat, d.position, position, d.club].join(' '));
+const position = tPosition(lang, d.position);
+const nat = (d.countries ?? []).map((c: string) => tCountryCode(lang, c)).join(' / ');
+const search = normalize([d.name, nat, d.position, position, d.club].join(' '));
 ---
-<a href={athletePath(lang, athlete.id)} class="athlete-card" aria-label={`${hl ? ui.viewHl : ui.view}: ${d.name}`}
+<a href={athletePath(lang, athlete.id)} class="athlete-card tm-card" aria-label={`${hl ? ui.viewHl : ui.view}: ${d.name}`}
    data-group={d.group} data-search={search} data-name={d.name} data-order={index} data-reveal style={`--d:${(index % 4) * 0.07}s`}>
-  {d.photo && (
-    <Picture src={d.photo} alt={d.photoAlt || `${d.name}, ${position}`} class="athlete-photo" formats={['webp']}
-      widths={[320, 480, 720]} sizes="(max-width:360px) 92vw, (max-width:700px) 46vw, (max-width:1240px) 31vw, 360px" loading={eager ? 'eager' : 'lazy'} />
-  )}
-  <span class="card-fade" aria-hidden="true"></span>
-  <span class="card-top"><span>{tGroup(lang, d.group)}</span><b>{pad(index + 1)}</b></span>
-  <span class="card-text">
-    <span>
-      <small>{nat}{d.club ? ` · ${tClub(lang, d.club)}` : ''}</small>
-      <h3>{d.name}</h3>
-      <p>{position}{hl ? <span class="card-badge"> · <svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {hl} {hl === 1 ? ui.video : ui.videos}</span> : ''}</p>
-    </span>
+  <span class="tm-photo" style={d.focus ? `--focus:${d.focus}` : undefined}>
+    {d.photo ? (
+      <Picture src={d.photo} alt={d.photoAlt || `${d.name}, ${position}`} class="athlete-photo" formats={['webp']}
+        widths={[320, 480, 720]} sizes="(max-width:520px) 46vw, (max-width:1240px) 31vw, 330px" loading={eager ? 'eager' : 'lazy'} />
+    ) : <span class="tm-photo-empty" aria-hidden="true">W</span>}
+  </span>
+  <span class="tm-info">
+    <span class="tm-pos">{position}</span>
+    <span class="tm-name">{d.name}</span>
+    <span class="tm-club">{[nat, d.club ? tClub(lang, d.club) : ''].filter(Boolean).join(' · ')}{hl ? <span class="card-badge"> · <svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {hl} {hl === 1 ? ui.video : ui.videos}</span> : ''}</span>
   </span>
 </a>

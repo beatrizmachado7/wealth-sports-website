@@ -9,18 +9,9 @@ const title = lang === 'en' && d.titleEn ? d.titleEn : d.title;
 const excerpt = lang === 'en' && d.excerptEn ? d.excerptEn : d.excerpt;
 const read = t(lang).newsPage.read;
 ---
-{full ? (
-  <article class:list={['news-full-card', { 'has-cover': d.cover }]} data-reveal>
-    {d.cover && <Picture src={d.cover} alt="" class="news-cover" formats={['webp']} widths={[400, 700]} sizes="(max-width:700px) 92vw, 30vw" quality={85} loading="lazy" />}
-    <div class="top"><span class="news-type">{tNewsType(lang, d.type)}</span><time datetime={d.date.toISOString()}>{fmtDate(lang, d.date)}</time></div>
-    <h2>{title}</h2><p>{excerpt}</p>
-    <a class="text-link" href={newsPath(lang, item.id)}>{read}</a>
-  </article>
-) : (
-  <article class="news-card" data-reveal>
-    {d.cover && <Picture src={d.cover} alt="" class="news-cover" formats={['webp']} widths={[400, 700]} sizes="(max-width:700px) 92vw, 30vw" quality={85} loading="lazy" />}
-    <div class="news-meta"><span>{tNewsType(lang, d.type)}</span><time datetime={d.date.toISOString()}>{fmtDate(lang, d.date)}</time></div>
-    <h3>{title}</h3><p>{excerpt}</p>
-    <a href={newsPath(lang, item.id)} class="text-link">{read}</a>
-  </article>
-)}
+<article class:list={['news-card', { 'news-card--list': full }]} data-reveal>
+  {d.cover && <Picture src={d.cover} alt="" class="news-cover" formats={['webp']} widths={[400, 700]} sizes="(max-width:700px) 92vw, 30vw" quality={85} loading="lazy" />}
+  <div class="news-meta"><span>{tNewsType(lang, d.type)}</span><time datetime={d.date.toISOString()}>{fmtDate(lang, d.date)}</time></div>
+  {full ? <h2>{title}</h2> : <h3>{title}</h3>}<p>{excerpt}</p>
+  <a href={newsPath(lang, item.id)} class="text-link">{read}</a>
+</article>
