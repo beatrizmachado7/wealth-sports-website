@@ -2,7 +2,9 @@
 @font-face{font-family:'Gotham';src:url('/fonts/Gotham-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Albertus MT Std';src:url('/fonts/AlbertusMTStd-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:'Albertus MT Std';src:url('/fonts/AlbertusMTStd-Light.woff2') format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:'Albertus Nova';src:url('/fonts/AlbertusNova-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Albertus Nova';src:url('/fonts/AlbertusNova-Bold.wo
+.ed .ed-right .pop-head{cursor:grab;user-select:none;touch-action:none}.ed .ed-right .pop-head:active{cursor:grabbing}
+ff2') format('woff2');font-weight:700;font-display:swap}
 :root{--bg:#050706;--side:#111312;--panel:#1a1b1a;--line:#2b2d2b;--gold:#b8956a;--gold-brand:#a07e54;--text:#fafafa;--muted:#9c9f9a;--ok:#99b99c;--err:#e5a099;--r:2px;--side-w:244px;--side-w-c:68px;--top-h:64px;--space:16px;--font:'Gotham','Helvetica Neue',Arial,sans-serif;--font-brand:'Albertus Nova','Times New Roman',Georgia,serif}
 *{box-sizing:border-box}html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--font)}
