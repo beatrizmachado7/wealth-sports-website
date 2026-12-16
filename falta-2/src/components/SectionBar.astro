@@ -1,9 +1,0 @@
----
-interface Props { title: string; text?: string; dark?: boolean; editId?: string; original?: string }
-const { title, text, editId, original } = Astro.props;
----
-<div class="section-bar" data-reveal>
-  <div><h2 class="display" set:html={title} data-wc-field={editId} data-wc-default={original} /></div>
-  {text && <p>{text}</p>}
-  <slot />
-</div>
