@@ -1,0 +1,116 @@
+---
+/**
+ * Template ÚNICO de perfil — atletas e treinadores. Qualquer atleta/treinador futuro herda isto sem código novo.
+ * Dados: posição/países/clubes vêm de src/data/*; nada de duplicados escritos à mão aqui.
+ */
+import { Picture, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import { marked } from 'marked';
+import Base from '../layouts/Base.astro';
+import stadium from '../assets/uploads/agencia/estadio-plantel.jpg';
+import VideoCard from '../components/VideoCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import PitchMini from '../components/PitchMini.astro';
+import Flag from '../components/Flag.astro';
+import ClubTag from '../components/ClubTag.astro';
+import { VIDEO_CATEGORIES } from '../content.config';
+import { getNews, visibleHighlights, splitName } from '../lib/content';
+import { wcPage } from '../lib/wc';
+import { t, route, athletePath, coachPath, fmtDate, tPosition, tFoot, tCompetition, tCategory, tClub, tCountryCode, type Lang } from '../i18n';
+
+interface Props { athlete?: any; coach?: any; lang: Lang }
+const { athlete, coach, lang } = Astro.props;
+const entry = coach ?? athlete;
+const W = wcPage(`${coach ? 'treinador' : 'atleta'}-${entry.id}`, lang);
+const isCoach = Boolean(coach);
+const ui = t(lang).profile;
+const en = lang === 'en';
+const d = entry.data;
+const { Content } = await render(entry);
+const bioEnHtml = en && d.bioEn ? await marked.parse(d.bioEn) : '';
+const hasBio = en ? Boolean(bioEnHtml) : Boolean(entry.body?.trim());
+const cutouts = import.meta.glob<{ default: ImageMetadata }>('../assets/cutouts/*.webp', { eager: true });
+const cutout = cutouts[`../assets/cutouts/${entry.id}.webp`]?.default;
+const videos = isCoach ? [] : visibleHighlights(athlete);
+const categories = VIDEO_CATEGORIES.filter((c) => videos.some((v) => v.category === c));
+const [first, rest] = splitName(d.name);
+const position = isCoach ? (en ? d.roleEn : d.role) : tPosition(lang, d.position);
+const related = isCoach ? [] : (await getNews()).filter((n) => n.data.athletes.includes(athlete.id));
+const countries: string[] = d.countries ?? [];
+const showClub = !d.clubUnknown;
+const links = [['Transfermarkt', d.links?.transfermarkt], ['zerozero', d.links?.zerozero], ['Instagram', d.links?.instagram]].filter(([, v]) => v);
+const extLinks = links.filter(([k]) => k === 'Transfermarkt' || k === 'zerozero'); // botões no topo do perfil, por baixo de "Ver highlight"
+const shownLinks = links.filter(([k]) => k === 'Instagram'); // Transfermarkt e zerozero ficam só nos dados/SEO, sem botões visíveis
+const countryNames = countries.map((c) => tCountryCode(lang, c));
+const hidden: string[] = (d as any).hideFields ?? [];
+const infoRest = isCoach ? [] : [
+  ['competition', ui.stats.competition, tCompetition(lang, d.competition)],
+  ['birth', ui.stats.birth, d.birthDate && !hidden.includes('birthDate') ? fmtDate(lang, d.birthDate) : ''],
+  ['height', ui.stats.height, d.height && !hidden.includes('height') ? `${d.height} cm` : ''],
+  ['foot', ui.stats.foot, hidden.includes('foot') ? '' : tFoot(lang, d.foot)],
+].filter(([, , v]) => v);
+
+const site = Astro.site!;
+const selfPath = isCoach ? coachPath(lang, entry.id) : athletePath(lang, entry.id);
+const altPath = isCoach ? coachPath(en ? 'pt' : 'en', entry.id) : athletePath(en ? 'pt' : 'en', entry.id);
+const url = new URL(selfPath, site).href;
+const photoUrl = d.photo ? new URL((await getImage({ src: d.photo, width: 800, format: 'jpg' })).src, site).href : undefined;
+const listPath = new URL(route(lang, 'athletes'), site).href;
+const jsonLd: object[] = [
+  { '@context': 'https://schema.org', '@type': 'Person', name: d.name, jobTitle: isCoach ? position : `${en ? 'Footballer' : 'Futebolista'} — ${position}`, ...(countryNames.length ? { nationality: countryNames.map((n) => ({ '@type': 'Country', name: n })) } : {}), image: photoUrl, url, ...(d.club && showClub ? { memberOf: { '@type': 'SportsTeam', name: tClub(lang, d.club) } } : {}), affiliation: { '@id': `${site}#organization` }, sameAs: links.map(([, v]) => v) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t(lang).nav.home, item: new URL(route(lang, 'home'), site).href },
+    { '@type': 'ListItem', position: 2, name: t(lang).nav.athletes, item: listPath },
+    { '@type': 'ListItem', position: 3, name: d.name },
+  ] },
+  ...await Promise.all(videos.filter((v) => v.date && v.thumbnail).map(async (v) => ({
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: `${d.name} — ${v.title}`, description: `${tCategory(lang, v.category)}: ${d.name}, ${position}.`, uploadDate: v.date, contentUrl: v.url,
+    thumbnailUrl: typeof v.thumbnail === 'string' ? v.thumbnail : new URL((await getImage({ src: v.thumbnail!, width: 640, format: 'jpg' })).src, site).href,
+  }))),
+];
+const club = d.club ? tClub(lang, d.club) : '';
+const seoTitle = `${d.name} · ${position}${club && showClub ? ` · ${club}` : ''}`;
+---
+<Base lang={lang} alt={altPath} title={seoTitle} description={ui.desc(d.name, position, showClub ? club : '')} image={d.photo} imageAlt={d.name} type="profile" jsonLd={jsonLd}>
+  {W.css && <style is:global data-wc-published set:html={W.css} />}
+  <section class:list={['profile-hero', { 'is-coach': isCoach }]} data-wc-id="hero" data-wc-label="Topo do perfil">
+    {W.image('hero.bg') ? <picture class="profile-bg" aria-hidden="true" data-wc-id="hero.bg" data-wc-label="Fundo do topo" data-wc-kind="image"><img src={W.image('hero.bg')} alt="" loading="eager" /></picture> : <Picture src={stadium} alt="" pictureAttributes={{ class: 'profile-bg', 'aria-hidden': 'true', 'data-wc-id': 'hero.bg', 'data-wc-label': 'Fundo do topo', 'data-wc-kind': 'image' }} formats={['webp']} widths={[960, 1600]} sizes="100vw" quality={70} loading="eager" />}
+    {W.image('hero.image') ? <picture class:list={['profile-media', { 'is-cutout': false }]} data-wc-id="hero.image" data-wc-label="Fotografia" data-wc-kind="image"><img src={W.image('hero.image')} alt={d.photoAlt || `${d.name}, ${position}`} loading="eager" fetchpriority="high" /></picture> : d.photo && <Picture src={cutout ?? d.photo} alt={d.photoAlt || `${d.name}, ${position}`} pictureAttributes={{ class: cutout ? 'profile-media is-cutout' : 'profile-media', 'data-wc-id': 'hero.image', 'data-wc-label': 'Fotografia', 'data-wc-kind': 'image', style: [d.focus ? `--focus:${d.focus}` : '', d.focusMobile ? `--focus-m:${d.focusMobile}` : ''].filter(Boolean).join(';') || undefined }} formats={['webp']} widths={[480, 820, 1080]} sizes="(max-width:970px) 100vw, 52vw" quality={88} loading="eager" fetchpriority="high" />}
+    <div class="shell"><div>
+      <a href={route(lang, 'athletes')} class="back" data-wc-field="back" data-wc-default={ui.back}>{W.tx('back', ui.back)}</a>
+      <h1 class="display profile-name" data-wc-id="hero.headline" data-wc-label="Nome (posição)"><span class="ln"><span data-wc-field="hero.first" data-wc-default={first}>{W.tx('hero.first', first)}</span></span>{rest && <span class="ln outline"><span data-wc-field="hero.rest" data-wc-default={rest}>{W.tx('hero.rest', rest)}</span></span>}</h1>
+      {videos.length > 0 && <p class="profile-cta"><a class="action" href="#highlights" data-wc-field="cta.highlights" data-wc-default={ui.seeHl}>{W.tx('cta.highlights', ui.seeHl)}</a></p>}
+      {extLinks.length > 0 && <p class="profile-cta profile-ext">{extLinks.map(([k, v]) => <a class="action action--ghost" href={v} target="_blank" rel="noopener noreferrer">{k}</a>)}</p>}
+    </div></div>
+  </section>
+
+  <div class="profile-stats" data-wc-id="stats" data-wc-label="Dados do perfil"><div class="shell">
+    <div class="stat stat--pos" style="--i:0">
+      <small data-wc-field="stat.position" data-wc-default={isCoach ? ui.stats.role : ui.stats.position}>{W.tx('stat.position', isCoach ? ui.stats.role : ui.stats.position)}</small>
+      {isCoach ? <b>{position}</b> : <div class="stat-pos"><PitchMini position={d.position} label={ui.posAlt(position)} /><b>{position}</b></div>}
+    </div>
+    {showClub && <div class="stat stat--club" style="--i:1"><small data-wc-field="stat.club" data-wc-default={ui.stats.club}>{W.tx('stat.club', ui.stats.club)}</small><b><ClubTag club={d.club} lang={lang} none={ui.noClub} /></b></div>}
+    {countries.length > 0 && <div class="stat stat--country" style="--i:2"><small data-wc-field="stat.country" data-wc-default={ui.stats.country}>{W.tx('stat.country', ui.stats.country)}</small><b>{countries.map((c) => <Flag code={c} lang={lang} />)}</b></div>}
+    {infoRest.map(([id, k, v], n) => <div class="stat" style={`--i:${n + 3}`}><small data-wc-field={`stat.${id}`} data-wc-default={k}>{W.tx(`stat.${id}`, k as string)}</small><b>{v}</b></div>)}
+  </div></div>
+
+  {videos.length > 0 && (
+    <section class="video-section" id="highlights" data-wc-id="highlights" data-wc-label="Vídeos highlights"><div class="shell">
+      <div class="section-bar" data-reveal><div><h2 class="display" data-wc-field="highlights.title" data-wc-default={t(lang).latestHighlights}>{W.tx('highlights.title', t(lang).latestHighlights)}</h2></div></div>
+      {categories.length > 1 && (
+        <div class="video-filters" role="group" aria-label={ui.filterVideos}>
+          <button type="button" data-video-filter="all" aria-pressed="true">{ui.all}</button>
+          {categories.map((c) => <button type="button" data-video-filter={c} aria-pressed="false">{tCategory(lang, c)}</button>)}
+        </div>
+      )}
+      <div class="video-grid">{videos.map((v) => <VideoCard athlete={athlete} video={v} lang={lang} />)}</div>
+    </div></section>
+  )}
+
+  {related.length > 0 && (
+    <section class="section section--light" data-wc-id="news" data-wc-label="Notícias do atleta"><div class="shell">
+      <div class="section-bar" data-reveal><div><h2 class="display" data-wc-field="news.title" data-wc-default={ui.newsHeading}>{W.tx('news.title', ui.newsHeading)}</h2></div></div>
+      <div class="news-grid">{related.map((n) => <NewsCard item={n} lang={lang} />)}</div>
+    </div></section>
+  )}
+</Base>
