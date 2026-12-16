@@ -1,0 +1,36 @@
+---
+import '../../admin/admin.css';
+import logoFull from '../../assets/brand/wealth-logo-gold.png';
+import logoW from '../../assets/brand/wealth-w-gold.png';
+---
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Wealth Control</title>
+  </head>
+  <body>
+    <div class="shell" id="shell">
+      <aside aria-label="Navegação principal">
+        <div class="brand"><img class="logo-full" src={logoFull.src} width="160" height="31" alt="Wealth Sports Management" /><img class="logo-w" src={logoW.src} width="32" height="26" alt="Wealth" /><div class="brand-name"><b>WEALTH CONTROL</b><small>ADMINISTRAÇÃO DO WEBSITE</small></div></div>
+        <nav id="nav"></nav>
+        <div class="sidefoot"><button class="iconbtn" id="collapse" type="button" aria-expanded="true" aria-label="Recolher a barra lateral" title="Recolher a barra lateral"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7l-5 5 5 5M18 7l-5 5 5 5"/></svg></button></div>
+      </aside>
+      <div class="scrim" id="scrim"></div>
+      <div>
+        <header class="top">
+          <button class="iconbtn burger" id="burger" type="button" aria-expanded="false" aria-label="Abrir menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <div class="crumb" id="crumb"></div><div class="spacer"></div><span class="pill">AMBIENTE LOCAL</span>
+        </header>
+        <main id="main" tabindex="-1">
+          <div class="pagehead"><h1 id="title"></h1><p class="sub" id="sub"></p></div>
+          <div id="view" tabindex="-1"></div>
+        </main>
+      </div>
+    </div>
+    <div id="edroot" class="edroot" hidden></div>
+    <script>import '../../admin/main.ts';</script>
+  </body>
+</html>

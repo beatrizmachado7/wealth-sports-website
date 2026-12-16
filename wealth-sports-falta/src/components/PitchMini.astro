@@ -1,0 +1,29 @@
+---
+/**
+ * Mini campo tático vertical (68 × 105; o campo horizontal 105 × 68 rodado, ataque para cima). O ponto vem das coordenadas da posição em src/data/positions.ts
+ * (ataque da esquerda para a direita). Não tem texto próprio: o significado vai em role="img" + aria-label.
+ */
+import { positionOf } from '../data/positions';
+interface Props { position: string; label: string }
+const { position, label } = Astro.props;
+const p = positionOf(position);
+---
+{p && (
+  <svg class="pitch-mini" viewBox="0 0 68 105" role="img" aria-label={label} focusable="false">
+    <title>{label}</title>
+    <g transform="translate(0 105) rotate(-90)">
+      <rect x="0.5" y="0.5" width="104" height="67" rx="1.5" class="pm-grass" />
+      <g class="pm-lines" fill="none">
+        <rect x="0.5" y="0.5" width="104" height="67" />
+        <line x1="52.5" y1="0.5" x2="52.5" y2="67.5" />
+        <circle cx="52.5" cy="34" r="9.15" />
+        <rect x="0.5" y="13.85" width="16.5" height="40.3" />
+        <rect x="88" y="13.85" width="16.5" height="40.3" />
+        <rect x="0.5" y="24.85" width="5.5" height="18.3" />
+        <rect x="99" y="24.85" width="5.5" height="18.3" />
+      </g>
+      <circle class="pm-halo" cx={p.x} cy={p.y} r="9" />
+      <circle class="pm-dot" cx={p.x} cy={p.y} r="4.2" />
+    </g>
+  </svg>
+)}

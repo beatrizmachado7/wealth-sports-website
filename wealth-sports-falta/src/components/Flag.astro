@@ -1,0 +1,12 @@
+---
+import { COUNTRIES, countryName } from '../data/countries';
+interface Props { code: string; lang: 'pt' | 'en'; name?: boolean }
+const { code, lang, name = true } = Astro.props;
+const c = COUNTRIES[code];
+---
+{c && (
+  <span class="country">
+    {c.flag && <span class="flag" set:html={c.flag} />}
+    {name && <span class="country-name">{countryName(lang, code)}</span>}
+  </span>
+)}
