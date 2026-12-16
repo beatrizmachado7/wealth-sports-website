@@ -106,8 +106,8 @@ export async function mountEditor(root: HTMLElement) {
   const renderLeft = () => {};
   /** mostra/esconde o painel flutuante e coloca-o do lado oposto ao elemento selecionado */
   let selRect: { x: number; y: number; w: number; h: number } | null = null;
-  const dock = () => {
-    const ed = $('#ed'); const pn = $('#props'); const on = rightMode === 'global' || !!sel; ed.classList.toggle('has-sel', on);
+  let manualPos: { left: number; top: number } | null = null; const dock = () => {
+    const ed = $('#ed'); const pn = $('#props'); const on = rightMode === 'global' || !!sel; ed.classList.toggle('has-sel', on); if (!on) manualPos = null; else if (manualPos) { pn.style.left = manualPos.left + 'px'; pn.style.top = manualPos.top + 'px'; return; }
     if (!on) return;
     const E = ed.getBoundingClientRect(); const fr = frame.getBoundingClientRect(); const sc = fr.width / (frame.offsetWidth || 1);
     const w = pn.offsetWidth || 320; const h = Math.min(pn.offsetHeight || 300, E.height - 78);
@@ -115,10 +115,10 @@ export async function mountEditor(root: HTMLElement) {
     // junto ao elemento selecionado: por baixo, senão por cima, senão ao lado (nunca por cima do próprio elemento)
     const L = fr.left - E.left + selRect.x * sc, T = fr.top - E.top + selRect.y * sc, W = selRect.w * sc, H = selRect.h * sc;
     let top = T + H + 10, left = Math.min(Math.max(8, L), E.width - w - 8);
-    if (top + h > E.height - 8) { top = T - h - 10; if (top < 62) { top = Math.min(Math.max(64, T), E.height - h - 8); left = L + W + 12 + w <= E.width - 8 ? L + W + 12 : Math.max(8, L - w - 12); } }
+    if (top + h > E.height - 8) { top = T - h - 10; if (top < 62) { top = Math.min(Math.max(64, T), E.height - h - 8); left = L + W + 12 + w <= E.width - 8 ? L + W + 12 : (L - w - 12 >= 8 ? L - w - 12 : (L > E.width / 2 ? 14 : E.width - w - 14)); } }
     pn.style.left = Math.round(left) + 'px'; pn.style.top = Math.round(Math.max(62, top)) + 'px';
   };
-  const deselect = (tell = true) => { sel = null; selRect = null; shownKey = ''; if (rightMode === 'props') { rightMode = 'props'; } if (tell) frame.contentWindow?.postMessage({ wc: 1, t: 'deselect' }, location.origin); renderProps(); dock(); };
+  $('#props').addEventListener('pointerdown', (ev: Event) => { const e = ev as PointerEvent; const head = (e.target as HTMLElement).closest('.pop-head'); if (!head || (e.target as HTMLElement).closest('button')) return; const pn = $('#props'); const sx = e.clientX, sy = e.clientY, l0 = pn.offsetLeft, t0 = pn.offsetTop; const E = $('#ed').getBoundingClientRect(); (head as HTMLElement).setPointerCapture?.(e.pointerId); e.preventDefault(); const mv = (m: PointerEvent) => { const left = Math.min(Math.max(0, l0 + m.clientX - sx), E.width - pn.offsetWidth); const top = Math.min(Math.max(58, t0 + m.clientY - sy), E.height - 60); manualPos = { left, top }; pn.style.left = left + 'px'; pn.style.top = top + 'px'; }; const up = () => { head.removeEventListener('pointermove', mv as EventListener); head.removeEventListener('pointerup', up); }; head.addEventListener('pointermove', mv as EventListener); head.addEventListener('pointerup', up); }); const deselect = (tell = true) => { sel = null; selRect = null; shownKey = ''; if (rightMode === 'props') { rightMode = 'props'; } if (tell) frame.contentWindow?.postMessage({ wc: 1, t: 'deselect' }, location.origin); renderProps(); dock(); };
   // ---------- painel direito ----------
   const renderRight = () => {
     if (rightMode === 'global') {
@@ -349,7 +349,7 @@ export async function mountEditor(root: HTMLElement) {
       const same = sel && sel.id === m.id && sel.kind === m.kind;
       const reg = [...page.registry.sections, ...page.registry.images, ...page.registry.texts].find((x) => x.id === m.id);
       if (!(m.refresh && rightMode === 'global')) { rightMode = 'props'; $('#gl').setAttribute('aria-pressed', 'false'); }
-      sel = { kind: m.kind, id: m.id, label: reg?.label ?? String(m.label ?? m.id), metrics: m.metrics ?? {}, parent: typeof m.parent === 'string' ? m.parent : undefined }; selRect = m.rect && typeof m.rect.x === 'number' ? m.rect : null;
+      if (!sel || sel.id !== m.id) manualPos = null; sel = { kind: m.kind, id: m.id, label: reg?.label ?? String(m.label ?? m.id), metrics: m.metrics ?? {}, parent: typeof m.parent === 'string' ? m.parent : undefined }; selRect = m.rect && typeof m.rect.x === 'number' ? m.rect : null;
       if (rightMode === 'props') renderProps(!!same);
     } else if (m.t === 'text' && typeof m.id === 'string' && typeof m.value === 'string' && isTextId(page.registry, m.id, state)) {
       (state.texts[m.id] ??= {})[lang] = m.value.slice(0, 2000); dirty = saved = false; refreshBar();
