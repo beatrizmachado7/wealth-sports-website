@@ -4,6 +4,20 @@
 @font-face{font-family:'Albertus MT Std';src:url('/fonts/AlbertusMTStd-Light.woff2') format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'Albertus Nova';src:url('/fonts/AlbertusNova-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 .ed .ed-right .pop-head{cursor:grab;user-select:none;touch-action:none}.ed .ed-right .pop-head:active{cursor:grabbing}
+#wc-login::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(184,149,106,.22),transparent 70%),radial-gradient(ellipse 50% 40% at 50% 100%,rgba(160,126,84,.12),transparent 70%),linear-gradient(180deg,#0a0b0a,#050706);pointer-events:none}
+#wc-login::after{content:"";position:absolute;inset:18px;border:1px solid rgba(184,149,106,.16);pointer-events:none}
+#wc-login form#lg{position:relative;z-index:1;gap:18px;padding:48px 44px 40px;background:rgba(17,19,18,.78);border:1px solid rgba(184,149,106,.38);border-radius:2px;box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(8px)}
+#wc-login form#lg::before{content:"";display:block;height:64px;margin:0 auto 4px;width:72px;background:url('../assets/brand/wealth-w-gold.png') center/contain no-repeat}
+#wc-login form#lg h1{font-family:var(--font-brand);font-weight:700;font-size:19px;letter-spacing:.32em;text-transform:uppercase;text-align:center;color:#f0e3cc;padding-bottom:16px;border-bottom:1px solid rgba(184,149,106,.3)}
+#wc-login form#lg p.muted{text-align:center;letter-spacing:.06em;font-size:12.5px;color:#9c9f9a;margin-top:-4px}
+#wc-login form#lg .fld{margin:0}
+#wc-login form#lg .fld>span:first-child{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#b8956a;margin-bottom:6px}
+#wc-login form#lg .fld input{width:100%;background:transparent;border:0;border-bottom:1px solid #3a3d3a;border-radius:0;padding:10px 2px;font-size:15px;color:#fafafa;transition:border-color .2s}
+#wc-login form#lg .fld input:focus{outline:0;border-bottom-color:#b8956a;box-shadow:0 1px 0 0 #b8956a}
+#wc-login form#lg .btn.primary{display:block;text-align:center;width:100%;margin-top:8px;padding:15px 18px;border-radius:2px;border:1px solid #c9a579;background:linear-gradient(180deg,#c9a579,#a07e54);color:#0a0b0a;font-weight:700;letter-spacing:.28em;text-transform:uppercase;font-size:12px;cursor:pointer;transition:filter .2s,transform .2s}
+#wc-login form#lg .btn.primary:hover{filter:brightness(1.08)}#wc-login form#lg .btn.primary:focus-visible{outline:2px solid #f0e3cc;outline-offset:3px}
+#wc-login form#lg #lg-err{text-align:center;min-height:18px;font-size:12.5px;color:#e5a099}
+@media (max-width:480px){#wc-login form#lg{padding:36px 24px 30px}}
 :root{--bg:#050706;--side:#111312;--panel:#1a1b1a;--line:#2b2d2b;--gold:#b8956a;--gold-brand:#a07e54;--text:#fafafa;--muted:#9c9f9a;--ok:#99b99c;--err:#e5a099;--r:2px;--side-w:244px;--side-w-c:68px;--top-h:64px;--space:16px;--font:'Gotham','Helvetica Neue',Arial,sans-serif;--font-brand:'Albertus Nova','Times New Roman',Georgia,serif}
 *{box-sizing:border-box}html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--font)}
