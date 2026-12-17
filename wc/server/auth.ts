@@ -1,5 +1,5 @@
 /** Início de sessão do Wealth Control: utilizadores em Blobs, palavras-passe com scrypt, sessão em cookie assinado. */
-import { scryptSync, randomBytes, timingSafeEqual, createHmac } from 'node:crypto';
+import { scryptSync, randomBytes, timingSafeEqual, createHmac, createHash } from 'node:crypto';
 import type { Store } from './store.ts';
 
 export type Role = 'admin' | 'editor';
@@ -42,3 +42,21 @@ export const countUsers = async (st: Store) => (await st.list('user:')).length;
 export async function lockedOut(st: Store, id: string, now = Date.now()): Promise<boolean> { const v = await st.get(`fail:${id}`); if (!v) return false; const f = JSON.parse(v) as { n: number; at: number }; return f.n >= 5 && now - f.at < 15 * 60_000; }
 export async function noteFail(st: Store, id: string, now = Date.now()) { const v = await st.get(`fail:${id}`); const f = v ? (JSON.parse(v) as { n: number; at: number }) : { n: 0, at: now }; await st.set(`fail:${id}`, JSON.stringify({ n: now - f.at > 15 * 60_000 ? 1 : f.n + 1, at: now })); }
 export const clearFails = (st: Store, id: string) => st.del(`fail:${id}`);
+/** Convites de administrador: ligação de utilização única, válida 48 horas. */
+export type Invite = { id: string; token: string; by: string; created: string; exp: number };
+export const INVITE_MS = 48 * 3600_000;
+export const inviteId = (token: string) => createHash('sha256').update(token).digest('hex').slice(0, 24);
+export async function createInvite(st: Store, by: string, now = Date.now()): Promise<Invite> {
+const token = randomBytes(32).toString('base64url'); const i: Invite = { id: inviteId(token), token, by, created: new Date(now).toISOString(), exp: now + INVITE_MS };
+await st.set(`invite:${i.id}`, JSON.stringify(i)); return i;
+}
+export async function getInvite(st: Store, token: unknown, now = Date.now()): Promise<Invite | null> {
+if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null;
+const v = await st.get(`invite:${inviteId(token)}`); if (!v) return null;
+const i = JSON.parse(v) as Invite; if (i.exp <= now) { await st.del(`invite:${i.id}`); return null; } return i;
+}
+export async function listInvites(st: Store, now = Date.now()): Promise<Invite[]> {
+const out: Invite[] = []; for (const k of await st.list('invite:')) { const v = await st.get(k); if (!v) continue; const i = JSON.parse(v) as Invite; if (i.exp <= now) await st.del(k); else out.push(i); }
+return out;
+}
+export const delInvite = (st: Store, id: string) => st.del(`invite:${id}`);
