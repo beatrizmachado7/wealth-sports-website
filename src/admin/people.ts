@@ -12,13 +12,24 @@ async function api(path: string, init?: RequestInit) {
 }
 const post = (path: string, data: unknown, method = 'POST') => api(path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
 const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60);
-const b64 = (f: File) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = () => rej(new Error('Não foi possível ler o ficheiro.')); r.readAsDataURL(f); });
+const rawB64 = (f: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = () => rej(new Error('Não foi possível ler o ficheiro.')); r.readAsDataURL(f); });
+/** As funções do Netlify aceitam pedidos até cerca de 6 MB: fotografias grandes são reduzidas no browser (máx. 2600 px) antes de seguirem. O servidor volta a validar e a recodificar tudo. */
+export const b64 = async (f: File): Promise<string> => {
+  if (f.size <= 3_500_000 || !/^image\/(jpeg|png|webp)$/.test(f.type)) return rawB64(f);
+  try {
+    const bmp = await createImageBitmap(f); const k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k)); c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+    const type = f.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    for (const q of [0.9, 0.78]) { const blob = await new Promise<Blob | null>((r) => c.toBlob(r, type, q)); if (blob && blob.size <= 4_300_000) return rawB64(blob); }
+  } catch { /* se não for possível reduzir, segue o original e o servidor decide */ }
+  return rawB64(f);
+};
 const toast = (root: HTMLElement, msg: string, err = false) => { const t = root.querySelector<HTMLElement>('#pe-msg'); if (t) { t.textContent = msg; t.className = 'pe-msg ' + (err ? 'err' : 'ok'); t.setAttribute('role', err ? 'alert' : 'status'); } };
 
 /* ---------------- lista ---------------- */
 /** Texto de resultado de uma publicação: real (GitHub) ou local (desenvolvimento). */
 const pubText = (r: any) => (r?.committed ? `Publicado no GitHub (commit ${String(r.committed.sha).slice(0, 7)}). O site atualiza dentro de 1 a 2 minutos.` : 'Publicado localmente (desenvolvimento).');
-export { api, post, b64, toast, esc, slugify, pubText };
+export { api, post, toast, esc, slugify, pubText };
 export async function viewList(root: HTMLElement, kind: Kind) {
   const L = LABEL[kind];
   const { items } = await api(`/people/${kind}`);
@@ -117,7 +128,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
   form.addEventListener('submit', async (e) => { e.preventDefault(); try { await save(); toast(root, 'Rascunho guardado.'); } catch (er) { toast(root, (er as Error).message, true); } });
   root.querySelector('#pe-file')!.addEventListener('change', async (e) => {
     const file = (e.target as HTMLInputElement).files?.[0]; if (!file) return;
-    try { if (file.size > 8_000_000) throw new Error('A fotografia deve ter no máximo 8 MB.'); const r = await post('/people/photo', { data: await b64(file) }); photo = r.photo; photoVer = Date.now(); toast(root, 'Fotografia carregada. Guarda o rascunho para a manter.');
+    try { if (file.size > 25_000_000) throw new Error('A fotografia deve ter no máximo 25 MB.'); const r = await post('/people/photo', { data: await b64(file) }); photo = r.photo; photoVer = Date.now(); toast(root, 'Fotografia carregada. Guarda o rascunho para a manter.');
       const ph = root.querySelector<HTMLElement>('#pe-ph')!; ph.innerHTML = `<img alt="" src="${URL.createObjectURL(file)}">`; } catch (er) { toast(root, (er as Error).message, true); }
   });
   if (photo && id) showPhoto();

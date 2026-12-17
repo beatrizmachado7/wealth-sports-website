@@ -1,10 +1,10 @@
 /** Janela «Editar rede social» do editor visual. Uma única configuração (src/data/social.json) serve cabeçalho, rodapé e «Segue-nos». */
+import { b64 } from './people.ts';
 import { SOCIAL_ICONS, SOCIAL_LIMITS, SOCIAL_SIZE_DEF, iconSvg, validateSocial, type SocialConfig, type SocialItem } from '../../wc/core/social.ts';
 
 const API = '/__wc/api';
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const src = (i: string) => (i.startsWith('draft:') ? `${API}/people/photo-draft/${i.slice(6)}` : i);
-const b64 = (f: File) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = rej; r.readAsDataURL(f); });
 
 export async function openSocialEditor(root: HTMLElement, opt: { focusId?: string; preview: (c: SocialConfig) => void; status: (m: string, err?: boolean) => void }) {
   const last = document.activeElement as HTMLElement | null;
@@ -62,7 +62,7 @@ export async function openSocialEditor(root: HTMLElement, opt: { focusId?: strin
     form.querySelector<HTMLInputElement>('#soc-up')!.addEventListener('change', async (e) => {
       const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
       try {
-        if (f.size > 8_000_000) throw new Error('Máximo 8 MB.');
+        if (f.size > 25_000_000) throw new Error('Máximo 25 MB.');
         const r = await fetch(`${API}/people/photo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: await b64(f) }) }); const j = await r.json();
         if (!r.ok) throw new Error(j.error ?? 'Erro ao carregar');
         it.icon = j.photo; draw(); live();

@@ -5,6 +5,7 @@ import logoImg from '../assets/brand/wealth-w-gold.png';
 import { SHELL } from '../../wc/core/registry.ts';
 import { openLinkEditor } from './links.ts';
 import { openSocialEditor } from './social.ts';
+import { b64 } from './people.ts';
 import { renderGlobal } from './globals.ts';
 import { emptyDesign, validateDesign, type DesignState } from '../../wc/core/design.ts';
 
@@ -106,19 +107,40 @@ export async function mountEditor(root: HTMLElement) {
   const renderLeft = () => {};
   /** mostra/esconde o painel flutuante e coloca-o do lado oposto ao elemento selecionado */
   let selRect: { x: number; y: number; w: number; h: number } | null = null;
-  let manualPos: { left: number; top: number } | null = null; const dock = () => {
-    const ed = $('#ed'); const pn = $('#props'); const on = rightMode === 'global' || !!sel; ed.classList.toggle('has-sel', on); if (!on) manualPos = null; else if (manualPos) { pn.style.left = manualPos.left + 'px'; pn.style.top = manualPos.top + 'px'; return; }
-    if (!on) return;
+  /** posição escolhida à mão (arrastar o cabeçalho do painel); mantém-se enquanto houver seleção */
+  let manualPos: { left: number; top: number } | null = null;
+  const dock = () => {
+    const ed = $('#ed'); const pn = $('#props'); const on = rightMode === 'global' || !!sel; ed.classList.toggle('has-sel', on);
+    if (!on) { manualPos = null; return; }
+    if (manualPos) { pn.style.left = manualPos.left + 'px'; pn.style.top = manualPos.top + 'px'; return; }
     const E = ed.getBoundingClientRect(); const fr = frame.getBoundingClientRect(); const sc = fr.width / (frame.offsetWidth || 1);
     const w = pn.offsetWidth || 320; const h = Math.min(pn.offsetHeight || 300, E.height - 78);
     if (rightMode === 'global' || !selRect) { pn.style.left = Math.max(8, E.width - w - 14) + 'px'; pn.style.top = '64px'; return; }
     // junto ao elemento selecionado: por baixo, senão por cima, senão ao lado (nunca por cima do próprio elemento)
     const L = fr.left - E.left + selRect.x * sc, T = fr.top - E.top + selRect.y * sc, W = selRect.w * sc, H = selRect.h * sc;
     let top = T + H + 10, left = Math.min(Math.max(8, L), E.width - w - 8);
-    if (top + h > E.height - 8) { top = T - h - 10; if (top < 62) { top = Math.min(Math.max(64, T), E.height - h - 8); left = L + W + 12 + w <= E.width - 8 ? L + W + 12 : (L - w - 12 >= 8 ? L - w - 12 : (L > E.width / 2 ? 14 : E.width - w - 14)); } }
+    if (top + h > E.height - 8) {
+      top = T - h - 10;
+      if (top < 62) {
+        top = Math.min(Math.max(64, T), E.height - h - 8);
+        if (L + W + 12 + w <= E.width - 8) left = L + W + 12;
+        else if (L - w - 12 >= 8) left = L - w - 12;
+        else { // elemento muito largo: o painel fica no extremo oposto ao início do elemento, para não tapar o texto
+          left = L > E.width / 2 ? 14 : E.width - w - 14;
+        }
+      }
+    }
     pn.style.left = Math.round(left) + 'px'; pn.style.top = Math.round(Math.max(62, top)) + 'px';
   };
-  $('#props').addEventListener('pointerdown', (ev: Event) => { const e = ev as PointerEvent; const head = (e.target as HTMLElement).closest('.pop-head'); if (!head || (e.target as HTMLElement).closest('button')) return; const pn = $('#props'); const sx = e.clientX, sy = e.clientY, l0 = pn.offsetLeft, t0 = pn.offsetTop; const E = $('#ed').getBoundingClientRect(); (head as HTMLElement).setPointerCapture?.(e.pointerId); e.preventDefault(); const mv = (m: PointerEvent) => { const left = Math.min(Math.max(0, l0 + m.clientX - sx), E.width - pn.offsetWidth); const top = Math.min(Math.max(58, t0 + m.clientY - sy), E.height - 60); manualPos = { left, top }; pn.style.left = left + 'px'; pn.style.top = top + 'px'; }; const up = () => { head.removeEventListener('pointermove', mv as EventListener); head.removeEventListener('pointerup', up); }; head.addEventListener('pointermove', mv as EventListener); head.addEventListener('pointerup', up); }); const deselect = (tell = true) => { sel = null; selRect = null; shownKey = ''; if (rightMode === 'props') { rightMode = 'props'; } if (tell) frame.contentWindow?.postMessage({ wc: 1, t: 'deselect' }, location.origin); renderProps(); dock(); };
+  $('#props').addEventListener('pointerdown', (ev: Event) => {
+    const e = ev as PointerEvent; const head = (e.target as HTMLElement).closest('.pop-head'); if (!head || (e.target as HTMLElement).closest('button')) return;
+    const pn = $('#props'); const sx = e.clientX, sy = e.clientY, l0 = pn.offsetLeft, t0 = pn.offsetTop; const E = $('#ed').getBoundingClientRect();
+    (head as HTMLElement).setPointerCapture?.(e.pointerId); e.preventDefault();
+    const mv = (m: PointerEvent) => { const left = Math.min(Math.max(0, l0 + m.clientX - sx), E.width - pn.offsetWidth); const top = Math.min(Math.max(58, t0 + m.clientY - sy), E.height - 60); manualPos = { left, top }; pn.style.left = left + 'px'; pn.style.top = top + 'px'; };
+    const up = () => { head.removeEventListener('pointermove', mv as EventListener); head.removeEventListener('pointerup', up); };
+    head.addEventListener('pointermove', mv as EventListener); head.addEventListener('pointerup', up);
+  });
+  const deselect = (tell = true) => { sel = null; selRect = null; shownKey = ''; if (rightMode === 'props') { rightMode = 'props'; } if (tell) frame.contentWindow?.postMessage({ wc: 1, t: 'deselect' }, location.origin); renderProps(); dock(); };
   // ---------- painel direito ----------
   const renderRight = () => {
     if (rightMode === 'global') {
@@ -194,7 +216,7 @@ export async function mountEditor(root: HTMLElement) {
       <button class="btn block" id="imgpick" type="button">Substituir fotografia…</button>
       <button class="btn block" id="imglib" type="button">Escolher da biblioteca…</button><div id="imglibgrid" class="lib" hidden></div>
       <button class="btn block" id="imgreset" type="button" ${state.images?.[sel.id] ? '' : 'disabled'}>Repor fotografia original</button>
-      <p class="muted small">JPEG, PNG ou WebP (até 8 MB). É convertida para WebP e redimensionada (máx. 2200 px). Confirma que tens direitos sobre a imagem; fotografias de menores exigem autorização.</p>`;
+      <p class="muted small">JPEG, PNG ou WebP (até 25 MB; as grandes são reduzidas antes de seguir). É convertida para WebP e redimensionada (máx. 2200 px). Confirma que tens direitos sobre a imagem; fotografias de menores exigem autorização.</p>`;
     } else {
       const has = state.texts[sel.id]?.[lang] !== undefined;
       body = `<p class="muted small">Edita diretamente no website: clica no texto e escreve. Idioma em edição: <b>${lang === 'pt' ? 'Português' : 'English'}</b>. Texto simples (negrito e itálico ficam para uma fase seguinte).</p>
@@ -269,10 +291,10 @@ export async function mountEditor(root: HTMLElement) {
   let listInfo: Record<string, { key: string; label: string; removed: boolean }[]> = {};
   /** envia uma fotografia (JPEG/PNG/WebP) para o rascunho; devolve o nome do ficheiro tratado ou null */
   async function uploadMedia(file: File): Promise<string | null> {
-    if (file.size > 8_000_000) { setStatus('A fotografia é demasiado grande (máximo 8 MB).', true); return null; }
+    if (file.size > 25_000_000) { setStatus('A fotografia é demasiado grande (máximo 25 MB).', true); return null; }
     setStatus('A processar a fotografia…');
-    const bytes = new Uint8Array(await file.arrayBuffer()); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    const r = await fetch(`${API}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: btoa(bin) }) });
+    const data = await b64(file);
+    const r = await fetch(`${API}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setStatus(j.error ?? 'Não foi possível carregar a fotografia.', true); return null; }
     return j.file as string;
@@ -302,7 +324,7 @@ export async function mountEditor(root: HTMLElement) {
     const ov = document.createElement('div'); ov.className = 'wc-modal'; ov.innerHTML = `<form class="wc-dialog" role="dialog" aria-modal="true" aria-labelledby="mt" novalidate>
       <h2 id="mt">Adicionar ${esc(def.itemLabel)}</h2>
       ${def.fields.map((f, i) => `<label class="fld"><span>${esc(f.label).toUpperCase()}</span>${f.long ? `<textarea name="${f.id}" rows="4" maxlength="600" ${i === 0 ? 'required' : ''}></textarea>` : `<input name="${f.id}" maxlength="120" autocomplete="off" ${i === 0 ? 'required' : ''}>`}</label>`).join('')}
-      ${def.image ? `<label class="fld"><span>${esc(def.image.label).toUpperCase()} (opcional)</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><p class="muted small">JPEG, PNG ou WebP até 8 MB. Confirma que tens direitos sobre a imagem; fotografias de menores exigem autorização.</p>` : ''}
+      ${def.image ? `<label class="fld"><span>${esc(def.image.label).toUpperCase()} (opcional)</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><p class="muted small">JPEG, PNG ou WebP até 25 MB. Confirma que tens direitos sobre a imagem; fotografias de menores exigem autorização.</p>` : ''}
       <p class="muted small">O texto é guardado em português e inglês; podes alterar cada idioma depois, diretamente no website.</p>
       <p class="err" role="alert" hidden></p>
       <div class="row"><button class="btn premium" type="submit">Adicionar ${esc(def.itemLabel)}</button><button class="btn ghost" type="button" data-cancel>Cancelar</button></div></form>`;
@@ -349,7 +371,8 @@ export async function mountEditor(root: HTMLElement) {
       const same = sel && sel.id === m.id && sel.kind === m.kind;
       const reg = [...page.registry.sections, ...page.registry.images, ...page.registry.texts].find((x) => x.id === m.id);
       if (!(m.refresh && rightMode === 'global')) { rightMode = 'props'; $('#gl').setAttribute('aria-pressed', 'false'); }
-      if (!sel || sel.id !== m.id) manualPos = null; sel = { kind: m.kind, id: m.id, label: reg?.label ?? String(m.label ?? m.id), metrics: m.metrics ?? {}, parent: typeof m.parent === 'string' ? m.parent : undefined }; selRect = m.rect && typeof m.rect.x === 'number' ? m.rect : null;
+      if (!sel || sel.id !== m.id) manualPos = null;
+      sel = { kind: m.kind, id: m.id, label: reg?.label ?? String(m.label ?? m.id), metrics: m.metrics ?? {}, parent: typeof m.parent === 'string' ? m.parent : undefined }; selRect = m.rect && typeof m.rect.x === 'number' ? m.rect : null;
       if (rightMode === 'props') renderProps(!!same);
     } else if (m.t === 'text' && typeof m.id === 'string' && typeof m.value === 'string' && isTextId(page.registry, m.id, state)) {
       (state.texts[m.id] ??= {})[lang] = m.value.slice(0, 2000); dirty = saved = false; refreshBar();

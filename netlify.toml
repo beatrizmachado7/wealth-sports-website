@@ -19,6 +19,9 @@
     X-Frame-Options = "SAMEORIGIN"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Cross-Origin-Opener-Policy = "same-origin"
+    # Política de conteúdo em modo de observação: não bloqueia nada. Testada localmente em 9 páginas PT/EN sem violações.
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 
 [[headers]]
   for = "/_astro/*"
@@ -29,6 +32,7 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"
 
 [functions]
   directory = "netlify/functions"
