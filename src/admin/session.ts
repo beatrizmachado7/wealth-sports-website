@@ -6,24 +6,25 @@ export let me: Me = null; export let live = false;
 
 const post = (path: string, body: unknown) => fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-function gate(needsSetup: boolean): Promise<void> {
+function gate(needsSetup: boolean, invite = ''): Promise<void> {
   return new Promise((done) => {
-    const o = document.createElement('div'); o.id = 'wc-login'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', needsSetup ? 'Configuração inicial' : 'Iniciar sessão');
+const inv = !!invite;
+    const o = document.createElement('div'); o.id = 'wc-login'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', needsSetup ? 'Configuração inicial' : inv ? 'Criar conta de administrador' : 'Iniciar sessão');
     o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:grid;place-items:center;padding:16px';
     o.innerHTML = `<form class="panel" style="width:min(420px,100%);display:grid;gap:12px" id="lg"><h1 style="margin:0;font-size:22px">${needsSetup ? 'Criar o primeiro administrador' : 'Wealth Control'}</h1>
-      <p class="muted small" style="margin:0">${needsSetup ? 'Só é possível uma vez. Precisas do código de configuração definido no Netlify (WC_SETUP_CODE).' : 'Inicia sessão para gerir o website.'}</p>
-      ${needsSetup ? '<label class="fld"><span>Nome</span><input name="name" autocomplete="name" maxlength="80"></label>' : ''}
+      <p class="muted small" style="margin:0">${needsSetup ? 'Só é possível uma vez. Precisas do código de configuração definido no Netlify (WC_SETUP_CODE).' : inv ? 'Foste convidado(a) como administrador. Cria a tua conta; o convite só funciona uma vez.' : 'Inicia sessão para gerir o website.'}</p>
+      ${needsSetup || inv ? '<label class="fld"><span>Nome</span><input name="name" autocomplete="name" maxlength="80"></label>' : ''}
       <label class="fld"><span>E-mail</span><input name="email" type="email" autocomplete="username" required></label>
-      <label class="fld"><span>Palavra-passe${needsSetup ? ' (mínimo 12 caracteres, letras e números)' : ''}</span><input name="password" type="password" autocomplete="${needsSetup ? 'new-password' : 'current-password'}" required></label>
+      <label class="fld"><span>Palavra-passe${needsSetup || inv ? ' (mínimo 12 caracteres, letras e números)' : ''}</span><input name="password" type="password" autocomplete="${needsSetup || inv ? 'new-password' : 'current-password'}" required></label>
       ${needsSetup ? '<label class="fld"><span>Código de configuração</span><input name="code" type="password" autocomplete="off" required></label>' : ''}
-      <button class="btn primary" type="submit">${needsSetup ? 'Criar administrador' : 'Entrar'}</button><div id="lg-err" class="pe-msg err" role="alert"></div></form>`;
+      <button class="btn primary" type="submit">${needsSetup || inv ? 'Criar administrador' : 'Entrar'}</button><div id="lg-err" class="pe-msg err" role="alert"></div></form>`;
     document.body.appendChild(o);
     const f = o.querySelector<HTMLFormElement>('#lg')!; (f.elements.namedItem('email') as HTMLInputElement).focus();
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); const v = Object.fromEntries(new FormData(f).entries());
-      const r = await post(needsSetup ? '/auth/setup' : '/auth/login', v); const j = await r.json().catch(() => ({}));
+      const r = await post(needsSetup ? '/auth/setup' : inv ? '/auth/invite' : '/auth/login', inv ? { ...v, token: invite } : v); const j = await r.json().catch(() => ({}));
       if (!r.ok) { o.querySelector('#lg-err')!.textContent = j.error ?? `Erro ${r.status}`; return; }
-      o.remove(); done();
+      if (inv) history.replaceState(null, '', location.pathname); o.remove(); done();
     });
   });
 }
@@ -35,7 +36,7 @@ export async function ensureSession(): Promise<void> {
   if (r.ok && (await r.clone().json().catch(() => ({}))).dev) return; // desenvolvimento: sem início de sessão
   live = true;
   if (r.status === 503) { document.body.innerHTML = `<div class="notice err" role="alert" style="margin:24px">${esc((await r.json().catch(() => ({}))).error ?? 'Painel não configurado.')}</div>`; throw new Error('config'); }
-  if (r.status === 401) { const st = await (await fetch(`${API}/auth/status`)).json().catch(() => ({})); await gate(!!st.needsSetup); r = await fetch(`${API}/auth/me`, { cache: 'no-store' }); }
+  if (r.status === 401) { const st = await (await fetch(`${API}/auth/status`)).json().catch(() => ({})); const tk = new URLSearchParams(location.search).get('invite') ?? ''; let okInv = false; if (tk && !st.needsSetup) okInv = (await fetch(`${API}/auth/invite?t=${encodeURIComponent(tk)}`)).ok; if (tk && !st.needsSetup && !okInv) history.replaceState(null, '', location.pathname); await gate(!!st.needsSetup, okInv ? tk : ''); r = await fetch(`${API}/auth/me`, { cache: 'no-store' }); }
   if (!r.ok) throw new Error('sessão');
   me = (await r.json()).user;
   // sessão expirada a meio do trabalho: volta ao ecrã de entrada
