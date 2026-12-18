@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "page": "news",
+  "texts": {},
+  "styles": {
+    "hero.image": {
+      "desktop": {
+        "opacity": 0
+      },
+      "mobile": {
+        "focusX": 29,
+        "focusY": 9
+      }
+    },
+    "hero": {
+      "desktop": {
+        "height": 255
+      }
+    }
+  },
+  "images": {},
+  "lists": {}
+}
