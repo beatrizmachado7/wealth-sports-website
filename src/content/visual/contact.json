@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "page": "contact",
+  "texts": {},
+  "styles": {
+    "hero": {
+      "desktop": {
+        "height": 264
+      }
+    },
+    "hero.image": {
+      "desktop": {
+        "opacity": 66,
+        "fadeExtent": 82,
+        "fadeSoftness": 19,
+        "focusX": 100,
+        "focusY": 10,
+        "zoom": 139,
+        "fade": "rl"
+      }
+    }
+  },
+  "images": {
+    "hero.image": {
+      "file": "m-702b5b216e42.webp"
+    }
+  },
+  "lists": {}
+}
