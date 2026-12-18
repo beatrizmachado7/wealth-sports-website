@@ -276,6 +276,8 @@ if (heroEl) {
   const dots = [...heroEl.querySelectorAll<HTMLButtonElement>('[data-slide]')];
   let current = 0;
   let timer: number | undefined;
+  const alive = (k: number) => !slides[k]?.hasAttribute('data-wc-gone');
+  const next = (from: number, step: number) => { let k = from; for (let n = 0; n < slides.length; n++) { k = (k + step + slides.length) % slides.length; if (alive(k)) return k; } return from; };
   const show = (i: number) => {
     current = (i + slides.length) % slides.length;
     slides.forEach((s, k) => {
@@ -285,15 +287,17 @@ if (heroEl) {
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
   };
   const start = () => {
-    if (reduceMotion || slides.length < 2) return;
+    if (reduceMotion || slides.filter((_, k) => alive(k)).length < 2) return;
     window.clearInterval(timer);
-    timer = window.setInterval(() => { if (!document.hidden) show(current + 1); }, 6500);
+    // No editor (html.wc-edit) a fotografia escolhida fica parada: só alterna na pré-visualização e no site.
+    timer = window.setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains('wc-edit')) show(next(current, 1)); }, 6500);
   };
   dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.slide)); start(); }));
   // Os restantes slides só são descarregados depois do carregamento inicial (não competem com a imagem LCP).
   const ready = () => slides.forEach((s) => s.classList.add('is-ready'));
   const afterLoad = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(ready, { timeout: 3000 }) : setTimeout(ready, 1500));
   if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
+  if (!alive(0)) show(next(0, 1));
   start();
 }
 

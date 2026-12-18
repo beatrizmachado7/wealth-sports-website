@@ -220,7 +220,7 @@ export async function mountEditor(root: HTMLElement) {
       <p class="muted small">Também podes arrastar a fotografia diretamente no website para a posicionar.</p>
       <label class="fld"><span>Ajuste</span><select data-fit><option value="">Predefinido</option><option value="cover" ${cur.fit === 'cover' ? 'selected' : ''}>Cobrir (cover)</option><option value="contain" ${cur.fit === 'contain' ? 'selected' : ''}>Conter (contain)</option></select></label>
       <h3 class="sub3">Fotografia</h3>
-      ${(sel.metrics as any).slides && !state.images?.[sel.id] ? `<p class="muted small">Este hero tem ${(sel.metrics as any).slides.length} fotografias que alternam no site. Clica numa miniatura para a veres.</p><div class="slides">${(sel.metrics as any).slides.map((u: string, i: number) => `<button type="button" class="slide${i === (sel!.metrics as any).slide ? ' on' : ''}" data-sl="${i}" aria-label="Fotografia ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
+      ${(sel.metrics as any).slides && !state.images?.[sel.id] ? `<p class="muted small">O topo tem ${(sel.metrics as any).slides.length} fotografias que alternam no site. Aqui ficam paradas: clica numa miniatura (ou diretamente numa fotografia) e ajusta só essa, sem mexer nas outras.</p><div class="slides">${(sel.metrics as any).slides.map((u: string, i: number) => `<button type="button" class="slide${i === (sel!.metrics as any).slide ? ' on' : ''}" data-sl="${i}" aria-label="Fotografia ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       ${state.images?.[sel.id] ? `<p class="muted small">Fotografia substituída por <code>${esc(state.images[sel.id].file)}</code> (rascunho até publicar).</p>` : ''}
       <input type="file" id="imgfile" accept="image/jpeg,image/png,image/webp" hidden>
       ${isRemoved(sel.id) ? `<p class="notice small" role="status"><b>Imagem removida</b> neste rascunho. O ficheiro original continua guardado e nenhuma outra imagem foi afetada.</p>` : ''}
@@ -247,6 +247,7 @@ export async function mountEditor(root: HTMLElement) {
     p.querySelectorAll<HTMLElement>('[data-rp]').forEach((b) => b.addEventListener('click', () => { const bid = b.dataset.b ?? sel!.id; const per = state.styles[bid]?.[device] as any; if (per) { delete per[b.dataset.rp!]; if (b.dataset.rp === 'fade') { delete per.fadeExtent; delete per.fadeSoftness; } if (!Object.keys(per).length) { delete state.styles[bid][device]; if (!Object.keys(state.styles[bid]).length) delete state.styles[bid]; } } commit(); pushState(); renderProps(); }));
     p.querySelectorAll<HTMLButtonElement>('[data-sl]').forEach((b) => b.addEventListener('click', () => {
       const i = Number(b.dataset.sl); frame.contentWindow?.postMessage({ wc: 1, t: 'slide', id: sel!.id, i }, location.origin);
+      if (/^hero\.image\.\d+$/.test(sel!.id)) frame.contentWindow?.postMessage({ wc: 1, t: 'select', kind: 'image', id: `hero.image.${i + 1}` }, location.origin);
       p.querySelectorAll('[data-sl]').forEach((x) => x.classList.toggle('on', x === b));
     }));
     const pick = p.querySelector<HTMLButtonElement>('#imgpick'); const inp = p.querySelector<HTMLInputElement>('#imgfile');

@@ -46,9 +46,15 @@ const news = (await getNews()).slice(0, 3);
   {css && <style is:global data-wc-published set:html={css} />}
   <section class="hero" data-hero data-wc-id="hero" data-wc-label="Hero">
     <div class="hero-slides" data-wc-id="hero.image" data-wc-label="Fotografia do hero" data-wc-kind="image">
-      {heroOverride ? <img class="is-active" src={heroOverride} alt="" loading="eager" fetchpriority="high" /> : slides.map((img, i) => (
-        <Picture src={img} alt="" pictureAttributes={{ class: i === 0 ? 'is-active' : '' }} formats={['webp']} widths={[480, 720, 1080, img.width]} sizes="(max-width:970px) 100vw, 52vw" quality={74} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
-      ))}
+      {heroOverride ? <img class="is-active" src={heroOverride} alt="" loading="eager" fetchpriority="high" /> : slides.map((img, i) => {
+        const sid = `hero.image.${i + 1}`;
+        const own = (visual as any).images?.[sid]?.file as string | undefined;
+        const gone = (V.removedImages ?? []).includes(sid);
+        const attrs = { class: i === 0 ? 'is-active' : '', 'data-wc-id': sid, 'data-wc-kind': 'image', 'data-wc-slide': String(i + 1), 'data-wc-label': `Fotografia ${i + 1} do topo`, ...(gone ? { 'data-wc-gone': '1' } : {}) };
+        return own
+          ? <picture {...attrs}><img src={`/media/${own}`} alt="" loading={i === 0 ? 'eager' : 'lazy'} /></picture>
+          : <Picture src={img} alt="" pictureAttributes={attrs} formats={['webp']} widths={[480, 720, 1080, img.width]} sizes="(max-width:970px) 100vw, 52vw" quality={74} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />;
+      })}
     </div>
     <div class="hero-mark" aria-hidden="true">W</div>
     <div class="hero-grid">
@@ -56,7 +62,7 @@ const news = (await getNews()).slice(0, 3);
       <div class="hero-foot"><small>{site.presence.flatMap((p) => tCity(lang, p.city).split(' · ')).map((c, i) => <>{i > 0 && ' · '}<span class="nowrap">{c}</span></>)}</small></div>
     </div>
     <span class="hero-fade" data-edge="dark" aria-hidden="true"></span>
-    <div class="hero-dots" role="group" aria-label={ui.slidesLabel}>{slides.map((_, i) => <button type="button" aria-label={`${ui.slide} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} data-slide={i}></button>)}</div>
+    <div class="hero-dots" role="group" aria-label={ui.slidesLabel}>{slides.map((_, i) => <button type="button" aria-label={`${ui.slide} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} data-slide={i} hidden={(V.removedImages ?? []).includes(`hero.image.${i + 1}`)}></button>)}</div>
   </section>
   <Marquee lang={lang} />
 

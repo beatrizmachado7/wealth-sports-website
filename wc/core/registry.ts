@@ -19,7 +19,7 @@ const RAW: Record<string, PageDef> = {
         { id: 'partners', label: 'Parceiros', mode: 'min' },
         { id: 'social', label: 'Redes sociais', mode: 'min' },
       ],
-      images: [{ id: 'hero.image', label: 'Fotografia do hero' }],
+      images: [{ id: 'hero.image', label: 'Fotografia do hero' }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `hero.image.${n}`, label: `Fotografia ${n} do topo` }))],
       links: [{ id: 'talent.link', label: 'Ligação: ver todos os atletas' }, { id: 'about.link', label: 'Ligação: a nossa filosofia' }, { id: 'news.link', label: 'Ligação: todas as notícias' }],
       texts: [
         { id: 'hero.title.top', label: 'Título do hero (linha 1)' },

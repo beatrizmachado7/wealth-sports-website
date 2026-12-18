@@ -76,3 +76,36 @@ test('mexer só no foco horizontal mantém o enquadramento vertical original (re
   const after = await f.locator('[data-wc-id="hero.image"] img').first().evaluate((e) => getComputedStyle(e).objectPosition);
   expect(after.split(' ')[1]).toBe(before.split(' ')[1]);
 });
+
+test('Home: cada fotografia do topo ajusta-se sozinha e fica parada no editor', async ({ page }) => {
+  rmSync('.wc-data/drafts/home.json', { force: true });
+  await page.goto('/admin/#/editor');
+  await page.waitForSelector('#page', { timeout: 30_000 });
+  await page.selectOption('#page', 'home');
+  const f = page.frameLocator('#frame');
+  const pics = f.locator('.hero-slides picture');
+  await expect(pics.first()).toHaveClass(/is-active/, { timeout: 30_000 });
+  await page.waitForTimeout(900);
+  const op = (n: number) => pics.nth(n).locator('img').evaluate((e: HTMLElement) => { const s = getComputedStyle(e); return `${s.objectPosition}|${s.scale}`; });
+  const b1 = await op(1);
+  // clicar na fotografia seleciona a que está visível (a 1.ª) e não a última
+  await f.locator('.hero-slides').click({ position: { x: 300, y: 200 }, force: true });
+  await expect(page.locator('#props h2, .pop-head h2').first()).toContainText('Fotografia 1 do topo');
+  await prop(page, 'focusX').fill('10'); await prop(page, 'focusX').dispatchEvent('change');
+  await prop(page, 'zoom').fill('150'); await prop(page, 'zoom').dispatchEvent('change');
+  await expect.poll(() => op(0)).toContain('|1.5');
+  expect(await op(1)).toBe(b1);
+  // parada: passados 7 s a fotografia continua a ser a 1.ª
+  await page.waitForTimeout(7500);
+  await expect(pics.nth(0)).toHaveClass(/is-active/);
+  // miniatura 3: passa a editar só a 3.ª
+  await page.locator('.slides .slide').nth(2).click();
+  await expect(pics.nth(2)).toHaveClass(/is-active/);
+  await expect(page.locator('.pop-head h2').first()).toContainText('Fotografia 3 do topo');
+  expect(await op(2)).toBe(await op(1));
+  await page.locator('button:has-text("Guardar")').first().click(); await page.waitForTimeout(800);
+  const st = draftOf('home').styles;
+  expect(st['hero.image.1'].desktop.focusX).toBe(10);
+  expect(st['hero.image.3']).toBeUndefined();
+  rmSync('.wc-data/drafts/home.json', { force: true });
+});

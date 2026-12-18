@@ -156,9 +156,9 @@ function start() {
     const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
     const shell = e.querySelector<HTMLElement>(':scope > .shell');
     const hero = id === 'hero' && device() !== 'desktop' ? e.querySelector<HTMLElement>('.hero-slides')?.getBoundingClientRect().height : undefined;
-    const sl = [...e.querySelectorAll<HTMLElement>(':scope > picture')];
+    const sl = [...(e.dataset.wcSlide ? e.parentElement! : e).querySelectorAll<HTMLElement>(':scope > picture')];
     const slides = sl.length > 1 ? sl.map((x) => x.querySelector('img')?.currentSrc || x.querySelector('img')?.src || '') : undefined;
-    const slide = sl.findIndex((x) => x.classList.contains('is-active'));
+    const slide = sl.findIndex((x) => (e.dataset.wcSlide ? x === e : x.classList.contains('is-active')));
     return {
       slides, slide: Math.max(0, slide),
       height: Math.round(hero ?? r.height), padTop: Math.round(parseFloat(cs.paddingTop) || 0), padBottom: Math.round(parseFloat(cs.paddingBottom) || 0),
@@ -224,7 +224,8 @@ function start() {
     const note = t.closest<HTMLElement>('[data-wc-note]'); if (note) { post({ t: 'note', text: note.dataset.wcNote, goto: note.dataset.wcGoto }); return; }
     // fotografia: o clique dentro da área de uma imagem registada seleciona-a, mesmo que haja texto por cima
     const imgs = [...document.querySelectorAll<HTMLElement>('[data-wc-kind="image"]')];
-    const hit = imgs.find((i) => { const r = i.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+    // fotografias do topo da Home: só a que está visível (ativa) é escolhida; as outras ficam por baixo
+    const hit = imgs.find((i) => { if (i.dataset.wcSlide ? !i.classList.contains('is-active') : !!i.querySelector(':scope > [data-wc-slide]')) return false; const r = i.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
     if (hit) return select('image', hit.dataset.wcId!);
     const sec = t.closest<HTMLElement>('[data-wc-id]');
     if (sec) select('section', sec.dataset.wcId!); else deselect();
@@ -352,7 +353,7 @@ function start() {
       if (mode === 'preview') { document.querySelectorAll('[contenteditable]').forEach((x) => x.removeAttribute('contenteditable')); selected = null; }
       place();
     } else if (m.t === 'slide' && typeof m.id === 'string' && Number.isInteger(m.i)) {
-      const box = el('image', m.id); const sl = box ? [...box.querySelectorAll<HTMLElement>(':scope > picture')] : [];
+      const box0 = el('image', m.id); const box = box0?.dataset.wcSlide ? box0.parentElement : box0; const sl = box ? [...box.querySelectorAll<HTMLElement>(':scope > picture')] : [];
       if (sl.length > 1) {
         const k = ((m.i % sl.length) + sl.length) % sl.length;
         sl.forEach((x, j) => { x.classList.add('is-ready'); x.classList.toggle('is-active', j === k); });
