@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "services",
+  "texts": {},
+  "styles": {
+    "hero": {
+      "desktop": {
+        "height": 258
+      }
+    },
+    "hero.image": {
+      "desktop": {
+        "opacity": 50,
+        "focusX": 100,
+        "focusY": 0
+      }
+    }
+  },
+  "images": {
+    "hero.image": {
+      "file": "m-df8dba994697.webp"
+    }
+  },
+  "lists": {}
+}
