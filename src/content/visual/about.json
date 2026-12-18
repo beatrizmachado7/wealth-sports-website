@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "page": "about",
+  "texts": {},
+  "styles": {
+    "hero": {
+      "desktop": {
+        "height": 255
+      }
+    },
+    "hero.headline": {
+      "desktop": {
+        "padBottom": 4,
+        "offsetX": 14,
+        "offsetY": 4
+      }
+    },
+    "hero.image": {
+      "desktop": {
+        "opacity": 50
+      }
+    }
+  },
+  "images": {
+    "hero.image": {
+      "file": "m-ba00e7898dc1.webp"
+    }
+  },
+  "lists": {}
+}
