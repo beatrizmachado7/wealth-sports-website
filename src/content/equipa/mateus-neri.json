@@ -3,6 +3,6 @@
   "role": "Scouting",
   "email": "",
   "order": 10,
-  "published": false,
+  "published": true,
   "photo": "../../assets/uploads/equipa/mateus-neri.webp"
 }
