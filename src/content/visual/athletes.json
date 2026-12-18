@@ -6,7 +6,20 @@
       "pt": "plantel"
     }
   },
-  "styles": {},
+  "styles": {
+    "hero.image": {
+      "desktop": {
+        "opacity": 50,
+        "focusX": 59,
+        "zoom": 128
+      }
+    },
+    "hero": {
+      "desktop": {
+        "height": 255
+      }
+    }
+  },
   "images": {},
   "lists": {}
 }
