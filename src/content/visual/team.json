@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "page": "team",
+  "texts": {
+    "members.title": {
+      "pt": ""
+    },
+    "hero.bottom": {
+      "pt": "ao teu lado."
+    }
+  },
+  "styles": {
+    "hero": {
+      "desktop": {
+        "height": 259
+      },
+      "mobile": {
+        "height": 165
+      }
+    },
+    "members": {
+      "mobile": {
+        "height": 698
+      }
+    }
+  },
+  "images": {},
+  "lists": {}
+}
