@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "page": "shell",
+  "texts": {},
+  "styles": {
+    "shell.header": {
+      "mobile": {
+        "height": 160
+      }
+    }
+  },
+  "images": {},
+  "lists": {}
+}
