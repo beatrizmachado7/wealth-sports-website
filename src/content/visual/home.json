@@ -1,1 +1,15 @@
-{"version":1,"page":"home","texts":{},"styles":{}}
+{
+  "version": 1,
+  "page": "home",
+  "texts": {},
+  "styles": {
+    "hero.image": {
+      "desktop": {
+        "focusX": 32,
+        "focusY": 13
+      }
+    }
+  },
+  "images": {},
+  "lists": {}
+}
