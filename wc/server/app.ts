@@ -54,19 +54,19 @@ export function createApp(d: AppDeps) {
       return json({ ok: true, user: { email: u!.email, name: u!.name, role: u!.role } }, 200, { 'set-cookie': cookie({ email: u!.email, name: u!.name, role: u!.role, exp: Date.now() + 12 * 3600_000 }) });
     }
     if (path === '/auth/invite' && !write) { const lid = `inv|${ip(req)}`; if (await A.lockedOut(d.store, lid)) return json({ error: 'Demasiadas tentativas. Tenta novamente dentro de 15 minutos.' }, 429); const i = await A.getInvite(d.store, url.searchParams.get('t')); if (!i) { await A.noteFail(d.store, lid); return json({ error: 'Este convite não é válido ou já expirou.' }, 404); } return json({ ok: true }); }
-if (path === '/auth/invite' && write) {
-const lid = `inv|${ip(req)}`; if (await A.lockedOut(d.store, lid)) return json({ error: 'Demasiadas tentativas. Tenta novamente dentro de 15 minutos.' }, 429);
-const b: any = await body(); const i = await A.getInvite(d.store, b.token);
-if (!i) { await A.noteFail(d.store, lid); return json({ error: 'Este convite não é válido ou já expirou.' }, 404); }
-const e = A.normEmail(String(b.email ?? '')); if (!A.okEmail(e)) return json({ error: 'E-mail inválido.' }, 400);
-const pp = A.passwordProblem(b.password); if (pp) return json({ error: pp }, 400);
-if (await A.getUser(d.store, e)) return json({ error: 'Já existe um utilizador com este e-mail.' }, 409);
-await A.delInvite(d.store, i.id);
-const u: A.User = { email: e, name: String(b.name ?? '').trim().slice(0, 80) || e, role: 'admin', hash: A.hashPassword(b.password), active: true, created: new Date().toISOString() };
-await A.putUser(d.store, u); await audit(e, 'Conta de administrador criada por convite', `convite de ${i.by}`);
-return json({ ok: true }, 200, { 'set-cookie': cookie({ email: u.email, name: u.name, role: 'admin', exp: Date.now() + 12 * 3600_000 }) });
-}
-if (path === '/auth/logout' && write) return json({ ok: true }, 200, { 'set-cookie': cookie(null) });
+    if (path === '/auth/invite' && write) {
+      const lid = `inv|${ip(req)}`; if (await A.lockedOut(d.store, lid)) return json({ error: 'Demasiadas tentativas. Tenta novamente dentro de 15 minutos.' }, 429);
+      const b: any = await body(); const i = await A.getInvite(d.store, b.token);
+      if (!i) { await A.noteFail(d.store, lid); return json({ error: 'Este convite não é válido ou já expirou.' }, 404); }
+      const e = A.normEmail(String(b.email ?? '')); if (!A.okEmail(e)) return json({ error: 'E-mail inválido.' }, 400);
+      const pp = A.passwordProblem(b.password); if (pp) return json({ error: pp }, 400);
+      if (await A.getUser(d.store, e)) return json({ error: 'Já existe um utilizador com este e-mail.' }, 409);
+      await A.delInvite(d.store, i.id); // utilização única
+      const u: A.User = { email: e, name: String(b.name ?? '').trim().slice(0, 80) || e, role: 'admin', hash: A.hashPassword(b.password), active: true, created: new Date().toISOString() };
+      await A.putUser(d.store, u); await audit(e, 'Conta de administrador criada por convite', `convite de ${i.by}`);
+      return json({ ok: true }, 200, { 'set-cookie': cookie({ email: u.email, name: u.name, role: 'admin', exp: Date.now() + 12 * 3600_000 }) });
+    }
+    if (path === '/auth/logout' && write) return json({ ok: true }, 200, { 'set-cookie': cookie(null) });
 
     // tudo o resto exige sessão válida e utilizador ainda ativo
     const s = A.readSession(A.cookieOf(req, 'wc_session'), d.env.sessionSecret);
@@ -85,10 +85,10 @@ if (path === '/auth/logout' && write) return json({ ok: true }, 200, { 'set-cook
     if (path.startsWith('/users')) {
       if (user.role !== 'admin') return json({ error: 'Só administradores gerem utilizadores.' }, 403);
       if (!write && path === '/users') return json({ items: await A.listUsers(d.store) });
-if (path === '/users/invites' && !write) return json({ items: await A.listInvites(d.store) });
-if (path === '/users/invites' && req.method === 'POST') { const i = await A.createInvite(d.store, user.email); await audit(user.email, 'Convite de administrador criado', `válido até ${new Date(i.exp).toISOString()}`); return json({ ok: true, invite: i }); }
-const mi = path.match(/^\/users\/invites\/([a-f0-9]{24})$/);
-if (mi && req.method === 'DELETE') { await A.delInvite(d.store, mi[1]); await audit(user.email, 'Convite revogado'); return json({ ok: true }); }
+      if (path === '/users/invites' && !write) return json({ items: await A.listInvites(d.store) });
+      if (path === '/users/invites' && req.method === 'POST') { const i = await A.createInvite(d.store, user.email); await audit(user.email, 'Convite de administrador criado', `válido até ${new Date(i.exp).toISOString()}`); return json({ ok: true, invite: i }); }
+      const mi = path.match(/^\/users\/invites\/([a-f0-9]{24})$/);
+      if (mi && req.method === 'DELETE') { await A.delInvite(d.store, mi[1]); await audit(user.email, 'Convite revogado'); return json({ ok: true }); }
       if (write && path === '/users' && req.method === 'POST') {
         const b: any = await body(); const e = A.normEmail(String(b.email ?? '')); if (!A.okEmail(e)) return json({ error: 'E-mail inválido.' }, 400);
         if (await A.getUser(d.store, e)) return json({ error: 'Já existe um utilizador com este e-mail.' }, 409);
@@ -121,7 +121,7 @@ if (mi && req.method === 'DELETE') { await A.delInvite(d.store, mi[1]); await au
       if (!write || res.status >= 400) return res;
       await ws.pushDrafts();
       const ch = ws.changes();
-      if (!ch.length) return res;
+      if (!ch.length) { if (!/\/publish(-all)?$/.test(path)) return res; const o = await res.json().catch(() => ({})); return json({ ...o, noChanges: true }, res.status); }
       if (!d.env.github) { return json({ error: 'A publicação real não está configurada (GITHUB_TOKEN, GITHUB_REPO).' }, 503); }
       try {
         const names = ch.slice(0, 3).map((c) => c.path.split('/').pop()).join(', ');

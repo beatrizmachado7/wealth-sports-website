@@ -28,7 +28,7 @@ const toast = (root: HTMLElement, msg: string, err = false) => { const t = root.
 
 /* ---------------- lista ---------------- */
 /** Texto de resultado de uma publicação: real (GitHub) ou local (desenvolvimento). */
-const pubText = (r: any) => (r?.committed ? `Publicado no GitHub (commit ${String(r.committed.sha).slice(0, 7)}). O site atualiza dentro de 1 a 2 minutos.` : 'Publicado localmente (desenvolvimento).');
+const pubText = (r: any) => (r?.noChanges ? 'Nada mudou: esta ficha já estava publicada assim, por isso não houve nada para publicar.' : r?.committed ? `Publicado no GitHub (commit ${String(r.committed.sha).slice(0, 7)}). O site atualiza dentro de 1 a 2 minutos.` : 'Publicado localmente (desenvolvimento).');
 export { api, post, toast, esc, slugify, pubText };
 export async function viewList(root: HTMLElement, kind: Kind) {
   const L = LABEL[kind];
@@ -36,7 +36,7 @@ export async function viewList(root: HTMLElement, kind: Kind) {
   let q = '', flt = 'todos';
   const draw = () => {
     const rows = items.filter((i: any) => (flt === 'todos' || (flt === 'publicados' && i.published) || (flt === 'rascunhos' && (!i.published && !i.archived || i.hasDraft)) || (flt === 'arquivados' && i.archived) || (flt === 'validar' && i.status === 'validar' && i.published)) && (!q || (i.name + ' ' + i.club).toLowerCase().includes(q)));
-    root.querySelector('#pe-rows')!.innerHTML = rows.length ? rows.map((i: any) => `<tr><td><a href="#/${kind}/${i.id}"><b>${esc(i.name)}</b></a>${i.minor ? ' <span class="tag warn" title="Menor: revisão legal necessária">Menor</span>' : ''}</td><td>${esc(i.position)}</td><td>${esc(i.club || '—')}</td><td>${i.archived ? '<span class="tag">Arquivado</span>' : i.published ? '<span class="tag ok">Publicado</span>' : '<span class="tag">Não publicado</span>'}${i.hasDraft ? ' <span class="tag warn">Rascunho</span>' : ''}${i.status === 'validar' && i.published ? ' <span class="tag">Por confirmar</span>' : ''}</td><td><a class="btn sm" href="#/${kind}/${i.id}">Editar</a></td></tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhum resultado.</td></tr>`;
+    root.querySelector('#pe-rows')!.innerHTML = rows.length ? rows.map((i: any) => `<tr><td><a href="#/${kind}/${i.id}"><b>${esc(i.name)}</b></a>${i.minor ? ' <span class="tag warn" title="Menor: revisão legal necessária">Menor</span>' : ''}</td><td>${esc(i.position)}</td><td>${esc(i.club || '—')}</td><td>${i.archived ? '<span class="tag">Arquivado</span>' : i.published ? '<span class="tag ok">Publicado</span>' : '<span class="tag">Não publicado</span>'}${i.hasDraft ? ' <span class="tag warn">Rascunho</span>' : ''}${i.status === 'validar' && i.published ? ' <span class="tag">Por confirmar</span>' : ''}</td><td><a class="btn sm" href="#/${kind}/${i.id}">Editar</a>${i.isNew ? '' : ` <button class="btn sm danger" type="button" data-rm="${esc(i.id)}" data-rmn="${esc(i.name)}">Remover</button>`}</td></tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhum resultado.</td></tr>`;
     root.querySelector('#pe-count')!.textContent = `${rows.length} de ${items.length}`;
   };
   root.innerHTML = `<div class="panel"><div class="pe-bar"><input id="pe-q" type="search" placeholder="Pesquisar por nome ou clube" aria-label="Pesquisar"><select id="pe-f" aria-label="Filtrar"><option value="todos">Todos</option><option value="publicados">Publicados</option><option value="validar">Por confirmar</option><option value="rascunhos">Rascunhos</option><option value="arquivados">Arquivados</option></select><span class="muted small" id="pe-count"></span><span class="spacer"></span><a class="btn primary sm" id="pe-add" href="#/${kind}/novo">${L.add}</a></div>
@@ -44,6 +44,11 @@ export async function viewList(root: HTMLElement, kind: Kind) {
   <p class="muted small">Arquivar esconde a ficha do website sem a apagar. Alterações e fichas novas ficam em rascunho até serem publicadas.</p></div>`;
   root.querySelector<HTMLInputElement>('#pe-q')!.addEventListener('input', (e) => { q = (e.target as HTMLInputElement).value.trim().toLowerCase(); draw(); });
   root.querySelector<HTMLSelectElement>('#pe-f')!.addEventListener('change', (e) => { flt = (e.target as HTMLSelectElement).value; draw(); });
+  root.querySelector('#pe-rows')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-rm]'); if (!b) return;
+    if (!confirm(`Remover «${b.dataset.rmn}» definitivamente? A ficha e a fotografia deixam de existir no projeto (fica uma cópia de segurança na pasta «_arquivo/removidos»). Para só esconder do website, abre a ficha e usa «Arquivar».`)) return;
+    try { await post(`/people/${kind}/${b.dataset.rm}/remove`, { confirm: true }); toast(root, 'Removido. O site é reconstruído dentro de 1 a 2 minutos.'); setTimeout(() => location.reload(), 900); } catch (er) { toast(root, (er as Error).message, true); }
+  });
   draw();
 }
 
@@ -95,7 +100,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
    <p id="pe-msg" class="pe-msg" aria-live="polite"></p>
    <div class="pe-actions"><button class="btn" type="submit" id="pe-save">Guardar rascunho</button><button class="btn primary" type="button" id="pe-pub">Publicar</button>
      ${data.draft ? '<button class="btn" type="button" id="pe-disc">Descartar rascunho</button>' : ''}
-     ${hasPub ? (archived ? '<button class="btn" type="button" id="pe-rest">Restaurar</button> <button class="btn danger" type="button" id="pe-rm">Remover definitivamente…</button>' : '<button class="btn" type="button" id="pe-arch">Arquivar</button>') : ''}</div>
+     ${hasPub ? (archived ? '<button class="btn" type="button" id="pe-rest">Restaurar</button> <button class="btn danger" type="button" id="pe-rm">Remover definitivamente…</button>' : '<button class="btn" type="button" id="pe-arch">Arquivar</button> <button class="btn danger" type="button" id="pe-rm">Remover definitivamente…</button>') : ''}</div>
    <p class="muted small">«Publicar» envia a ficha para o GitHub e o site é reconstruído pelo Netlify (1 a 2 minutos). Em desenvolvimento, só grava ficheiros locais.</p>
   </form>`;
   const form = root.querySelector<HTMLFormElement>('#pe-form')!;
@@ -139,13 +144,13 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
       const minorVisible = !root.querySelector<HTMLElement>('#pe-minor')!.hidden;
       if (minorVisible && (form.elements.namedItem('published') as HTMLInputElement).checked) { if (!form.querySelector<HTMLInputElement>('[data-h="birthDate"]')?.checked) { toast(root, 'Atleta menor: oculte a data de nascimento antes de publicar.', true); return; } confirmMinor = confirm('Atleta menor de idade. Confirmas que a revisão legal e a autorização do responsável estão tratadas e que os dados sensíveis estão ocultos?'); if (!confirmMinor) { toast(root, 'Publicação cancelada.', true); return; } }
       const pr = await post(`/people/${kind}/${id}/publish`, { confirmMinor });
-      toast(root, 'Ficha publicada. ' + pubText(pr));
-      setTimeout(() => { location.hash = `#/${kind}/${id}`; location.reload(); }, 900);
+      toast(root, pubText(pr) + ((form.elements.namedItem('published') as HTMLInputElement).checked ? '' : ' Atenção: a caixa «Visível no website depois de publicar» está desmarcada, por isso esta ficha não aparece no site.'));
+      setTimeout(() => { location.hash = `#/${kind}/${id}`; location.reload(); }, 3500);
     } catch (er) { toast(root, (er as Error).message, true); }
   });
   root.querySelector('#pe-disc')?.addEventListener('click', async () => { if (!confirm('Descartar o rascunho? As alterações por publicar perdem-se.')) return; await api(`/people/${kind}/${id}/draft`, { method: 'DELETE' }); if (!hasPub) location.hash = `#/${kind}`; else location.reload(); });
   root.querySelector('#pe-arch')?.addEventListener('click', async () => { if (!confirm(`Arquivar ${L.one}? A ficha deixa de aparecer no website, mas não é apagada e pode ser restaurada.`)) return; try { await api(`/people/${kind}/${id}/archive`, { method: 'POST' }); location.hash = `#/${kind}`; } catch (er) { toast(root, (er as Error).message, true); } });
-  root.querySelector('#pe-rm')?.addEventListener('click', async () => { if (!confirm(`Remover ${L.one} definitivamente? A ficha, o rascunho e a fotografia deixam de existir no projeto (fica uma cópia de segurança na pasta «_arquivo/removidos»). Esta ação não se desfaz no painel.`)) return; try { await api(`/people/${kind}/${id}/remove`, { method: 'POST' }); location.hash = `#/${kind}`; } catch (er) { toast(root, (er as Error).message, true); } });
+  root.querySelector('#pe-rm')?.addEventListener('click', async () => { if (!confirm(`Remover ${L.one} definitivamente? A ficha, o rascunho e a fotografia deixam de existir no projeto (fica uma cópia de segurança na pasta «_arquivo/removidos»). Esta ação não se desfaz no painel.`)) return; try { await post(`/people/${kind}/${id}/remove`, { confirm: true }); location.hash = `#/${kind}`; } catch (er) { toast(root, (er as Error).message, true); } });
   root.querySelector('#pe-rest')?.addEventListener('click', async () => { try { await api(`/people/${kind}/${id}/restore`, { method: 'POST' }); location.reload(); } catch (er) { toast(root, (er as Error).message, true); } });
 }
 

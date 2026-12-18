@@ -58,6 +58,19 @@ export async function handle(req: Request): Promise<Response> {
     const profiles = (coll: string, prefix: string, group: string) => readCollection(coll).filter(isPublished).sort((a, b) => String(a.name).localeCompare(String(b.name), 'pt')).flatMap((r) => { const p = profilePage(`${prefix}-${r._id}`, String(r.name ?? r._id)); return p ? [{ id: `${prefix}-${r._id}`, label: p.label, route: p.route, registry: p.registry, group }] : []; });
     return json([...fixed, ...profiles('atletas', 'atleta', 'Perfis de atletas'), ...profiles('treinadores', 'treinador', 'Perfis de treinadores')]);
   }
+  /** «Publicar» do editor: publica de uma só vez tudo o que está guardado como rascunho (páginas, estilos globais, redes sociais do rodapé). Fichas de atletas/treinadores/notícias têm o seu próprio botão e ficam de fora. */
+  if (path === '/publish-all' && req.method === 'POST') {
+    const origin = new URL(req.url).origin, base = `${origin}${new URL(req.url).pathname.replace(/\/publish-all$/, '')}`;
+    const post = (p: string) => handle(new Request(base + p, { method: 'POST', headers: req.headers }));
+    const done: string[] = [];
+    const dir = join(ROOT, '.wc-data/drafts');
+    const ids = existsSync(dir) ? readdirSync(dir).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).map((f) => f.slice(0, -5)).filter((id) => id !== 'design') : [];
+    for (const id of ids) { const r = await post(`/visual/${id}/publish`); if (r.ok) done.push(id); else if (r.status !== 409) return r; }
+    if (existsSync(designDraft())) { const r = await post('/design/publish'); if (r.ok) done.push('design'); else if (r.status !== 409) return r; }
+    for (const did of ['social'] as const) if (data.view(did).draft) { const r = await post(`/data/${did}/publish`); if (r.ok) done.push(did); else if (r.status !== 409) return r; }
+    if (!done.length) return json({ error: 'Não há nada por publicar.' }, 409);
+    return json({ ok: true, published: done });
+  }
   const m = path.match(/^\/visual\/([a-z0-9-]+)(\/draft|\/publish)?$/);
   if (m) {
     const page = pageDef(m[1]);
@@ -69,7 +82,7 @@ export async function handle(req: Request): Promise<Response> {
     if (req.method === 'GET' && !m[2]) return json({ published, draft, registry: page.registry });
     if (req.method === 'PUT' && m[2] === '/draft') {
       let state: VisualState;
-      try { state = validate(await req.json(), page.registry); } catch (e) { return json({ error: (e as Error).message }, 400); }
+      try { const raw: any = await req.json(); if (raw?.page !== id) return json({ error: 'O rascunho pertence a outra página: recarrega o editor.' }, 409); state = validate(raw, page.registry); } catch (e) { return json({ error: (e as Error).message }, 400); }
       mkdirSync(join(ROOT, '.wc-data/drafts'), { recursive: true });
       writeFileSync(draftFile(id), JSON.stringify(state, null, 2));
       return json({ ok: true, savedAt: new Date().toISOString() });
@@ -146,7 +159,7 @@ export async function handle(req: Request): Promise<Response> {
       return json(r, r.status);
     }
     if (id && (act === '/archive' || act === '/restore') && req.method === 'POST') return people.setArchived(kind, id, act === '/archive') ? json({ ok: true }) : json({ error: 'Só se arquiva conteúdo já publicado no repositório. Um rascunho novo pode ser descartado.' }, 409);
-    if (id && act === '/remove' && req.method === 'POST') { const r = people.removePerson(kind, id); return json(r, r.status); }
+    if (id && act === '/remove' && req.method === 'POST') { let bd: any = {}; try { bd = await req.json(); } catch {} const r = people.removePerson(kind, id, bd?.confirm === true); return json(r, r.status); }
     if (id && act === '/photo-file' && req.method === 'GET') {
       const f = people.photoPath(kind, id);
       if (!f) return json({ error: 'Sem fotografia' }, 404);

@@ -21,13 +21,13 @@ export async function mountEditor(root: HTMLElement) {
   const isShell = (k: string) => k.startsWith('shell.');
   const splitState = (s: VisualState) => {
     const pick = (o: Record<string, any> | undefined, want: boolean) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => isShell(k) === want));
-    const part = (id: string, want: boolean): VisualState => ({ version: 1, page: id, texts: pick(s.texts, want) as any, styles: pick(s.styles, want) as any, images: pick(s.images, want) as any, links: pick(s.links, want) as any, lists: pick(s.lists, want) as any });
+    const part = (id: string, want: boolean): VisualState => ({ version: 1, page: id, texts: pick(s.texts, want) as any, styles: pick(s.styles, want) as any, images: pick(s.images, want) as any, links: pick(s.links, want) as any, lists: pick(s.lists, want) as any, ...((s.removedImages ?? []).filter((k) => isShell(k) === want).length ? { removedImages: (s.removedImages ?? []).filter((k) => isShell(k) === want) } : {}) });
     return { page: part(s.page, false), shell: part('shell', true) };
   };
-  const joinState = (pg: VisualState, sh: VisualState): VisualState => ({ ...pg, texts: { ...pg.texts, ...sh.texts }, styles: { ...pg.styles, ...sh.styles }, images: { ...(pg.images ?? {}), ...(sh.images ?? {}) }, links: { ...(pg.links ?? {}), ...(sh.links ?? {}) }, lists: { ...(pg.lists ?? {}), ...(sh.lists ?? {}) } });
+  const joinState = (pg: VisualState, sh: VisualState): VisualState => ({ ...pg, texts: { ...pg.texts, ...sh.texts }, styles: { ...pg.styles, ...sh.styles }, images: { ...(pg.images ?? {}), ...(sh.images ?? {}) }, links: { ...(pg.links ?? {}), ...(sh.links ?? {}) }, lists: { ...(pg.lists ?? {}), ...(sh.lists ?? {}) }, ...((pg.removedImages?.length || sh.removedImages?.length) ? { removedImages: [...(pg.removedImages ?? []), ...(sh.removedImages ?? [])] } : {}) });
   let shellPub: VisualState = emptyState('shell');
   /** compara só o conteúdo real (ignora chaves vazias) */
-  const norm = (v: VisualState) => JSON.stringify([v.texts, v.styles, v.images, v.links, v.lists].map((o) => Object.fromEntries(Object.entries(o ?? {}).sort(([a], [b]) => a.localeCompare(b)))));
+  const norm = (v: VisualState) => JSON.stringify([v.texts, v.styles, v.images, v.links, v.lists, v.removedImages].map((o) => Object.fromEntries(Object.entries(o ?? {}).sort(([a], [b]) => a.localeCompare(b)))));
   let page = pages[0];
   let lang: 'pt' | 'en' = 'pt';
   let device: Device = 'desktop';
@@ -50,7 +50,7 @@ export async function mountEditor(root: HTMLElement) {
       <div class="seg" role="group" aria-label="Dispositivo">${DEVICES.map((d) => `<button type="button" data-dev="${d}" aria-pressed="${d === 'desktop'}">${{ desktop: 'Computador', tablet: 'Tablet', mobile: 'Telemóvel' }[d]}</button>`).join('')}</div>
       <button class="btn sm" id="gl" aria-pressed="false" title="Tipografia, cores, margens e botões de todo o website">Estilos globais</button><button class="btn sm" id="undo" disabled>Desfazer</button><button class="btn sm" id="redo" disabled>Refazer</button>
       <span class="spacer"></span><span class="status" id="status" role="status"></span>
-      <button class="btn sm" id="save">Guardar rascunho</button>
+      <button class="btn sm" id="save">Guardar</button>
       <button class="btn sm" id="mode" aria-pressed="false">Pré-visualizar</button>
       <button class="btn sm primary" id="publish">Publicar</button>
     </header>
@@ -74,22 +74,32 @@ export async function mountEditor(root: HTMLElement) {
   const pushState = () => { frame.contentWindow?.postMessage({ wc: 1, t: 'state', state, design }, location.origin); if (rightMode === 'global') renderRight(); else if (sel) renderProps(true); };
   addEventListener('beforeunload', (e) => { if (!saved) e.preventDefault(); });
 
+  /** substitui a fotografia de um elemento (anula uma remoção anterior) */
+  const setImage = (id: string, file: string) => { (state.images ??= {})[id] = { file }; if (state.removedImages) { state.removedImages = state.removedImages.filter((x) => x !== id); if (!state.removedImages.length) delete state.removedImages; } };
+  const isRemoved = (id: string) => !!state.removedImages?.includes(id);
   const getProps = (id: string): Props => state.styles[id]?.[device] ?? {};
   const setProp = (id: string, patch: Partial<Props>, push = true) => {
-    const per = (state.styles[id] ??= {}); per[device] = { ...(per[device] ?? {}), ...patch };
+    const per = (state.styles[id] ??= {});
+    /** o enquadramento é sempre guardado com os DOIS eixos, partindo do que a fotografia mostra agora: mexer só num eixo não desloca o outro (ex.: recortes com base em baixo) */
+    if (('focusX' in patch || 'focusY' in patch || 'zoom' in patch) && sel?.id === id && sel.kind === 'image') {
+      const have = per[device] ?? {}; const m: any = sel.metrics ?? {};
+      patch = { focusX: have.focusX ?? m.focusX ?? 50, focusY: have.focusY ?? m.focusY ?? 50, ...patch };
+    }
+    per[device] = { ...(per[device] ?? {}), ...patch };
     if (push) pushState();
   };
   const resetProps = (id: string) => { if (state.styles[id]) { delete state.styles[id][device]; if (!Object.keys(state.styles[id]).length) delete state.styles[id]; } commit(); pushState(); };
 
   // ---------- carregar página ----------
+  let loading = false;
   async function load() {
-    setStatus('A carregar…');
+    loading = true; state = emptyState(page.id); sel = null; setStatus('A carregar…');
     const r = await (await fetch(`${API}/visual/${page.id}`)).json();
     const rs = await (await fetch(`${API}/visual/shell`)).json(); shellPub = rs.published;
     published = joinState(r.published, rs.published); state = joinState(r.draft ?? r.published, rs.draft ?? rs.published);
     const gd = await (await fetch(`${API}/design`)).json(); designPub = validateDesign(gd.published); design = gd.draft ? validateDesign(gd.draft) : designPub;
     const me = await (await fetch(`${API}/me`)).json().catch(() => ({})); canGlobal = (me.permissions ?? []).includes('estilos-globais');
-    history = [H()]; hi = 0; dirty = false; saved = true; sel = null;
+    history = [H()]; hi = 0; dirty = false; saved = true; sel = null; loading = false;
     frame.src = `${page.route[lang]}?wc-edit=1`;
     renderLeft(); renderRight();
     const pub = (() => { try { return sessionStorage.getItem('wc-pub') === page.id; } catch { return false; } })();
@@ -199,23 +209,28 @@ export async function mountEditor(root: HTMLElement) {
       <p class="muted small">A altura é mínima: secções com muito texto continuam a crescer. Podes arrastar as pegas douradas no website.</p>${listsHtml((page.registry.lists ?? []).filter((l) => l.section === sel!.id))}`;
     } else if (sel.kind === 'image') {
       const fade = (cur.fade ?? '') as Fade | '';
-      body = `<p class="muted small">Só a fotografia é alterada; textos e outros elementos da secção mantêm-se.</p>
+      body = `<p class="muted small">Ajuste individual${/^(atleta|treinador)-/.test(page.id) ? ` de <b>${esc(page.label)}</b>` : ''} (${devLabel}): só esta fotografia é alterada; outras páginas, textos e dimensões do topo mantêm-se. A proporção da imagem é sempre preservada.</p>${design.photos && Object.keys(design.photos).length ? `<p class="muted small">Atenção: há predefinições globais de fotografias ativas (Estilos globais → Fotografias); aplicam-se a todas as páginas. Os valores definidos aqui sobrepõem-se só nesta.</p>` : ''}
       ${num(sel.id, 'opacity', 'Opacidade', val('opacity') ?? 100, 0, 100, 1, '%')}
       <fieldset class="fades"><legend>Fade</legend><label class="fade${fade === '' ? ' on' : ''}"><input type="radio" name="fade" value="" ${fade === '' ? 'checked' : ''}><i style="background:linear-gradient(to left,#c7ae81 45%,#c7ae8100)"></i><span>Predefinido do site</span></label>${FADES.map((f) => `<label class="fade${fade === f ? ' on' : ''}"><input type="radio" name="fade" value="${f}" ${fade === f ? 'checked' : ''}><i style="${f === 'none' ? 'background:#c7ae81' : `background:#202;-webkit-mask-image:none;background:linear-gradient(${{ lr: 'to right', rl: 'to left', tb: 'to bottom', bt: 'to top' }[f]},#c7ae81 40%,#c7ae8100)`}"></i><span>${FADE_LABEL[f]}</span></label>`).join('')}<p class="muted small">Dourado = opaco; escuro = transparente. O original nunca é alterado.</p></fieldset>
       ${num(sel.id, 'fadeExtent', 'Extensão do fade', cur.fadeExtent ?? 40, 5, 100, 1, '%')}
       ${num(sel.id, 'fadeSoftness', 'Suavidade do fade', cur.fadeSoftness ?? 50, 0, 100, 1, '%')}
-      ${num(sel.id, 'focusX', 'Foco horizontal', val('focusX') ?? 50, 0, 100, 1, '%')}
-      ${num(sel.id, 'focusY', 'Foco vertical', val('focusY') ?? 50, 0, 100, 1, '%')}
-      ${num(sel.id, 'zoom', 'Tamanho (zoom)', val('zoom') ?? 100, 50, 300, 1, '%')}
+      ${num(sel.id, 'focusX', 'Posição horizontal (foco)', val('focusX') ?? 50, 0, 100, 1, '%')}
+      ${num(sel.id, 'focusY', 'Posição vertical (foco)', val('focusY') ?? 50, 0, 100, 1, '%')}
+      ${num(sel.id, 'zoom', 'Tamanho (zoom proporcional)', val('zoom') ?? 100, 50, 300, 1, '%')}
       <p class="muted small">Também podes arrastar a fotografia diretamente no website para a posicionar.</p>
       <label class="fld"><span>Ajuste</span><select data-fit><option value="">Predefinido</option><option value="cover" ${cur.fit === 'cover' ? 'selected' : ''}>Cobrir (cover)</option><option value="contain" ${cur.fit === 'contain' ? 'selected' : ''}>Conter (contain)</option></select></label>
       <h3 class="sub3">Fotografia</h3>
       ${(sel.metrics as any).slides && !state.images?.[sel.id] ? `<p class="muted small">Este hero tem ${(sel.metrics as any).slides.length} fotografias que alternam no site. Clica numa miniatura para a veres.</p><div class="slides">${(sel.metrics as any).slides.map((u: string, i: number) => `<button type="button" class="slide${i === (sel!.metrics as any).slide ? ' on' : ''}" data-sl="${i}" aria-label="Fotografia ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
       ${state.images?.[sel.id] ? `<p class="muted small">Fotografia substituída por <code>${esc(state.images[sel.id].file)}</code> (rascunho até publicar).</p>` : ''}
       <input type="file" id="imgfile" accept="image/jpeg,image/png,image/webp" hidden>
-      <button class="btn block" id="imgpick" type="button">Substituir fotografia…</button>
+      ${isRemoved(sel.id) ? `<p class="notice small" role="status"><b>Imagem removida</b> neste rascunho. O ficheiro original continua guardado e nenhuma outra imagem foi afetada.</p>` : ''}
+      <button class="btn block" id="imgpick" type="button">${isRemoved(sel.id) ? 'Adicionar imagem…' : 'Substituir imagem…'}</button>
       <button class="btn block" id="imglib" type="button">Escolher da biblioteca…</button><div id="imglibgrid" class="lib" hidden></div>
+      ${isRemoved(sel.id)
+        ? `<button class="btn block" id="imgrestore" type="button">Restaurar imagem</button>`
+        : `<button class="btn block danger" id="imgremove" type="button">Remover imagem</button><div id="imgconfirm" class="confirm" hidden><p class="small">Remover esta imagem apenas neste rascunho? Podes restaurá-la a qualquer momento.</p><div class="row"><button class="btn danger" id="imgyes" type="button">Sim, remover</button><button class="btn" id="imgno" type="button">Cancelar</button></div></div>`}
       <button class="btn block" id="imgreset" type="button" ${state.images?.[sel.id] ? '' : 'disabled'}>Repor fotografia original</button>
+      <button class="btn block" id="imgframe" type="button" ${state.styles[sel.id]?.[device] ? '' : 'disabled'}>Repor enquadramento original (${devLabel})</button>
       <p class="muted small">JPEG, PNG ou WebP (até 25 MB; as grandes são reduzidas antes de seguir). É convertida para WebP e redimensionada (máx. 2200 px). Confirma que tens direitos sobre a imagem; fotografias de menores exigem autorização.</p>`;
     } else {
       const has = state.texts[sel.id]?.[lang] !== undefined;
@@ -239,7 +254,7 @@ export async function mountEditor(root: HTMLElement) {
     inp?.addEventListener('change', async () => {
       const file = inp.files?.[0]; if (!file || !sel) return;
       const f = await uploadMedia(file); if (!f) return;
-      (state.images ??= {})[sel.id] = { file: f }; commit(); pushState(); renderProps(); setStatus('Fotografia substituída no rascunho (ainda não publicada).');
+      setImage(sel.id, f); commit(); pushState(); renderProps(); setStatus('Fotografia substituída no rascunho (ainda não publicada).');
     });
     p.querySelector('#imglib')?.addEventListener('click', async () => {
       const box = p.querySelector<HTMLElement>('#imglibgrid')!; if (!box.hidden) { box.hidden = true; return; }
@@ -248,7 +263,7 @@ export async function mountEditor(root: HTMLElement) {
         const r = await (await fetch('/__wc/api/library', { cache: 'no-store' })).json();
         const files: string[] = (r.groups.find((g: any) => g.dir === 'public/media')?.files ?? []).filter((f: string) => /^m-[a-f0-9]{10,16}\.webp$/.test(f));
         box.innerHTML = files.length ? files.map((f) => `<button type="button" class="slide" data-lf="${f}" aria-label="Usar ${f}"><img alt="" loading="lazy" src="/__wc/api/library/file?dir=public%2Fmedia&name=${encodeURIComponent(f)}"></button>`).join('') : '<p class="muted small">A biblioteca ainda está vazia. Carrega fotografias em «Fotografias».</p>';
-        box.querySelectorAll<HTMLElement>('[data-lf]').forEach((b) => b.addEventListener('click', () => { if (!sel) return; (state.images ??= {})[sel.id] = { file: b.dataset.lf! }; commit(); pushState(); renderProps(); setStatus('Fotografia escolhida da biblioteca (rascunho, ainda não publicada).'); }));
+        box.querySelectorAll<HTMLElement>('[data-lf]').forEach((b) => b.addEventListener('click', () => { if (!sel) return; setImage(sel.id, b.dataset.lf!); commit(); pushState(); renderProps(); setStatus('Fotografia escolhida da biblioteca (rascunho, ainda não publicada).'); }));
       } catch { box.textContent = 'Não foi possível ler a biblioteca.'; }
     });
     p.querySelector<HTMLInputElement>('[data-secbg]')?.addEventListener('change', (e) => { if (!sel) return; setProp(sel.id, { bg: (e.target as HTMLInputElement).value }); commit(); renderProps(); setStatus('Cor de fundo aplicada no rascunho.'); });
@@ -272,6 +287,11 @@ export async function mountEditor(root: HTMLElement) {
       if (bid === 'mark') delete d.identity; else if (d.layout) delete d.layout.heroTitle;
       design = validateDesignLoose(d); commit(); pushState(); renderProps(); setStatus('Posição original reposta (local e global).');
     }));
+    p.querySelector('#imgremove')?.addEventListener('click', () => { p.querySelector<HTMLElement>('#imgconfirm')!.hidden = false; (p.querySelector('#imgremove') as HTMLElement).hidden = true; });
+    p.querySelector('#imgno')?.addEventListener('click', () => { p.querySelector<HTMLElement>('#imgconfirm')!.hidden = true; (p.querySelector('#imgremove') as HTMLElement).hidden = false; });
+    p.querySelector('#imgyes')?.addEventListener('click', () => { if (!sel) return; const id = sel.id; if (state.images) delete state.images[id]; state.removedImages = [...new Set([...(state.removedImages ?? []), id])]; commit(); pushState(); renderProps(); setStatus('Imagem removida no rascunho (podes restaurá-la). Ainda não publicada.'); });
+    p.querySelector('#imgrestore')?.addEventListener('click', () => { if (!sel) return; const id = sel.id; state.removedImages = (state.removedImages ?? []).filter((x) => x !== id); if (!state.removedImages.length) delete state.removedImages; commit(); pushState(); renderProps(); setStatus('Imagem restaurada.'); });
+    p.querySelector('#imgframe')?.addEventListener('click', () => { if (sel) resetProps(sel.id); renderProps(); });
     p.querySelector('#imgreset')?.addEventListener('click', () => { if (state.images && sel) delete state.images[sel.id]; commit(); pushState(); renderProps(); });
     p.querySelector('[data-open-global]')?.addEventListener('click', () => $('#gl').click());
     p.querySelector('[data-reset-all]')?.addEventListener('click', () => { delete state.styles[sel!.id]; commit(); pushState(); renderProps(); });
@@ -355,7 +375,7 @@ export async function mountEditor(root: HTMLElement) {
     p.querySelectorAll<HTMLElement>('[data-focus]').forEach((b) => b.addEventListener('click', () => { const [l, k] = b.dataset.focus!.split('|'); frame.contentWindow?.postMessage({ wc: 1, t: 'focusItem', list: l, key: k }, location.origin); }));
     p.querySelectorAll<HTMLElement>('[data-photo]').forEach((b) => b.addEventListener('click', () => {
       const [l, k] = b.dataset.photo!.split('|'); const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
-      inp.addEventListener('change', async () => { const f = inp.files?.[0]; if (!f) return; const name = await uploadMedia(f); if (!name) return; (state.images ??= {})[`${l}.${k}.image`] = { file: name }; commit(); pushState(); setStatus('Fotografia atualizada no rascunho.'); });
+      inp.addEventListener('change', async () => { const f = inp.files?.[0]; if (!f) return; const name = await uploadMedia(f); if (!name) return; setImage(`${l}.${k}.image`, name); commit(); pushState(); setStatus('Fotografia atualizada no rascunho.'); });
       inp.click();
     }));
   }
@@ -410,6 +430,7 @@ export async function mountEditor(root: HTMLElement) {
     $('#ed').classList.toggle('previewing', mode === 'preview');
   });
   async function saveDraft() {
+    if (loading || state.page !== page.id) { setStatus('A página ainda está a carregar: aguarda um momento e guarda de novo.', true); return false; }
     const parts = splitState(state);
     const r = await fetch(`${API}/visual/${page.id}/draft`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: J(parts.page) });
     if (!r.ok) { setStatus('Não foi possível guardar: ' + ((await r.json().catch(() => ({}))).error ?? r.status), true); return false; }
@@ -423,23 +444,21 @@ export async function mountEditor(root: HTMLElement) {
     saved = true; dirty = false; refreshBar(); setStatus('Rascunho guardado'); return true;
   }
   $('#save').addEventListener('click', saveDraft);
+  /** Publicar: guarda o que está no ecrã e publica de uma vez tudo o que está guardado (todas as páginas, estilos globais, redes sociais) num único commit. Sem segundo clique. */
+  let publishing = false;
   $('#publish').addEventListener('click', async () => {
-    const b = $<HTMLButtonElement>('#publish');
-    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Confirmar publicação'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Publicar'; }, 5000); return; }
-    b.dataset.confirm = ''; b.textContent = 'Publicar';
-    if (!(await saveDraft())) return;
-    // em desenvolvimento o servidor recarrega a página quando o conteúdo muda: guardamos uma marca para mostrar o resultado depois do recarregamento
-    try { sessionStorage.setItem('wc-pub', page.id); } catch {}
-    const gdirty = JSON.stringify(design) !== JSON.stringify(designPub);
-    if (gdirty) { const rg = await fetch(`${API}/design/publish`, { method: 'POST' }); if (!rg.ok) { try { sessionStorage.removeItem('wc-pub'); } catch {} return setStatus('Erro ao publicar estilos globais: ' + ((await rg.json().catch(() => ({}))).error ?? rg.status), true); } designPub = JSON.parse(JSON.stringify(design)); }
-    if (norm(splitState(state).shell) !== norm(shellPub)) { const rsp = await fetch(`${API}/visual/shell/publish`, { method: 'POST' }); if (!rsp.ok && rsp.status !== 409) { try { sessionStorage.removeItem('wc-pub'); } catch {} return setStatus('Erro ao publicar o cabeçalho/rodapé: ' + ((await rsp.json().catch(() => ({}))).error ?? rsp.status), true); } shellPub = splitState(state).shell; }
-    let socialPub = false;
-    { const sd = await (await fetch(`${API}/data/social`)).json().catch(() => ({})); if (sd.draft) { const rs = await fetch(`${API}/data/social/publish`, { method: 'POST' }); if (!rs.ok) { try { sessionStorage.removeItem('wc-pub'); } catch {} return setStatus('Erro ao publicar as redes sociais: ' + ((await rs.json().catch(() => ({}))).error ?? rs.status), true); } socialPub = true; } }
-    const r = await fetch(`${API}/visual/${page.id}/publish`, { method: 'POST' });
-    if (!r.ok && r.status === 409 && (gdirty || socialPub)) { try { sessionStorage.removeItem('wc-pub'); } catch {} setStatus('Estilos globais publicados.'); return; }
-    if (!r.ok) { try { sessionStorage.removeItem('wc-pub'); } catch {} return setStatus('Erro na publicação: ' + ((await r.json().catch(() => ({}))).error ?? r.status), true); }
-    setTimeout(() => { try { sessionStorage.removeItem('wc-pub'); } catch {} }, 6000);
-    published = JSON.parse(J(state)); const rj = await r.json().catch(() => ({})); setStatus(rj.committed ? `Publicado no GitHub (commit ${String(rj.committed.sha).slice(0, 7)}). O site atualiza dentro de 1 a 2 minutos.` : 'Publicado no conteúdo local (ambiente de desenvolvimento: não chega ao site online).');
+    if (publishing) return; publishing = true; const b = $<HTMLButtonElement>('#publish'); b.disabled = true; setStatus('A publicar…');
+    try {
+      if (!(await saveDraft())) return;
+      try { sessionStorage.setItem('wc-pub', page.id); } catch {}
+      const r = await fetch(`${API}/publish-all`, { method: 'POST' });
+      const rj = await r.json().catch(() => ({}));
+      if (!r.ok) { try { sessionStorage.removeItem('wc-pub'); } catch {} return setStatus(r.status === 409 ? 'Não há alterações por publicar.' : 'Erro na publicação: ' + (rj.error ?? r.status), r.status !== 409); }
+      setTimeout(() => { try { sessionStorage.removeItem('wc-pub'); } catch {} }, 6000);
+      designPub = JSON.parse(JSON.stringify(design)); shellPub = splitState(state).shell; published = JSON.parse(J(state));
+      const n = Array.isArray(rj.published) ? rj.published.length : 1;
+      setStatus(rj.committed ? `Publicado no GitHub (commit ${String(rj.committed.sha).slice(0, 7)}; ${n} ${n === 1 ? 'item' : 'itens'}). O site atualiza dentro de 1 a 2 minutos.` : 'Publicado no conteúdo local (ambiente de desenvolvimento: não chega ao site online).');
+    } finally { publishing = false; b.disabled = false; }
   });
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (sel || rightMode === 'global') && !root.querySelector('.wc-modal')) { if (rightMode === 'global') { rightMode = 'props'; $('#gl').setAttribute('aria-pressed', 'false'); renderRight(); dock(); } else deselect(); } });
   await load(); fit();

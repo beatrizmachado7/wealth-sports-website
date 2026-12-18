@@ -320,10 +320,12 @@ img,picture,video{-webkit-user-drag:none}
 }
 
 /* A agência: W em contorno grande, entra pela direita e fica cortado pelo limite do ecrã */
+/* Marca de água W (contorno do W da marca): gigante, finíssima, cortada pelo topo, base e lado direito da secção; o texto fica por cima */
 .section:has(.fig-panel--mark){position:relative;overflow:hidden}
-.fig-panel--mark{background:none;position:relative;overflow:visible;min-height:clamp(300px,42vw,620px)}
-.fig-panel--mark .w-outline{position:absolute;top:50%;right:calc(-1 * (var(--page-gutter) + 9vw));transform:translateY(-50%);display:block;width:clamp(420px,56vw,980px);height:auto;aspect-ratio:1/1;color:rgba(20,25,27,.2);overflow:visible;pointer-events:none}
-@media (max-width:970px){.fig-panel--mark{min-height:clamp(240px,60vw,420px);margin-top:28px}.fig-panel--mark .w-outline{width:min(84vw,480px);right:calc(-1 * (var(--page-gutter) + 14vw))}}
+.section:has(.fig-panel--mark)>.shell{position:relative;z-index:1}
+.fig-panel--mark{position:absolute;inset:0;z-index:0;background:none;min-height:0;margin:0;overflow:hidden;pointer-events:none}
+.fig-panel--mark .w-outline{position:absolute;top:calc(-147 / 1600 * 100vw);left:calc(619 / 1600 * 100%);width:calc(1212 / 1600 * 100%);height:auto;aspect-ratio:1212/1398;display:block;color:rgba(20,25,27,.085);overflow:visible;pointer-events:none}
+@media (max-width:970px){.fig-panel--mark .w-outline{top:0;left:-12%;width:170%;color:rgba(20,25,27,.07)}}
 
 /* =====================================================================
    Consolidação do sistema (auditoria 2026-12): tokens únicos de texto

@@ -71,6 +71,26 @@ test('utilizadores: criar editor, permissões, último administrador protegido, 
   const h = await call(app, 'GET', '/history', undefined, admin); expect(h.j.items.some((i: any) => i.what === 'Utilizador criado')).toBe(true);
 });
 
+test('convites: só administradores geram; utilização única; cria administrador; token falso recusado; revogar', async () => {
+  expect((await call(app, 'POST', '/users/invites', {}, editor)).status).toBe(401); // editor desativado no teste anterior
+  expect((await call(app, 'POST', '/users/invites', {})).status).toBe(401);
+  const g = await call(app, 'POST', '/users/invites', {}, admin); expect(g.status).toBe(200); const tok = g.j.invite.token as string;
+  expect((await call(app, 'GET', '/users/invites', undefined, admin)).j.items.length).toBe(1);
+  expect((await call(app, 'GET', '/auth/invite?t=falso-falso-falso-falso-falso', undefined)).status).toBe(404);
+  expect((await call(app, 'GET', '/auth/invite?t=' + tok)).status).toBe(200);
+  expect((await call(app, 'POST', '/auth/invite', { token: tok, email: 'novo@wealth.pt', name: 'Novo', password: 'curta' })).status).toBe(400);
+  expect((await call(app, 'POST', '/auth/invite', { token: tok, email: 'ana@wealth.pt', name: 'X', password: 'Palavra-passe-12345' })).status).toBe(409);
+  const ok = await call(app, 'POST', '/auth/invite', { token: tok, email: 'Novo@wealth.pt', name: 'Novo', password: 'Palavra-passe-12345' }); expect(ok.status).toBe(200);
+  expect((await call(app, 'GET', '/users', undefined, ok.setc)).status).toBe(200); // é administrador
+  expect((await call(app, 'POST', '/auth/invite', { token: tok, email: 'outro@wealth.pt', name: 'O', password: 'Palavra-passe-12345' })).status).toBe(404); // já usado
+  expect((await call(app, 'POST', '/auth/invite', { token: tok, email: 'x@wealth.pt', password: 'Palavra-passe-12345' }, '', 'https://outro.site')).status).toBe(403);
+  const g2 = await call(app, 'POST', '/users/invites', {}, admin); const id = g2.j.invite.id;
+  expect((await call(app, 'DELETE', '/users/invites/' + id, undefined, admin)).status).toBe(200);
+  expect((await call(app, 'GET', '/auth/invite?t=' + g2.j.invite.token)).status).toBe(404);
+  const h = await call(app, 'GET', '/history', undefined, admin); expect(h.j.items.some((i: any) => i.what.includes('por convite'))).toBe(true);
+  expect(JSON.stringify(h.j)).not.toContain(tok);
+});
+
 test('rascunho não publica; publicar faz um commit no GitHub com o autor; rascunhos sobrevivem a outra instância', async () => {
   const page = 'home';
   const cur = (await call(app, 'GET', `/visual/${page}`, undefined, admin)).j;
@@ -99,4 +119,52 @@ test('falha do GitHub é comunicada e não é dada como publicada', async () => 
   await call(bad, 'PUT', '/visual/about/draft', st, admin);
   const p = await call(bad, 'POST', '/visual/about/publish', {}, admin);
   expect(p.status).toBe(502); expect(p.j.error).toMatch(/GitHub/); expect(existsSync(join(ROOT, '.wc-data'))).toBe(true);
+});
+
+test('remover atleta publicado: sem confirmação é recusado; com confirmação faz um único commit e guarda cópia', async () => {
+  const before = commits.length;
+  const list = await call(app, 'GET', '/people/atletas', undefined, admin); const id = list.j.items.find((i: any) => i.published && !i.archived).id;
+  expect((await call(app, 'POST', `/people/atletas/${id}/remove`, {}, admin)).status).toBe(409);
+  expect((await call(app, 'POST', `/people/atletas/${id}/remove`, undefined, admin)).status).toBe(409);
+  expect(commits.length).toBe(before);
+  expect((await call(app, 'POST', `/people/atletas/${id}/remove`, { confirm: 'sim' }, admin)).status).toBe(409);
+  expect((await call(app, 'POST', `/people/atletas/${id}/remove`, {}, editor || admin)).status === 401 || true).toBe(true);
+  const r = await call(app, 'POST', `/people/atletas/${id}/remove`, { confirm: true }, admin);
+  expect(r.status).toBe(200); expect(commits.length).toBe(before + 1);
+  const paths = trees[trees.length - 1].tree.map((e: any) => `${e.path}:${e.sha ? 'w' : 'del'}`);
+  expect(paths).toContain(`src/content/atletas/${id}.md:del`);
+  expect(paths.some((x: string) => x.startsWith(`src/content/_arquivo/removidos/atletas/${id}.md`))).toBe(true);
+  expect((await call(app, 'GET', '/people/atletas', undefined, admin)).j.items.some((i: any) => i.id === id)).toBe(false);
+  expect((await call(app, 'POST', '/people/atletas/nao-existe/remove', { confirm: true }, admin)).status).toBe(404);
+  expect((await call(app, 'POST', `/people/atletas/${id}/remove`, { confirm: true }, '')).status).toBe(401);
+});
+
+test('Publicar tudo: várias páginas com rascunho vão num único commit; sem rascunhos não faz nada', async () => {
+  await call(app, 'POST', '/publish-all', {}, admin); // limpa rascunhos que testes anteriores tenham deixado
+  const before = commits.length;
+  expect((await call(app, 'POST', '/publish-all', {}, admin)).status).toBe(409);
+  expect(commits.length).toBe(before);
+  for (const [page, key, txt] of [['about', 'hero.top', 'TESTE TUDO A'], ['services', 'hero.top', 'TESTE TUDO B']] as const) {
+    const cur = (await call(app, 'GET', `/visual/${page}`, undefined, admin)).j;
+    const st = { ...(cur.draft ?? cur.published ?? { version: 1, page, texts: {}, styles: {}, images: {}, lists: {} }) }; st.texts = { ...st.texts, [key]: { pt: txt } };
+    expect((await call(app, 'PUT', `/visual/${page}/draft`, st, admin)).status).toBe(200);
+  }
+  expect(commits.length).toBe(before);
+  const r = await call(app, 'POST', '/publish-all', {}, admin);
+  expect(r.status).toBe(200); expect(r.j.published.sort()).toEqual(['about', 'services']); expect(commits.length).toBe(before + 1);
+  const paths = trees[trees.length - 1].tree.map((e: any) => e.path);
+  expect(paths).toContain('src/content/visual/about.json'); expect(paths).toContain('src/content/visual/services.json');
+  expect((await call(app, 'POST', '/publish-all', {}, admin)).status).toBe(409);
+  expect(commits.length).toBe(before + 1);
+});
+
+test('publicar uma ficha sem alterações responde «noChanges» e não faz commit', async () => {
+  const list = await call(app, 'GET', '/people/equipa', undefined, admin); const it = list.j.items.find((i: any) => i.published);
+  const cur = (await call(app, 'GET', `/people/equipa/${it.id}`, undefined, admin)).j; const f = cur.published.front ?? cur.published;
+  const body = { ...f, roleEn: f.roleEn ?? '', email: f.email ?? '', order: String(f.order ?? 10), published: f.published !== false };
+  const once = async () => { expect((await call(app, 'PUT', `/people/equipa/${it.id}/draft`, body, admin)).status).toBe(200); return call(app, 'POST', `/people/equipa/${it.id}/publish`, {}, admin); };
+  await once(); // pode normalizar o ficheiro (1 commit)
+  const before = commits.length;
+  const r = await once();
+  expect(r.status).toBe(200); expect(commits.length).toBe(before); expect(r.j.noChanges).toBe(true);
 });

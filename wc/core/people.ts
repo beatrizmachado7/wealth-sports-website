@@ -240,11 +240,11 @@ export function setArchived(k: Kind, id: string, archived: boolean) {
   return true;
 }
 
-/** Remover (Fase 08): só fichas já arquivadas. Nada é apagado: o ficheiro e a fotografia vão para `src/content/_arquivo/removidos`, de onde se podem recuperar. */
-export function removePerson(k: Kind, id: string): { status: number; error?: string; ok?: boolean } {
+/** Remover (Fase 08): fichas arquivadas, ou publicadas com confirmação explícita (`confirm: true`, pedida pelo painel depois de um aviso). Nada é apagado: o ficheiro e a fotografia vão para `src/content/_arquivo/removidos`, de onde se podem recuperar. */
+export function removePerson(k: Kind, id: string, confirmed = false): { status: number; error?: string; ok?: boolean } {
   const pub = readPublished(k, id);
   if (!pub) return { status: 404, error: 'Esta ficha ainda não existe no repositório (descarta o rascunho em vez de remover).' };
-  if (pub.front.published !== false || pub.front.archived !== true) return { status: 409, error: 'Arquiva primeiro: só se removem fichas arquivadas.' };
+  if (!confirmed && (pub.front.published !== false || pub.front.archived !== true)) return { status: 409, error: 'Arquiva primeiro ou confirma a remoção: só se removem fichas arquivadas sem confirmação explícita.' };
   const dest = join(ROOT(), 'src/content/_arquivo/removidos', k); mkdirSync(dest, { recursive: true });
   copyFileSync(file(k, id), join(dest, `${id}.${JSON_KIND(k) ? 'json' : 'md'}`));
   const ph = photoPath(k, id);

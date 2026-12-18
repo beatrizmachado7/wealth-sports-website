@@ -21,7 +21,7 @@ export type ImageProps = { opacity?: number; fade?: Fade; fadeExtent?: number; f
 export type BlockProps = { offsetX?: number; offsetY?: number; align?: 'left' | 'center' | 'right'; hidden?: number };
 export type Props = SectionProps & ImageProps & BlockProps;
 export type PerDevice = Partial<Record<Device, Props>>;
-export type VisualState = { version: 1; page: string; texts: Record<string, Partial<Record<'pt' | 'en', string>>>; styles: Record<string, PerDevice>; /** fotografias substituídas: id do elemento → ficheiro WebP já processado (m-<hash>.webp) */ images?: Record<string, { file: string }>; /** listas editáveis (serviços, equipa…): itens do site removidos e itens acrescentados */ lists?: Record<string, { removed: string[]; added: { key: string }[] }>; /** destinos de botões e ligações registados: página do site (/…), https, mailto ou tel */ links?: Record<string, { href: string; newTab?: boolean }> };
+export type VisualState = { version: 1; page: string; texts: Record<string, Partial<Record<'pt' | 'en', string>>>; styles: Record<string, PerDevice>; /** fotografias substituídas: id do elemento → ficheiro WebP já processado (m-<hash>.webp) */ images?: Record<string, { file: string }>; /** fotografias removidas no rascunho (id do elemento): ficam escondidas, o ficheiro original nunca é apagado */ removedImages?: string[]; /** listas editáveis (serviços, equipa…): itens do site removidos e itens acrescentados */ lists?: Record<string, { removed: string[]; added: { key: string }[] }>; /** destinos de botões e ligações registados: página do site (/…), https, mailto ou tel */ links?: Record<string, { href: string; newTab?: boolean }> };
 
 export const emptyState = (page: string): VisualState => ({ version: 1, page, texts: {}, styles: {}, images: {}, lists: {} });
 
@@ -106,11 +106,17 @@ export function validate(input: any, registry: Registry): VisualState {
   const imgIds = new Set(registry.images.map((i) => i.id));
   const itemImage = (id: string) => { const m = id.match(/^([a-z]+)\.([bn][a-z0-9-]*)\.image$/); if (!m) return false; const d = registry.lists?.find((l) => l.id === m[1]); return !!d?.image && isListKey(m[2]) && (m[2][0] === 'b' || !!out.lists?.[m[1]]?.added.some((a) => a.key === m[2])); };
   for (const [id, v] of Object.entries(input.images ?? {})) { const f = (v as any)?.file; if ((imgIds.has(id) || itemImage(id)) && typeof f === 'string' && MEDIA_FILE.test(f)) (out.images ??= {})[id] = { file: f }; }
+  /** uma fotografia removida não pode ter também uma substituta: a remoção só vale para ids conhecidos */
+  const rem = [...new Set((Array.isArray(input.removedImages) ? input.removedImages : []).filter((id: any) => typeof id === 'string' && (imgIds.has(id) || itemImage(id)) && !out.images?.[id]))].slice(0, 80) as string[];
+  if (rem.length) out.removedImages = rem;
   return out;
 }
 
 /** O atributo repetido sobe a especificidade para vencer regras antigas do site, sem !important. */
 const sel = (id: string) => `body [data-wc-id="${id}"][data-wc-id]`;
+/** Perfis de atletas/treinadores partilham o mesmo modelo: as regras de fotografia só valem para o elemento DESTE perfil (data-wc-owner). */
+const PROFILE = /^(atleta|treinador)-[a-z0-9][a-z0-9-]{0,60}$/;
+const imgSel = (id: string, page: string) => (PROFILE.test(page) ? `body [data-wc-owner="${page}"][data-wc-id="${id}"][data-wc-id]` : sel(id));
 
 /** Máscara de fade: o lado indicado primeiro fica opaco, o seguinte desvanece até ficar transparente. */
 export function fadeMask(dir: Fade, extent = 40, softness = 50): string {
@@ -171,7 +177,7 @@ export function visualCss(state: VisualState, registry: Registry): string {
       const rules: string[] = [];
       const base = decls(id, p, mode, dev);
       if (p.hidden && (mode === 'min' || mode === 'hero')) rules.push(`html:not(.wc-edit) ${sel(id)}{display:none}`, `html.wc-edit ${sel(id)}{opacity:.35}`);
-      if (base.length) rules.push(`${sel(id)}{${base.join(';')}}`);
+      if (base.length) rules.push(`${mode === 'image' ? imgSel(id, state.page) : sel(id)}{${base.join(';')}}`);
       if (mode === 'image') {
         const img: string[] = [];
         if (p.fade !== undefined || p.fadeExtent !== undefined || p.fadeSoftness !== undefined) {
@@ -181,12 +187,17 @@ export function visualCss(state: VisualState, registry: Registry): string {
         if (p.focusX !== undefined || p.focusY !== undefined) img.push(`object-position:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
         if (p.fit) img.push(`object-fit:${p.fit}`);
         if (p.zoom !== undefined) img.push(`scale:${(p.zoom / 100).toFixed(2)}`, `transform-origin:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
-        if (img.length) rules.push(`${sel(id)} img{${img.join(';')}}`);
+        if (img.length) rules.push(`${imgSel(id, state.page)} img{${img.join(';')}}`);
       } else if (p.contentWidth !== undefined) rules.push(`${sel(id)}>.shell{max-width:${p.contentWidth}px;margin-inline:auto}`);
       bucket[dev].push(...rules);
     }
   }
   const out: string[] = [];
+  /** imagens removidas: escondidas no site publicado; no editor ficam um espaço tracejado, para se poderem repor ou voltar a adicionar */
+  for (const id of state.removedImages ?? []) {
+    const target = /^[a-z]+\.[bn][a-z0-9-]*\.image$/.test(id) ? `body [data-wc-photo="${id}"][data-wc-photo]` : imgSel(id, state.page);
+    out.push(`html:not(.wc-edit) ${target}{display:none}`, `html.wc-edit ${target}{opacity:.16;outline:2px dashed #c7ae81;outline-offset:-2px}`);
+  }
   if (bucket.desktop.length) out.push(bucket.desktop.join('\n'));
   if (bucket.tablet.length) out.push(`@media (max-width:${BREAKPOINT.tablet}px){\n${bucket.tablet.join('\n')}\n}`);
   if (bucket.mobile.length) out.push(`@media (max-width:${BREAKPOINT.mobile}px){\n${bucket.mobile.join('\n')}\n}`);
