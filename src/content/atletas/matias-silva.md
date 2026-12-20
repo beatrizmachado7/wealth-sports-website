@@ -9,7 +9,7 @@ competition: Liga Portugal Betclic / Campeonato Nacional Sub19
 photo: ../../assets/uploads/atletas/matias-silva.jpg
 featured: false
 order: 100
-published: false
+published: true
 status: validar
 links: {}
 highlights: []
