@@ -9,7 +9,7 @@ competition: Campeonato de Portugal
 photo: ../../assets/uploads/atletas/wesley-santana.jpg
 featured: false
 order: 100
-published: false
+published: true
 status: validar
 links: {}
 highlights: []
