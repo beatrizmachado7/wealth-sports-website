@@ -1,16 +1,20 @@
 ---
-name: "Bianca Barros"
-position: "A confirmar"
-group: "Médios"
-countries: ["PT"]
-club: "Racing Power FC"
-competition: "Liga Feminina Sub19"
+name: Bianca Barros
+position: Lateral Direito
+group: Médios
+countries:
+  - PT
+club: Racing Power FC
+competition: Liga Feminina Sub19
 photo: ../../assets/uploads/atletas/bianca-barros.jpg
 featured: false
 order: 100
-# Rascunho: falta confirmar posição, data de nascimento e nacionalidade antes de publicar.
-published: false
-status: "validar"
+published: true
+status: validar
 links: {}
 highlights: []
+clubUnknown: false
+hideFields: []
 ---
+
+
