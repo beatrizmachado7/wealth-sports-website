@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+import type { Athlete, Highlight } from '../lib/content';
+import { embedUrl, providerLabel } from '../lib/content';
+import { t, fmtDate, tCategory, tPosition, type Lang } from '../i18n';
+interface Props { athlete?: Athlete; video: Highlight; lang: Lang; showName?: boolean; /** formato grande do perfil: só a imagem, com botão e legenda por cima */ feature?: boolean; poster?: ImageMetadata }
+const { athlete, video, lang, showName = false, feature = false, poster } = Astro.props;
+const img = video.thumbnail ?? poster ?? athlete?.data.photo;
+const embed = embedUrl(video);
+const name = athlete?.data.name ?? 'Wealth Sports Management';
+const credit = lang === 'en' ? video.credit?.replace('(YouTube oficial)', '(official YouTube)') : video.credit;
+const cat = tCategory(lang, video.category);
+const title = lang === 'en' && video.titleEn ? video.titleEn : video.title;
+---
+<button type="button" class:list={[feature ? 'pv-video' : 'video-card']} data-video
+  data-title={`${name} — ${title}`} data-embed={embed ?? ''} data-provider={video.provider} data-url={video.url}
+  data-note={[fmtDate(lang, video.date), credit || providerLabel[video.provider]].filter(Boolean).join(' · ')}
+  data-category={video.category}
+  aria-label={`${t(lang).video.play}: ${title}, ${name}`} aria-haspopup="dialog" data-reveal>
+  {feature ? (<Fragment>
+    {typeof img === 'string' ? <Picture src={img} inferSize alt="" formats={['webp']} widths={[640, 960, 1280]} sizes="(max-width:720px) 92vw, 47vw" quality={82} loading="lazy" />
+      : img && <Picture src={img} alt="" formats={['webp']} widths={[480, 720, 1080]} sizes="(max-width:720px) 92vw, 47vw" quality={82} loading="lazy" />}
+    <span class="pv-play" aria-hidden="true"></span>
+    <span class="pv-cap">{video.category === 'Golos' ? t(lang).video.goal : t(lang).video.play} · {providerLabel[video.provider]}</span>
+  </Fragment>) : (<Fragment>
+  <span class="video-visual">
+    {!video.thumbnail && athlete?.data.photo ? (
+      <Picture src={athlete.data.photo} alt="" class="video-thumb-fallback" formats={['webp']} widths={[400, 640]} sizes="(max-width:700px) 92vw, 33vw" quality={80} loading="lazy" />
+    ) : video.thumbnail ? (
+      typeof video.thumbnail === 'string'
+        ? <Picture src={video.thumbnail} inferSize alt="" formats={['webp']} widths={[400, 640, 960]} sizes="(max-width:700px) 92vw, 33vw" quality={76} loading="lazy" />
+        : <Picture src={video.thumbnail} alt="" formats={['webp']} widths={[400, 640]} sizes="(max-width:700px) 92vw, 33vw" quality={76} loading="lazy" />
+    ) : <strong aria-hidden="true">W</strong>}
+    <span class="video-cat">{cat}</span>
+    <span class="video-play" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+  </span>
+  <span class="video-body">
+    <span class="video-source">{providerLabel[video.provider]}</span>
+    <h3>{title}</h3>
+    <span class="video-meta">{video.date && <time datetime={video.date}>{fmtDate(lang, video.date)}</time>}{credit && <span>{credit}</span>}</span>
+    {showName && athlete && <span class="video-player-name">{name} · {tPosition(lang, athlete.data.position)}</span>}
+  </span>
+</Fragment>)}
+</button>

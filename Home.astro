@@ -1,0 +1,118 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import TalentMap from '../components/TalentMap.astro';
+import VideoCard from '../components/VideoCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import Marquee from '../components/Marquee.astro';
+import SectionBar from '../components/SectionBar.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import site from '../data/site.json';
+import servicesData from '../data/services.json';
+import partnersData from '../data/partners.json';
+import { getCoaches, getAthletes, getNews, latestChannelVideos, pad } from '../lib/content';
+import { t, route, tCountry, tCity, type Lang } from '../i18n';
+import { heroSlides } from '../data/heroSlides';
+import visual from '../content/visual/home.json';
+import { socialHtml } from '../lib/social';
+import { wcPage } from '../lib/wc';
+import { PAGES } from '../../wc/core/registry.ts';
+import { visualCss, textOf, type VisualState } from '../../wc/core/visual.ts';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const en = lang === 'en';
+const txt = en ? site.en : { ...site.home, tagline: site.tagline, description: site.description, ceoQuote: site.ceoQuote };
+const services = servicesData.items;
+const SV = wcPage('services', lang);
+const WH = wcPage('home', lang);
+// Só parceiros reais e autorizados; itens de demonstração (replace: true) nunca são mostrados.
+const partners: { name: string; logo: string; url?: string; replace?: boolean }[] = partnersData.items.filter((p: { replace?: boolean }) => !p.replace);
+const heroOverride = (visual as any).images?.['hero.image']?.file ? `/media/${(visual as any).images['hero.image'].file}` : undefined;
+const V = visual as unknown as VisualState;
+const css = visualCss(V, PAGES.home.registry);
+/** a fotografia escolhida no painel como inicial passa para a frente; as restantes mantêm a ordem */
+const heroId = (n: number) => `hero.image.${n}`;
+const cities = site.presence.flatMap((p) => tCity(lang, p.city).split(' · '));
+const slides = [...heroSlides.filter((s) => heroId(s.n) === V.first), ...heroSlides.filter((s) => heroId(s.n) !== V.first)];
+/** Texto editável: devolve o texto guardado pelo Wealth Control ou o original; o original fica em data-wc-default para o editor o repor. */
+const tx = (id: string, original: string) => textOf(V, id, lang, original);
+/** Igual a tx, mas para títulos com HTML (set:html): o texto editado é escapado e as linhas novas passam a <br>. */
+const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const txh = (id: string, original: string) => (V.texts[id]?.[lang] !== undefined ? esc(V.texts[id]![lang]!).replace(/\n/g, '<br>') : original);
+const athletes = await getAthletes();
+const coaches = await getCoaches();
+const latestVideos = await latestChannelVideos(athletes, 4);
+const news = (await getNews()).slice(0, 3);
+---
+<Base lang={lang} alt={route(en ? 'pt' : 'en', 'home')} description={`${txt.tagline}. ${txt.heroText}`}>
+  {css && <style is:global data-wc-published set:html={css} />}
+  <section class="hero" data-hero data-wc-id="hero" data-wc-label="Hero">
+    <div class="hero-slides" data-wc-id="hero.image" data-wc-label="Fotografia do hero" data-wc-kind="image">
+      {heroOverride ? <img class="is-active" src={heroOverride} alt="" loading="eager" fetchpriority="high" /> : slides.map(({ n, img }, i) => {
+        const sid = heroId(n);
+        const own = (visual as any).images?.[sid]?.file as string | undefined;
+        const gone = (V.removedImages ?? []).includes(sid);
+        const attrs = { class: i === 0 ? 'is-active' : '', 'data-wc-id': sid, 'data-wc-kind': 'image', 'data-wc-slide': String(n), 'data-wc-label': n === 7 ? 'Fotografia do topo: Miguel Patrício' : `Fotografia ${n} do topo`, ...(gone ? { 'data-wc-gone': '1' } : {}) };
+        return own
+          ? <picture {...attrs}><img src={`/media/${own}`} alt="" loading={i === 0 ? 'eager' : 'lazy'} /></picture>
+          : <Picture src={img} alt="" pictureAttributes={attrs} formats={['webp']} widths={[480, 720, 1080, img.width]} sizes="(max-width:970px) 100vw, 52vw" quality={74} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />;
+      })}
+    </div>
+    <div class="hero-mark" aria-hidden="true">W</div>
+    <div class="hero-grid">
+      <h1 class="display hero-title" data-wc-id="hero.headline" data-wc-label="Título do hero (posição)"><span class="ht-top" data-line><span class="ln" data-wc-field="hero.title.top" data-wc-default={ui.heroTitle[0]}>{tx('hero.title.top', ui.heroTitle[0])}</span></span> <span class="ht-main" data-line><span class="ln outline" data-wc-field="hero.title.main" data-wc-default={ui.heroTitle[1]}>{tx('hero.title.main', ui.heroTitle[1])}</span></span></h1>
+      <div class="hero-foot"><small style={`--len:${cities.join(' · ').length}`}>{cities.map((c, i) => <>{i > 0 && ' · '}<span class="nowrap">{c}</span></>)}</small></div>
+    </div>
+    <span class="hero-fade" data-edge="dark" aria-hidden="true"></span>
+    <div class="hero-dots" role="group" aria-label={ui.slidesLabel}>{slides.map(({ n }, i) => <button type="button" aria-label={`${ui.slide} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} data-slide={i} hidden={(V.removedImages ?? []).includes(heroId(n))}></button>)}</div>
+  </section>
+  <Marquee lang={lang} />
+
+  <section class="section section--light talent-section" id="mapa-de-talentos" data-wc-id="talent" data-wc-label="Mapa de talentos"><div class="shell">
+    <SectionBar title={txh('talent.title', ui.featuredTitle)} editId="talent.title" original={ui.featuredTitle} />
+    <TalentMap athletes={athletes} coaches={coaches} lang={lang} />
+    <p style="margin-top:38px"><a class="text-link" {...WH.link('talent.link', route(lang, 'athletes'))} data-wc-link="talent.link" data-wc-field="talent.link" data-wc-default={ui.seeAll}>{tx('talent.link', ui.seeAll)}</a></p>
+  </div></section>
+
+  <section class="feature-about" data-wc-id="about" data-wc-label="A agência"><div class="shell">
+    <div data-reveal><h2 class="display about-title" data-split><span class="at-top" data-wc-field="about.title.top" data-wc-default={ui.aboutHome[0]}>{tx('about.title.top', ui.aboutHome[0])}</span> <span class="outline" data-wc-field="about.title.main" data-wc-default={ui.aboutHome[1]}>{tx('about.title.main', ui.aboutHome[1])}</span></h2></div>
+    <div class="right" data-reveal><p data-wc-field="about.text" data-wc-default={txt.aboutText}>{tx('about.text', txt.aboutText)}</p><p class="about-second" data-wc-field="about.text2" data-wc-default={txt.aboutText2}>{tx('about.text2', txt.aboutText2)}</p><a {...WH.link('about.link', route(lang, 'about'))} class="text-link" data-wc-link="about.link" data-wc-field="about.link" data-wc-default={ui.philosophy}>{tx('about.link', ui.philosophy)}</a></div>
+  </div></section>
+
+  {latestVideos.length > 0 && (
+    <section class="video-section" data-wc-id="videos" data-wc-label="Vídeos highlights"><div class="shell">
+      <SectionBar dark title={txh('videos.title', ui.latestHighlights)} editId="videos.title" original={ui.latestHighlights} />
+      <div class="video-strip">{latestVideos.map(({ a, v }) => <VideoCard athlete={a} video={v} lang={lang} showName />)}</div>
+    </div></section>
+  )}
+
+  <section class="section section--light services-home" data-wc-id="services" data-wc-label="Serviços"><div class="shell">
+    <SectionBar title={txh('services.title', ui.servicesTitle)} editId="services.title" original={ui.servicesTitle} />
+    <div class="service-rows" data-wc-note="Esta lista é a mesma da página Serviços: edita, acrescenta e remove serviços nessa página." data-wc-goto="services">{(() => { const L = SV.list('services', services.length).filter((x) => !x.removed); return L.map(({ key }, i) => { const b = key[0] === 'b' ? services[Number(key.slice(1))] : undefined; const id = `services.${key}.`; return <a class="service-row" href={`${route(lang, 'services')}#${b?.id ?? ''}`} data-reveal style={`--d:${(i * 0.06).toFixed(2)}s`}><span class="num">{pad(i + 1)}<span class="num-total"> / {pad(L.length)}</span></span><h3>{SV.tx(`${id}title`, b ? (en ? b.titleEn : b.title) : '')}</h3><p>{SV.tx(`${id}text`, b ? (en ? b.descriptionEn : b.description) : '')}</p></a>; }); })()}</div>
+  </div></section>
+
+  <section class="presence-strip" data-stagger data-wc-id="presence" data-wc-label="Presença internacional"><div class="shell"><small data-wc-field="presence.label" data-wc-default={ui.presenceLabel}>{tx('presence.label', ui.presenceLabel)}</small>{site.presence.map((p) => <b>{tCountry(lang, p.country)}</b>)}</div></section>
+
+  {news.length > 0 && (
+    <section class="section section--light" data-wc-id="news" data-wc-label="Notícias"><div class="shell">
+      <SectionBar title={txh('news.title', ui.newsTitle)} editId="news.title" original={ui.newsTitle} />
+      <div class="news-grid" data-parallax-group>{news.map((n) => <NewsCard item={n} lang={lang} />)}</div>
+      <p style="margin-top:38px"><a class="text-link" {...WH.link('news.link', route(lang, 'news'))} data-wc-link="news.link" data-wc-field="news.link" data-wc-default={ui.allNews}>{tx('news.link', ui.allNews)}</a></p>
+    </div></section>
+  )}
+
+
+  {partners.length > 0 && (
+    <section class="section section--dim partners-narrow" style="position:relative" data-wc-id="partners" data-wc-label="Parceiros"><div class="shell">
+      <div class="section-intro partners-intro" data-reveal><div><h2 class="display" data-wc-field="partners.title" data-wc-default={ui.partnersTitle}>{tx('partners.title', ui.partnersTitle)}</h2></div></div>
+      <div class="partners-grid" data-stagger>{partners.map((p) => (p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer"><img src={p.logo} alt={p.name} loading="lazy" width="200" height="80" /></a> : <span><img src={p.logo} alt={p.name} loading="lazy" width="200" height="80" /></span>))}</div>
+    </div></section>
+  )}
+
+  <section class="section section--light" style="padding:60px 0" data-wc-id="social" data-wc-label="Redes sociais"><div class="shell social-strip">
+    <div><h2 data-wc-field="social.title" data-wc-default={ui.followTitle}>{tx('social.title', ui.followTitle)}</h2></div>
+    <div class="social-links" data-wc-social-list="text" set:html={socialHtml({ text: true }).replace(/<\/?li[^>]*>/g, '')} />
+  </div></section>
+  <ClosingCta lang={lang} cta={false} contact />
+</Base>
