@@ -1,4 +1,5 @@
 ---
+import { linkTransfermarkt } from '../data/links';
 import Brand from './Brand.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { Image } from 'astro:assets';
@@ -18,7 +19,7 @@ const year = new Date().getFullYear();
       <div class="footer-brand"><Brand /><p data-wc-field="shell.footer.tagline" data-wc-default={ui.footerTagline}>{F('tagline', ui.footerTagline)}</p></div>
       <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.explore" data-wc-default={ui.explore}>{F('explore', ui.explore)}</span><a href={route(lang, 'athletes')}>{ui.nav.athletes}</a><a href={route(lang, 'about')}>{ui.aboutUs}</a><a href={route(lang, 'services')}>{ui.nav.services}</a><a href={route(lang, 'team')}>{ui.nav.team}</a><a href={route(lang, 'news')}>{ui.nav.news}</a></div>
       <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.contact" data-wc-default={ui.contactLabel}>{F('contact', ui.contactLabel)}</span><a href={`mailto:${site.email}`}>{site.email}</a><a href={`tel:${site.phoneHref}`}>{site.phone}</a>{site.whatsapp && <a class="wa-link" href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={ui.whatsappLabel}><WhatsAppIcon size={16} /><span>{ui.whatsapp}</span></a>}<span>{site.address.street}<br />{site.address.postalCode} {site.address.city}</span><a href={route(lang, 'contact')}>{ui.talkToUs}</a></div>
-      <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.presence" data-wc-default={ui.presence}>{F('presence', ui.presence)}</span>{site.presence.map((p) => <span>{tCity(lang, p.city)} | {tCountry(lang, p.country)}</span>)}<SocialIcons label={ui.social} class="footer-social" /><a href={site.transfermarkt} target="_blank" rel="noopener noreferrer">Transfermarkt</a></div>
+      <div class="footer-column"><span class="footer-label" data-wc-field="shell.footer.presence" data-wc-default={ui.presence}>{F('presence', ui.presence)}</span>{site.presence.map((p) => <span>{tCity(lang, p.city)} | {tCountry(lang, p.country)}</span>)}<SocialIcons label={ui.social} class="footer-social" /><a href={linkTransfermarkt(site.transfermarkt)} target="_blank" rel="noopener noreferrer">Transfermarkt</a></div>
     </div>
     <div class="footer-bottom"><span>© {year} {site.name} · NIF {site.nif}</span><div><a href={route(lang, 'privacy')}>{ui.privacy}</a><a href={route(lang, 'cookies')}>{ui.cookies}</a><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener noreferrer">{ui.complaints}</a></div></div>
   </div>

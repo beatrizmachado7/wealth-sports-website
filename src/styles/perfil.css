@@ -1,0 +1,104 @@
+/* Perfil individual — desenho v6 (dez 2026). Classes próprias (.pv-*); cabeçalho e rodapé são os globais do site. */
+.pv{--gold6:#d4ae7c;position:relative;isolation:isolate;overflow:hidden;background:#121514;color:#fff}
+/* estádio a preto e branco com os dois degradês da v6 */
+.pv-back{position:absolute;inset:0;z-index:-2;opacity:.69;filter:grayscale(1)}
+.pv-back .pv-bg{position:absolute;inset:0;display:block;transform:translate3d(0,calc(var(--py,0px) * -.5),0) scale(1.04)}
+.pv-back .pv-bg img{width:100%;height:100%;object-fit:cover;object-position:center}
+.pv-back:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#090b0bf5,#0e1212aa 48%,#10151460),linear-gradient(0deg,#060808,transparent 58%)}
+.pv-in{position:relative;display:flex;align-items:center;min-height:clamp(535px,44vw,780px);padding:76px 0 46px}
+.pv-return{position:absolute;top:22px;left:0;z-index:2;font:700 11px/1 var(--font-body);letter-spacing:.11em;text-transform:uppercase;color:#ffffffb8;padding:10px 0;transition:color .25s}
+.pv-return:hover,.pv-return:focus-visible{color:var(--gold6)}
+/* fotografia: proporção sempre preservada, sai pela base do topo */
+.pv-media{position:absolute;z-index:-1;top:46px;bottom:-9%;right:-2%;width:50%;display:block;--focus:50% 6%;filter:drop-shadow(0 10px 24px #0005);view-transition-name:athlete-photo}
+.pv-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--focus);-webkit-mask-image:linear-gradient(to left,transparent,#000 14% 64%,transparent);mask-image:linear-gradient(to left,transparent,#000 14% 64%,transparent)}
+.pv-media:not(.is-cutout){top:0;bottom:0;filter:none}
+.pv-media.is-cutout img{object-fit:contain;object-position:center bottom;-webkit-mask-image:none;mask-image:none}
+.pv-id{position:relative;width:min(100%,58%);min-width:0}
+.pv-club{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin:0;font:700 14px/1.3 var(--font-body);letter-spacing:.045em}
+.pv-clubname{display:inline-flex;align-items:center;gap:13px;padding-right:19px;margin-right:19px;border-right:1px solid #ffffff55}
+.pv-clubname img{width:26px;height:32px;object-fit:contain;flex:none}
+.pv-pos{font-weight:400;font-size:16px;letter-spacing:.01em;color:#ddd}
+.pv-name{margin:26px 0 34px;font:700 min(clamp(72px,7.9vw,150px),calc(52vw / var(--w)))/.93 var(--font-display);letter-spacing:-.03em}
+.pv-first,.pv-rest{display:block;white-space:nowrap}
+.pv-first{text-transform:uppercase}
+.pv-rest{font:italic 400 1.15em/.98 var(--font-accent);letter-spacing:-.03em;color:var(--gold6);padding-bottom:.06em}
+.pv-see{display:flex;align-items:center;gap:15px;width:fit-content;font:700 12px/1.2 var(--font-body);letter-spacing:.11em;text-transform:uppercase;color:#fff}
+.pv-play{display:grid;place-items:center;flex:none;width:48px;height:48px;border:1px solid var(--gold6,#d4ae7c);border-radius:50%;color:var(--gold6,#d4ae7c);transition:transform .35s var(--ease-wealth),background .3s,color .3s}
+.pv-play:before{content:'';border:6px solid transparent;border-left:10px solid currentColor;margin-right:-8px}
+.pv-see:hover,.pv-see:focus-visible{color:var(--gold6)}
+.pv-see:hover .pv-play,.pv-see:focus-visible .pv-play{background:var(--gold6);color:#090909;transform:scale(1.07)}
+.pv-links{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.pv-links a{display:grid;place-items:center;min-height:46px;padding:0 20px;font:700 14px/1 var(--font-body);color:#fff;border:1px solid #c7a77b99;background:#0b0c0dc9;transition:background .25s,color .25s}
+.pv-links a:hover,.pv-links a:focus-visible{background:var(--gold6);color:#111}
+:is(.pv,.pv-story) :is(a,button):focus-visible{outline:2px solid #d4ae7c;outline-offset:4px}
+
+/* ficha compacta */
+.pv-facts{background:#f8f8f6;color:#111;padding:42px 0}
+.pv-facts dl{margin-block:0;margin-inline:auto;display:flex;align-items:stretch}
+.pv-fact{flex:var(--g,1) 1 0;min-width:0;padding:0 1.6vw;border-left:1px solid #d5d4ce}
+.pv-fact:first-child{padding-left:0;border:0}.pv-fact:last-child{padding-right:0}
+.pv-fact--pos{display:flex;gap:12px;align-items:center}
+.pv-fact dt{margin:0 0 12px;font:700 12px/1.25 var(--font-body);letter-spacing:.065em;text-transform:uppercase;color:#67645e}
+.pv-fact dd{margin:0;font:700 clamp(14px,1.14vw,20px)/1.4 var(--font-body)}
+.pv-fact dd>span{display:block}
+.pv-fact .pitch-mini{width:43px;color:#8a8882}.pv-fact .pm-grass{fill:none}.pv-fact .pm-lines{stroke-opacity:1}.pv-fact .pm-halo{fill:#b58b53;fill-opacity:.25}.pv-fact .pm-dot{fill:#a47236;stroke:none}
+.pv-fact .country{display:flex}.pv-fact .country+.country{margin-top:4px}
+
+/* destaque + notícia */
+.pv-story{background:#fff;color:#111;padding:clamp(48px,7vw,110px) 0}
+.pv-story .shell{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:7vw;align-items:center}
+.pv-story .shell>:only-child{grid-column:1/-1;max-width:900px}
+.pv-visual{display:block;min-width:0}
+.pv-video,.pv-cover{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.42;padding:0;border:0;overflow:hidden;background:#111;color:#fff;cursor:pointer}
+:is(.pv-video,.pv-cover) picture{position:absolute;inset:0}
+:is(.pv-video,.pv-cover) img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transition:transform .6s var(--ease-wealth)}
+.pv-video img{opacity:.85}
+:is(.pv-video,.pv-cover):hover img{transform:scale(1.04)}
+.pv-video .pv-play{position:relative;width:72px;height:72px;background:#08080899;color:#fff;border-color:#fff}
+.pv-video:hover .pv-play{background:#d4ae7c;border-color:#d4ae7c;color:#090909}
+.pv-cap{position:absolute;left:24px;bottom:22px;font:700 12px/1.2 var(--font-body);letter-spacing:.11em;text-transform:uppercase;text-shadow:0 1px 6px #000a}
+.pv-text{min-width:0}
+.pv-meta{display:flex;flex-wrap:wrap;margin:0;font:700 12px/1.4 var(--font-body);letter-spacing:.11em;text-transform:uppercase;color:#886235}
+.pv-meta time:before{content:'/';margin:0 1em}
+.pv-text h2{margin:23px 0;font:700 clamp(32px,3.5vw,64px)/1.08 var(--font-display);letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word;color:#111}
+.pv-text>p:not(.pv-meta){margin:0;font:400 16px/1.65 var(--font-body);color:#464646;max-width:42ch}
+.pv-more{display:inline-block;margin-top:30px;padding-bottom:5px;border-bottom:1px solid #b59771;font:700 12px/1.2 var(--font-body);letter-spacing:.11em;text-transform:uppercase;color:#111;transition:color .25s}
+.pv-more:hover,.pv-more:focus-visible{color:#886235}
+
+@media (max-width:1050px){
+  .pv-facts dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 0}
+  .pv-fact{padding:0 14px}.pv-fact:nth-child(3n+1){padding-left:0;border:0}
+}
+@media (max-width:720px){
+  .pv-in{display:block;min-height:0;padding:0 0 28px}
+  .pv-return{top:8px}
+  .pv-media,.pv-media:not(.is-cutout){position:relative;inset:auto;z-index:0;width:auto;height:455px;margin-top:0;filter:none}
+  .pv-media.is-cutout{padding-top:38px;height:463px}
+  .pv-media:not(.is-cutout){margin-inline:calc(var(--page-gutter) * -1)}
+  .pv-media img{object-position:var(--focus-m,var(--focus));-webkit-mask-image:linear-gradient(#000 66%,transparent 93%);mask-image:linear-gradient(#000 66%,transparent 93%)}
+  .pv-media.is-cutout img{-webkit-mask-image:linear-gradient(#000 66%,transparent 93%);mask-image:linear-gradient(#000 66%,transparent 93%)}
+  .pv-back:after{background:linear-gradient(transparent 240px,#080909 480px)}
+  .pv-back .pv-bg{bottom:auto;height:560px}
+  .pv-id{width:100%;z-index:1;margin-top:-46px;text-shadow:0 1px 5px #000}
+  .pv-club{font-size:13px}.pv-clubname{gap:8px;padding-right:14px;margin-right:14px}.pv-pos{font-size:14px}
+  .pv-name{margin:18px 0 24px;font-size:min(clamp(53px,14vw,72px),calc((100vw - 2 * var(--page-gutter)) / (var(--w) * 1.02)))}
+  .pv-rest{font-size:1.1em}
+  .pv-see .pv-play{width:41px;height:41px}
+  .pv-links{margin-top:20px;gap:10px}.pv-links a{padding:0 14px;text-shadow:none}
+  .pv-facts{padding:32px 0}
+  .pv-facts dl{grid-template-columns:1.2fr 1fr;gap:27px 0}
+  .pv-fact:nth-child(n){padding:0 0 0 14px;border-left:1px solid #ddd}.pv-fact:nth-child(odd){padding:0 12px 0 0;border:0}
+  .pv-fact--pos{gap:10px}.pv-fact .pitch-mini{width:32px}.pv-fact dt{letter-spacing:.02em;margin-bottom:8px}
+  .pv-story{padding:45px 0}.pv-story .shell{grid-template-columns:minmax(0,1fr);gap:34px}
+}
+
+/* entrada discreta, uma só vez */
+.motion-ok .pv-media{animation:pvIn .75s both}.motion-ok .pv-id{animation:pvIn .75s .08s both}
+@keyframes pvIn{from{opacity:0;translate:0 12px}}
+@media (prefers-reduced-motion:reduce){.motion-ok :is(.pv-media,.pv-id){animation:none}.pv-back .pv-bg{transform:none}}
+
+/* o Albertus itálico não tem «č»: a letra compõe-se com o acento do próprio tipo; o texto real mantém-se para leitores de ecrã e pesquisa */
+.pv-car{position:relative;display:inline-block}
+.pv-car>span{position:absolute;opacity:0}
+.pv-car:before{content:attr(data-b)}
+.pv-car:after{content:'ˇ';position:absolute;left:50%;top:0;transform:translateX(-42%)}

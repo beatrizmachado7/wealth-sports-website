@@ -77,7 +77,7 @@ test('fotografia: opacidade, fade em cada direção e foco, sem tocar nos textos
   await page.locator('#props input[name=fade][value=none]').check({ force: true });
   await expect.poll(() => pic.evaluate((e) => getComputedStyle(e).maskImage)).toBe('none');
   await prop(page, 'focusX').fill('10'); await prop(page, 'focusX').dispatchEvent('change');
-  await expect.poll(() => f.locator('[data-wc-id="hero.image"] img').first().evaluate((e) => getComputedStyle(e).objectPosition)).toContain('10%');
+  await expect.poll(() => f.locator('[data-wc-id="hero.image.1"] img').evaluate((e) => getComputedStyle(e).objectPosition)).toContain('10%');
 });
 
 test('redimensionar uma secção com o cursor e pelos campos numéricos', async ({ page }) => {

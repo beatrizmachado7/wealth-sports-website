@@ -88,9 +88,9 @@ test('Home: cada fotografia do topo ajusta-se sozinha e fica parada no editor', 
   await page.waitForTimeout(900);
   const op = (n: number) => pics.nth(n).locator('img').evaluate((e: HTMLElement) => { const s = getComputedStyle(e); return `${s.objectPosition}|${s.scale}`; });
   const b1 = await op(1);
-  // clicar na fotografia seleciona a que está visível (a 1.ª) e não a última
+  // clicar na fotografia seleciona a que está visível (a inicial) e não a última
   await f.locator('.hero-slides').click({ position: { x: 300, y: 200 }, force: true });
-  await expect(page.locator('#props h2, .pop-head h2').first()).toContainText('Fotografia 1 do topo');
+  await expect(page.locator('#props h2, .pop-head h2').first()).toContainText('Miguel Patrício');
   await prop(page, 'focusX').fill('10'); await prop(page, 'focusX').dispatchEvent('change');
   await prop(page, 'zoom').fill('150'); await prop(page, 'zoom').dispatchEvent('change');
   await expect.poll(() => op(0)).toContain('|1.5');
@@ -101,11 +101,11 @@ test('Home: cada fotografia do topo ajusta-se sozinha e fica parada no editor', 
   // miniatura 3: passa a editar só a 3.ª
   await page.locator('.slides .slide').nth(2).click();
   await expect(pics.nth(2)).toHaveClass(/is-active/);
-  await expect(page.locator('.pop-head h2').first()).toContainText('Fotografia 3 do topo');
-  expect(await op(2)).toBe(await op(1));
+  await expect(page.locator('.pop-head h2').first()).toContainText('Fotografia 2 do topo');
+  const c2 = await op(2);
   await page.locator('button:has-text("Guardar")').first().click(); await page.waitForTimeout(800);
   const st = draftOf('home').styles;
-  expect(st['hero.image.1'].desktop.focusX).toBe(10);
-  expect(st['hero.image.3']).toBeUndefined();
+  expect(st['hero.image.7'].desktop.focusX).toBe(10); expect(st['hero.image.1']).toBeUndefined();
+  expect(await op(2)).toBe(c2);
   rmSync('.wc-data/drafts/home.json', { force: true });
 });

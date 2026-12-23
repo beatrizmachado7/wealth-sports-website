@@ -7,6 +7,7 @@
  */
 import { Picture } from 'astro:assets';
 import type { Athlete, Coach } from '../lib/content';
+import { positionOf } from '../data/positions';
 import { t, athletePath, coachPath, tPosition, tClub, tGroup, type Lang } from '../i18n';
 interface Props { athletes: Athlete[]; coaches?: Coach[]; lang: Lang }
 const { athletes, coaches = [], lang } = Astro.props;
@@ -19,12 +20,27 @@ const ZONES = [
   { key: 'Médios', id: 'med', x0: 420, x1: 735 },
   { key: 'Avançados', id: 'ava', x0: 735, x1: 1050 },
 ] as const;
-const byZone = ZONES.map((z) => ({ ...z, label: ui.groups[z.key], list: athletes.filter((a) => a.data.group === z.key) }));
+/* Corredor «Ala/Extremo»: as duas faixas laterais, de linha de fundo a linha de fundo e por isso centradas na linha do meio-campo.
+   Uma só posição (as duas faixas acendem juntas): reúne os alas e os extremos, que deixam de aparecer repetidos nos Avançados. */
+const WIDE = 'Ala/Extremo';
+const H = 132;
+const isWide = (a: Athlete) => /^(Ala|Extremo) /.test(positionOf(a.data.position)?.pt ?? '');
+const rect = (x0: number, x1: number, y0: number, y1: number, m = 0) => `M${x0 + m} ${y0 + m}H${x1 - m}V${y1 - m}H${x0 + m}Z`;
+const wide = { key: WIDE, id: 'ala', label: ui.groups[WIDE], list: athletes.filter(isWide) };
+const byZone = ZONES.map((z) => ({ ...z, label: ui.groups[z.key], list: athletes.filter((a) => a.data.group === z.key && !isWide(a)) }));
+const sides = [{ y0: 0, side: ui.left }, { y0: 680 - H, side: ui.right }];
+/* ordem das listas e da navegação por teclado: da baliza para o ataque */
+const areas = [...byZone.slice(0, 3), wide, byZone[3]];
+const band = (y0: number, m = 0) => rect(0, 1050, y0, y0 + H, m);
+const shapes = [...byZone.map((z) => ({ key: z.key as string, d: rect(z.x0, z.x1, H, 680 - H), edge: rect(z.x0, z.x1, H, 680 - H, 2) })), { key: WIDE, d: sides.map((s) => band(s.y0)).join(''), edge: sides.map((s) => band(s.y0, 2)).join('') }];
+/* o mapa abre na posição do 1.º atleta da ordem definida no painel */
+const start = areas.find((z) => z.list[0]?.id === athletes[0]?.id)?.key ?? areas[0].key;
+const pctY = (v: number) => `${(v / 680) * 100}%`;
 const pct = (v: number) => `${(v / 1050) * 100}%`;
 
 const position = (a: Athlete) => tPosition(lang, a.data.position);
 ---
-<div class="talent-map" data-talent-map data-stagger>
+<div class="talent-map" data-talent-map data-stagger data-start={start}>
   <div class="talent-stage">
   <div class="pitch-wrap">
     <svg class="pitch" viewBox="-34 -34 1118 748" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
@@ -33,7 +49,7 @@ const position = (a: Athlete) => tPosition(lang, a.data.position);
       </defs>
       <rect x="-34" y="-34" width="1118" height="748" fill="#0b0c0c" />
       <rect x="0" y="0" width="1050" height="680" fill="url(#mow)" />
-      {byZone.map((z) => <rect class="zone-tint" data-zone={z.key} x={z.x0} y="0" width={z.x1 - z.x0} height="680" />)}
+      {shapes.map((z) => <path class="zone-tint" data-zone={z.key} d={z.d} />)}
       <g class="pitch-lines" fill="none">
         <rect pathLength="1" x="0" y="0" width="1050" height="680" />
         <line pathLength="1" x1="525" y1="0" x2="525" y2="680" />
@@ -48,14 +64,18 @@ const position = (a: Athlete) => tPosition(lang, a.data.position);
         <rect pathLength="1" class="goal" x="-20" y="303.4" width="20" height="73.2" />
         <rect pathLength="1" class="goal" x="1050" y="303.4" width="20" height="73.2" />
       </g>
-      <g class="zone-dividers">{byZone.slice(1).map((z) => <line x1={z.x0} y1="0" x2={z.x0} y2="680" />)}</g>
-      {byZone.map((z) => <rect class="zone-shade" data-zone={z.key} x={z.x0} y="0" width={z.x1 - z.x0} height="680" />)}
-      {byZone.map((z) => <rect class="zone-edge" data-zone={z.key} x={z.x0 + 2} y="2" width={z.x1 - z.x0 - 4} height="676" />)}
+      {shapes.map((z) => <path class="zone-shade" data-zone={z.key} d={z.d} />)}
+      <g class="zone-dividers">{byZone.slice(1).map((z) => <line x1={z.x0} y1={H} x2={z.x0} y2={680 - H} />)}<line x1="0" y1={H} x2="1050" y2={H} /><line x1="0" y1={680 - H} x2="1050" y2={680 - H} /></g>
+      {shapes.map((z) => <path class="zone-edge" data-zone={z.key} d={z.edge} />)}
     </svg>
     <div class="pitch-zones" role="group" aria-label={ui.sectors}>
-      {byZone.map((z) => (
-        <button type="button" class="pitch-zone" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`} style={`left:${pct(z.x0)};width:${pct(z.x1 - z.x0)}`}>
+      {areas.map((z) => z.id === 'ala' ? sides.map((s) => (
+        <button type="button" class="pitch-zone pitch-zone--lane" data-zone={z.key} aria-pressed="false" aria-controls="talent-ala" aria-label={`${z.label} (${s.side})`} style={`left:0;width:100%;top:${pctY(s.y0)};height:${pctY(H)}`}>
           <span class="pitch-zone-label">{z.label}</span>
+        </button>
+      )) : (
+        <button type="button" class="pitch-zone" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`} aria-label={z.label} style={'x0' in z ? `left:${pct(z.x0)};width:${pct(z.x1 - z.x0)}` : undefined}>
+          <span class="pitch-zone-label">{z.id === 'gr' ? <><span class="zone-name">{z.label}</span><span class="zone-code" aria-hidden="true">{lang === 'en' ? 'GK' : 'GR'}</span></> : z.label}</span>
         </button>
       ))}
     </div>
@@ -74,9 +94,9 @@ const position = (a: Athlete) => tPosition(lang, a.data.position);
   <div class="talent-results">
   <div class="talent-lists">
     <p class="talent-hint" data-talent-hint><span class="talent-hint-line" aria-hidden="true"></span>{ui.hint}</p>
-    {byZone.map((z) => (
+    {areas.map((z) => (
       <div class="talent-list" id={`talent-${z.id}`} data-zone={z.key} role="region" aria-label={z.label}>
-        <div class="talent-list-head"><h3 class="talent-list-title">{tGroup(lang, z.key)}</h3><span class="talent-list-count">{String(z.list.length).padStart(2, '0')}</span></div>
+        <div class="talent-list-head"><h3 class="talent-list-title">{z.id === 'ala' ? z.label : tGroup(lang, z.key)}</h3><span class="talent-list-count">{String(z.list.length).padStart(2, '0')}</span></div>
         {z.list.length ? (
           <ul class="tm-grid">
             {z.list.map((a, i) => (
@@ -127,50 +147,29 @@ const position = (a: Athlete) => tPosition(lang, a.data.position);
 </div>
 
 <script>
-  /* Interação do mapa: hover (rato), clique/toque e foco por teclado. A seleção mantém-se
-     até ser escolhido outro setor, por isso a lista não desaparece a caminho de um atleta. */
+  /* Interação do mapa: só o clique, o toque ou Enter/Espaço mudam a posição escolhida. Passar o rato (ou o foco do teclado)
+     nunca troca jogadores nem move elementos: dá apenas um realce por CSS. A escolha mantém-se até se escolher outra posição. */
   for (const map of document.querySelectorAll<HTMLElement>('[data-talent-map]')) {
     const buttons = [...map.querySelectorAll<HTMLButtonElement>('button[data-zone]')];
     const lists = [...map.querySelectorAll<HTMLElement>('.talent-list')];
-    const hint = map.querySelector<HTMLElement>('[data-talent-hint]');
     const keys = [...new Set(buttons.map((b) => b.dataset.zone!))];
+    const shapes = map.querySelectorAll<SVGElement>('svg [data-zone]');
     map.classList.add('is-interactive');
-    const activate = (key: string, user = true) => {
-      if (user && hint) hint.hidden = true;
+    const holder = lists[0]?.parentElement;
+    const activate = (key: string) => {
       if (map.dataset.active === key) return;
       map.dataset.active = key;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === key)));
       lists.forEach((l) => { const on = l.dataset.zone === key; l.hidden = !on; l.classList.toggle('is-active', on); });
-      map.querySelectorAll<SVGElement>('[data-zone]').forEach((el) => el.classList.toggle('is-active', el.dataset.zone === key));
-      reveal(lists.find((l) => l.dataset.zone === key), user);
+      shapes.forEach((el) => el.classList.toggle('is-active', el.dataset.zone === key));
+      /* a área de resultados só cresce, para a página não saltar ao trocar de posição */
+      const list = lists.find((l) => l.dataset.zone === key);
+      if (holder && list) { const h = holder.scrollHeight; if (h > parseFloat(holder.style.minHeight || '0')) holder.style.minHeight = `${Math.ceil(h)}px`; }
     };
-    /* Coreografia: fotografias reveladas por máscara em sequência, depois nome e dados; a área de
-       resultados só cresce, para a secção não saltar ao trocar de categoria. */
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const holder = lists[0]?.parentElement;
-    const reveal = (list: HTMLElement | undefined, user: boolean) => {
-      if (!list) return;
-      if (holder) { const h = list.getBoundingClientRect().height; const cur = parseFloat(holder.style.minHeight || '0'); if (h > cur) holder.style.minHeight = `${Math.ceil(h)}px`; }
-      if (reduce || !user) return;
-      list.querySelectorAll<HTMLElement>('.tm-card').forEach((c, i) => {
-        const d = Math.min(i, 9) * 50;
-        c.querySelector<HTMLElement>('.tm-photo')?.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' });
-        c.querySelector<HTMLElement>('.tm-info')?.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: d + 140, easing: 'ease-out', fill: 'backwards' });
-      });
-    };
-    /* Ao entrar no ecrã, mostra o primeiro setor (da baliza para o ataque) para a secção nunca ficar vazia */
-    const first = keys[0];
-    const auto = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return;
-      auto.disconnect();
-      setTimeout(() => { if (!map.dataset.active) activate(first, false); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100);
-    }, { threshold: 0.35 });
-    auto.observe(map);
-    lists.forEach((l) => { l.hidden = true; });
+    let w = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== w && holder) { w = innerWidth; holder.style.minHeight = ''; } }, { passive: true });
     for (const b of buttons) {
       b.addEventListener('click', () => activate(b.dataset.zone!));
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(b.dataset.zone!); });
-      b.addEventListener('focus', () => activate(b.dataset.zone!));
       b.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         const i = keys.indexOf(b.dataset.zone!) + (e.key === 'ArrowRight' ? 1 : -1);
@@ -178,19 +177,7 @@ const position = (a: Athlete) => tPosition(lang, a.data.position);
         if (next) { e.preventDefault(); next.focus(); }
       });
     }
-    /* Reação discreta ao cursor: a fotografia acompanha o rato alguns píxeis */
-    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-      map.addEventListener('pointermove', (e) => {
-        const card = (e.target as HTMLElement).closest<HTMLElement>('.tm-card');
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-        card.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-      });
-      map.addEventListener('pointerout', (e) => {
-        const card = (e.target as HTMLElement).closest<HTMLElement>('.tm-card');
-        if (card && !card.contains(e.relatedTarget as Node)) { card.style.removeProperty('--mx'); card.style.removeProperty('--my'); }
-      });
-    }
+    /* abre já com a posição do 1.º atleta do plantel e não muda sozinho */
+    activate(keys.includes(map.dataset.start ?? '') ? map.dataset.start! : keys[0]);
   }
 </script>

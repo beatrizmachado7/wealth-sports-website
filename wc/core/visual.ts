@@ -4,6 +4,8 @@
  * Nunca se guarda HTML, CSS ou JavaScript livres: só os números e opções abaixo.
  */
 export const DEVICES = ['desktop', 'tablet', 'mobile'] as const;
+import { linkTransfermarkt } from '../../src/data/links.ts';
+
 export type Device = (typeof DEVICES)[number];
 /** Pontos de quebra iguais aos do site: tablet ≤ 970px, telemóvel ≤ 700px (os valores herdam de desktop → tablet → telemóvel). */
 export const BREAKPOINT: Record<Exclude<Device, 'desktop'>, number> = { tablet: 970, mobile: 700 };
@@ -21,7 +23,7 @@ export type ImageProps = { opacity?: number; fade?: Fade; fadeExtent?: number; f
 export type BlockProps = { offsetX?: number; offsetY?: number; align?: 'left' | 'center' | 'right'; hidden?: number };
 export type Props = SectionProps & ImageProps & BlockProps;
 export type PerDevice = Partial<Record<Device, Props>>;
-export type VisualState = { version: 1; page: string; texts: Record<string, Partial<Record<'pt' | 'en', string>>>; styles: Record<string, PerDevice>; /** fotografias substituídas: id do elemento → ficheiro WebP já processado (m-<hash>.webp) */ images?: Record<string, { file: string }>; /** fotografias removidas no rascunho (id do elemento): ficam escondidas, o ficheiro original nunca é apagado */ removedImages?: string[]; /** listas editáveis (serviços, equipa…): itens do site removidos e itens acrescentados */ lists?: Record<string, { removed: string[]; added: { key: string }[] }>; /** destinos de botões e ligações registados: página do site (/…), https, mailto ou tel */ links?: Record<string, { href: string; newTab?: boolean }> };
+export type VisualState = { version: 1; page: string; texts: Record<string, Partial<Record<'pt' | 'en', string>>>; styles: Record<string, PerDevice>; /** fotografias substituídas: id do elemento → ficheiro WebP já processado (m-<hash>.webp) */ images?: Record<string, { file: string }>; /** fotografias removidas no rascunho (id do elemento): ficam escondidas, o ficheiro original nunca é apagado */ removedImages?: string[]; /** fotografia inicial do topo da Home (hero.image.<n>) */ first?: string; /** listas editáveis (serviços, equipa…): itens do site removidos e itens acrescentados */ lists?: Record<string, { removed: string[]; added: { key: string }[] }>; /** destinos de botões e ligações registados: página do site (/…), https, mailto ou tel */ links?: Record<string, { href: string; newTab?: boolean }> };
 
 export const emptyState = (page: string): VisualState => ({ version: 1, page, texts: {}, styles: {}, images: {}, lists: {} });
 
@@ -33,7 +35,7 @@ export const LIMITS: Record<keyof Props, [number, number]> = {
 
 /** Lista editável: itens do site (b0, b1…, na ordem dos dados originais) e itens acrescentados no editor (n-xxxxxx). */
 export type ListDef = { id: string; label: string; itemLabel: string; fields: { id: string; label: string; long?: boolean }[]; image?: { label: string }; section: string; /** nome do campo usado como etiqueta do item */ labelField: string };
-export type Registry = { sections: { id: string; label: string; mode: 'min' | 'hero' | 'block'; /** textos cujo painel mostra também a posição deste bloco */ forTexts?: string[] }[]; images: { id: string; label: string }[]; links?: { id: string; label: string }[]; texts: { id: string; label: string }[]; lists?: ListDef[] };
+export type Registry = { sections: { id: string; label: string; mode: 'min' | 'hero' | 'block'; /** textos cujo painel mostra também a posição deste bloco */ forTexts?: string[] }[]; images: { id: string; label: string; /** enquadramento de origem, usado enquanto não houver um guardado no painel */ def?: Partial<Record<Device, { focusX: number; focusY: number; zoom?: number }>> }[]; links?: { id: string; label: string }[]; texts: { id: string; label: string }[]; lists?: ListDef[] };
 
 const KEY_BASE = /^b\d{1,3}$/; const KEY_NEW = /^n-[a-z0-9]{6,10}$/;
 export const isListKey = (k: string) => KEY_BASE.test(k) || KEY_NEW.test(k);
@@ -66,7 +68,7 @@ export function linkHref(v: unknown): string {
   if (/^\/(?!\/)[A-Za-z0-9\-._~\/#?=&%]*$/.test(x)) return x;
   if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(x)) return x;
   if (/^tel:\+?[0-9 ()-]{5,24}$/i.test(x)) return x;
-  try { const u = new URL(x); if (u.protocol === 'https:' && u.hostname.includes('.')) return u.toString(); } catch {}
+  try { const u = new URL(x); if (u.protocol === 'https:' && u.hostname.includes('.')) return linkTransfermarkt(u.toString()); } catch {}
   return '';
 }
 export function validate(input: any, registry: Registry): VisualState {
@@ -109,6 +111,7 @@ export function validate(input: any, registry: Registry): VisualState {
   /** uma fotografia removida não pode ter também uma substituta: a remoção só vale para ids conhecidos */
   const rem = [...new Set((Array.isArray(input.removedImages) ? input.removedImages : []).filter((id: any) => typeof id === 'string' && (imgIds.has(id) || itemImage(id)) && !out.images?.[id]))].slice(0, 80) as string[];
   if (rem.length) out.removedImages = rem;
+  if (typeof input.first === 'string' && /^hero\.image\.\d+$/.test(input.first) && imgIds.has(input.first)) out.first = input.first;
   return out;
 }
 
@@ -116,7 +119,7 @@ export function validate(input: any, registry: Registry): VisualState {
 const sel = (id: string) => `body [data-wc-id="${id}"][data-wc-id]`;
 /** Perfis de atletas/treinadores partilham o mesmo modelo: as regras de fotografia só valem para o elemento DESTE perfil (data-wc-owner). */
 const PROFILE = /^(atleta|treinador)-[a-z0-9][a-z0-9-]{0,60}$/;
-const imgSel = (id: string, page: string) => (PROFILE.test(page) ? `body [data-wc-owner="${page}"][data-wc-id="${id}"][data-wc-id]` : sel(id));
+const imgSel = (id: string, page: string) => (PROFILE.test(page) ? `body [data-wc-owner="${page}"][data-wc-id="${id}"][data-wc-id]` : /^hero\.image\.\d+$/.test(id) ? `${sel(id)}[data-wc-slide]` : sel(id));
 
 /** Máscara de fade: o lado indicado primeiro fica opaco, o seguinte desvanece até ficar transparente. */
 export function fadeMask(dir: Fade, extent = 40, softness = 50): string {
@@ -168,6 +171,8 @@ export function visualCss(state: VisualState, registry: Registry): string {
   registry.sections.forEach((s) => modes.set(s.id, s.mode));
   registry.images.forEach((i) => modes.set(i.id, 'image'));
   const bucket: Record<Device, string[]> = { desktop: [], tablet: [], mobile: [] };
+  /* enquadramento de origem, por dispositivo: vale sobre o ajuste geral do topo e perde para o ajuste próprio feito no painel nesse dispositivo (vem depois) */
+  for (const i of registry.images) for (const dev of DEVICES) { const p = i.def?.[dev]; if (p) bucket[dev].push(`${imgSel(i.id, state.page)} img{object-position:${p.focusX}% ${p.focusY}%${p.zoom ? `;scale:${(p.zoom / 100).toFixed(2)};transform-origin:${p.focusX}% ${p.focusY}%` : ''}}`); }
   for (const [id, per] of Object.entries(state.styles)) {
     const mode = modes.get(id);
     if (!mode) continue;

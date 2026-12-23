@@ -1,5 +1,6 @@
 /** Dados globais editáveis (Fase 05): parceiros e definições do site (contactos, redes, descrição). Rascunho em .wc-data/data, publicação local em src/data. */
 import { validateSocial } from './social.ts';
+import { linkTransfermarkt } from '../../src/data/links.ts';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { personPhotoDraftDir, slugify } from './people.ts';
@@ -12,7 +13,7 @@ const draftFile = (id: DataId) => join(ROOT(), '.wc-data/data', `${id}.json`);
 const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
 
 const s = (v: unknown, max: number, label: string, req = false) => { const x = typeof v === 'string' ? v.trim() : ''; if (req && !x) throw new Error(`${label}: campo obrigatório.`); if (x.length > max) throw new Error(`${label}: máximo de ${max} caracteres.`); return x; };
-const https = (v: unknown, label: string) => { const x = s(v, 300, label); if (!x) return ''; let u: URL; try { u = new URL(x); } catch { throw new Error(`${label}: endereço inválido.`); } if (u.protocol !== 'https:') throw new Error(`${label}: tem de começar por https://`); return u.toString(); };
+const https = (v: unknown, label: string) => { const x = s(v, 300, label); if (!x) return ''; let u: URL; try { u = new URL(x); } catch { throw new Error(`${label}: endereço inválido.`); } if (u.protocol !== 'https:') throw new Error(`${label}: tem de começar por https://`); return linkTransfermarkt(u.toString()); };
 
 export function view(id: DataId) {
   const published = read(pubFile(id));

@@ -39,7 +39,8 @@ export async function viewList(root: HTMLElement, kind: Kind) {
     root.querySelector('#pe-rows')!.innerHTML = rows.length ? rows.map((i: any) => `<tr><td><a href="#/${kind}/${i.id}"><b>${esc(i.name)}</b></a>${i.minor ? ' <span class="tag warn" title="Menor: revisão legal necessária">Menor</span>' : ''}</td><td>${esc(i.position)}</td><td>${esc(i.club || '—')}</td><td>${i.archived ? '<span class="tag">Arquivado</span>' : i.published ? '<span class="tag ok">Publicado</span>' : '<span class="tag">Não publicado</span>'}${i.hasDraft ? ' <span class="tag warn">Rascunho</span>' : ''}${i.status === 'validar' && i.published ? ' <span class="tag">Por confirmar</span>' : ''}</td><td><a class="btn sm" href="#/${kind}/${i.id}">Editar</a>${i.isNew ? '' : ` <button class="btn sm danger" type="button" data-rm="${esc(i.id)}" data-rmn="${esc(i.name)}">Remover</button>`}</td></tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhum resultado.</td></tr>`;
     root.querySelector('#pe-count')!.textContent = `${rows.length} de ${items.length}`;
   };
-  root.innerHTML = `<div class="panel"><div class="pe-bar"><input id="pe-q" type="search" placeholder="Pesquisar por nome ou clube" aria-label="Pesquisar"><select id="pe-f" aria-label="Filtrar"><option value="todos">Todos</option><option value="publicados">Publicados</option><option value="validar">Por confirmar</option><option value="rascunhos">Rascunhos</option><option value="arquivados">Arquivados</option></select><span class="muted small" id="pe-count"></span><span class="spacer"></span><a class="btn primary sm" id="pe-add" href="#/${kind}/novo">${L.add}</a></div>
+  root.innerHTML = `<div class="panel"><div class="pe-bar"><input id="pe-q" type="search" placeholder="Pesquisar por nome ou clube" aria-label="Pesquisar"><select id="pe-f" aria-label="Filtrar"><option value="todos">Todos</option><option value="publicados">Publicados</option><option value="validar">Por confirmar</option><option value="rascunhos">Rascunhos</option><option value="arquivados">Arquivados</option></select><span class="muted small" id="pe-count"></span><span class="spacer"></span>${kind === 'atletas' ? '<button class="btn sm" type="button" id="pe-ord" aria-expanded="false">Ordenar atletas</button>' : ''}<a class="btn primary sm" id="pe-add" href="#/${kind}/novo">${L.add}</a></div>
+  <p id="pe-msg" class="pe-msg" aria-live="polite"></p><div id="pe-ordbox" hidden></div>
   <div class="tblwrap"><table class="tbl"><thead><tr><th>Nome</th><th>${kind === 'atletas' ? 'Posição' : kind === 'noticias' ? 'Tipo · data' : 'Função'}</th><th>${kind === 'atletas' || kind === 'treinadores' ? 'Clube' : ''}</th><th>Estado</th><th></th></tr></thead><tbody id="pe-rows"></tbody></table></div>
   <p class="muted small">Arquivar esconde a ficha do website sem a apagar. Alterações e fichas novas ficam em rascunho até serem publicadas.</p></div>`;
   root.querySelector<HTMLInputElement>('#pe-q')!.addEventListener('input', (e) => { q = (e.target as HTMLInputElement).value.trim().toLowerCase(); draw(); });
@@ -49,6 +50,28 @@ export async function viewList(root: HTMLElement, kind: Kind) {
     if (!confirm(`Remover «${b.dataset.rmn}» definitivamente? A ficha e a fotografia deixam de existir no projeto (fica uma cópia de segurança na pasta «_arquivo/removidos»). Para só esconder do website, abre a ficha e usa «Arquivar».`)) return;
     try { await post(`/people/${kind}/${b.dataset.rm}/remove`, { confirm: true }); toast(root, 'Removido. O site é reconstruído dentro de 1 a 2 minutos.'); setTimeout(() => location.reload(), 900); } catch (er) { toast(root, (er as Error).message, true); }
   });
+  draw();
+  root.querySelector('#pe-ord')?.addEventListener('click', async (e) => { const b = e.currentTarget as HTMLElement, box = root.querySelector<HTMLElement>('#pe-ordbox')!; const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) try { await viewOrder(root, box); } catch (er) { toast(root, (er as Error).message, true); } });
+}
+
+/** Ordem dos atletas no site: arrastar, setas ou «1.º». Só muda o site ao clicar em «Publicar ordem». */
+async function viewOrder(root: HTMLElement, box: HTMLElement) {
+  let list: any[] = (await api('/people/ordem')).items; const before = list.map((x) => x.id).join();
+  box.innerHTML = `<div class="ord-head"><p class="muted small">É esta a ordem na página Atletas (sem filtros) e no Mapa de Talentos. Arrasta ou usa as setas; só muda no site depois de «Publicar ordem».</p><button class="btn primary sm" type="button" id="ord-pub" disabled>Publicar ordem</button></div><ol class="ord-list" id="ord-list"></ol>`;
+  const ol = box.querySelector<HTMLElement>('#ord-list')!, pub = box.querySelector<HTMLButtonElement>('#ord-pub')!;
+  const draw = (focus?: [string, string]) => {
+    ol.innerHTML = list.map((x, i) => `<li draggable="true" data-id="${esc(x.id)}"><span class="ord-n">${i + 1}</span><b>${esc(x.name)}</b><span class="muted small">${esc([x.position, x.club].filter(Boolean).join(' · '))}</span><span class="spacer"></span><button class="btn sm" type="button" data-mv="first" ${i ? '' : 'disabled'} aria-label="Colocar ${esc(x.name)} em primeiro lugar">1.º</button><button class="btn sm" type="button" data-mv="up" ${i ? '' : 'disabled'} aria-label="Subir ${esc(x.name)}">↑</button><button class="btn sm" type="button" data-mv="down" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Descer ${esc(x.name)}">↓</button></li>`).join('');
+    pub.disabled = list.map((x) => x.id).join() === before;
+    if (focus) ol.querySelector<HTMLButtonElement>(`[data-id="${focus[0]}"] [data-mv="${focus[1]}"]:not(:disabled)`)?.focus();
+  };
+  const move = (from: number, to: number) => { const [x] = list.splice(from, 1); list.splice(to, 0, x); };
+  ol.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mv]'); if (!b) return; const id = b.closest('li')!.dataset.id!, i = list.findIndex((x) => x.id === id); move(i, b.dataset.mv === 'first' ? 0 : b.dataset.mv === 'up' ? i - 1 : i + 1); draw([id, b.dataset.mv!]); });
+  let drag = '';
+  ol.addEventListener('dragstart', (e) => { drag = (e.target as HTMLElement).closest('li')?.dataset.id ?? ''; if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag); } });
+  ol.addEventListener('dragover', (e) => { if (!drag) return; e.preventDefault(); const li = (e.target as HTMLElement).closest('li'); ol.querySelectorAll('.over').forEach((x) => x !== li && x.classList.remove('over')); li?.classList.add('over'); });
+  ol.addEventListener('drop', (e) => { e.preventDefault(); const to = (e.target as HTMLElement).closest('li')?.dataset.id; if (drag && to && drag !== to) move(list.findIndex((x) => x.id === drag), list.findIndex((x) => x.id === to)); drag = ''; draw(); });
+  ol.addEventListener('dragend', () => { drag = ''; ol.querySelectorAll('.over').forEach((x) => x.classList.remove('over')); });
+  pub.addEventListener('click', async () => { pub.disabled = true; try { const r = await post('/people/ordem/publish', { ordem: list.map((x) => x.id) }); toast(root, r.noChanges ? 'A ordem já estava publicada assim.' : 'Ordem: ' + pubText(r)); await viewOrder(root, box); } catch (er) { toast(root, (er as Error).message, true); pub.disabled = false; } });
   draw();
 }
 
@@ -91,7 +114,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
      <label class="fld"><span>Biografia (inglês)</span><textarea name="bioEn" rows="5" maxlength="4000">${v(f.bioEn)}</textarea></label>
      <fieldset class="fades"><legend>Ligações (https)</legend>${['transfermarkt', 'zerozero', 'instagram'].map((k) => `<label class="fld"><span>${k}</span><input type="url" name="l-${k}" value="${v(f.links?.[k])}" maxlength="300"></label>`).join('')}</fieldset>
      <div class="pe-three"><label class="fld"><span>Estado editorial</span><select name="status"><option value="validar"${f.status !== 'confirmado' ? ' selected' : ''}>Por confirmar</option><option value="confirmado"${f.status === 'confirmado' ? ' selected' : ''}>Confirmado pelo cliente</option></select></label>
-       <label class="fld"><span>Ordem</span><input type="number" name="order" min="0" max="9999" value="${v(f.order ?? 100)}"></label>
+       <label class="fld"><span>${kind === 'atletas' ? 'Ordem (só para quem ainda não foi ordenado em «Ordenar atletas»)' : 'Ordem'}</span><input type="number" name="order" min="0" max="9999" value="${v(f.order ?? 100)}"></label>
        ${kind === 'atletas' ? `<label class="chk"><input type="checkbox" name="featured" ${f.featured ? 'checked' : ''}> Destacado</label>` : ''}</div>
      ${kind === 'atletas' ? `<fieldset class="fades"><legend>Ocultar no perfil público</legend><label class="chk"><input type="checkbox" data-h="birthDate" ${checkedHide('birthDate')}> Data de nascimento</label><label class="chk"><input type="checkbox" data-h="height" ${checkedHide('height')}> Altura</label><label class="chk"><input type="checkbox" data-h="foot" ${checkedHide('foot')}> Pé</label></fieldset>` : ''}
      <label class="chk"><input type="checkbox" name="published" ${f.published !== false && !archived ? 'checked' : ''}> Visível no website depois de publicar</label>

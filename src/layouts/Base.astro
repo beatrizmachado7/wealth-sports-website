@@ -16,6 +16,7 @@ import VideoDialog from '../components/VideoDialog.astro';
 import designState from '../content/visual/design.json';
 import { designCss, validateDesign } from '../../wc/core/design';
 import site from '../data/site.json';
+import { linkTransfermarkt } from '../data/links';
 import { t, LOCALE, OG_LOCALE, type Lang } from '../i18n';
 import { getImage } from 'astro:assets';
 import defaultOg from "../assets/uploads/agencia/arnas-voitinovicius-baliza.jpg";
@@ -58,7 +59,7 @@ const org = {
   taxID: site.nif,
   sport: lang === 'en' ? 'Football' : 'Futebol',
   address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.postalCode, addressLocality: site.address.city, addressCountry: 'PT' },
-  sameAs: socialVisible.filter((i) => i.url.startsWith('https:')).map((i) => i.url).concat(site.transfermarkt),
+  sameAs: socialVisible.filter((i) => i.url.startsWith('https:')).map((i) => i.url).concat(linkTransfermarkt(site.transfermarkt)),
 };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 ---

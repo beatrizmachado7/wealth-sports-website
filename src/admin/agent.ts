@@ -160,7 +160,7 @@ function start() {
     const slides = sl.length > 1 ? sl.map((x) => x.querySelector('img')?.currentSrc || x.querySelector('img')?.src || '') : undefined;
     const slide = sl.findIndex((x) => (e.dataset.wcSlide ? x === e : x.classList.contains('is-active')));
     return {
-      slides, slide: Math.max(0, slide),
+      slideIds: sl.length > 1 ? sl.map((x) => x.dataset.wcId ?? '') : undefined, slides, slide: Math.max(0, slide),
       height: Math.round(hero ?? r.height), padTop: Math.round(parseFloat(cs.paddingTop) || 0), padBottom: Math.round(parseFloat(cs.paddingBottom) || 0),
       contentWidth: Math.round(shell?.getBoundingClientRect().width ?? r.width), opacity: Math.round((parseFloat(cs.opacity) || 1) * 100),
       offsetX: (() => { const t = getComputedStyle(e).translate; const v = parseFloat(t === 'none' ? '0' : t.split(' ')[0]); return Number.isFinite(v) ? Math.round(v) : 0; })(),
@@ -350,7 +350,7 @@ function start() {
     }
     else if (m.t === 'mode' && (m.mode === 'edit' || m.mode === 'preview')) {
       mode = m.mode; html.classList.toggle('wc-edit', mode === 'edit');
-      if (mode === 'preview') { document.querySelectorAll('[contenteditable]').forEach((x) => x.removeAttribute('contenteditable')); selected = null; }
+      if (mode === 'preview') { document.querySelectorAll('[contenteditable]').forEach((x) => x.removeAttribute('contenteditable')); selected = null; const fs = state?.first && document.querySelector<HTMLElement>(`[data-wc-slide][data-wc-id="${CSS.escape(state.first)}"]`); if (fs) { const sib = [...fs.parentElement!.querySelectorAll<HTMLElement>(':scope > picture')]; document.querySelectorAll<HTMLButtonElement>('[data-hero] [data-slide]')[sib.indexOf(fs)]?.click(); } }
       place();
     } else if (m.t === 'slide' && typeof m.id === 'string' && Number.isInteger(m.i)) {
       const box0 = el('image', m.id); const box = box0?.dataset.wcSlide ? box0.parentElement : box0; const sl = box ? [...box.querySelectorAll<HTMLElement>(':scope > picture')] : [];
@@ -368,6 +368,6 @@ function start() {
   });
   document.querySelectorAll<HTMLElement>('.page-hero').forEach((h) => { h.dataset.wcBg = h.classList.contains('has-bg') ? '1' : '0'; });
   html.classList.add('wc-edit');
-  const inv = [...document.querySelectorAll<HTMLElement>('[data-wc-id]')].map((e) => ({ id: e.dataset.wcId!, label: label(e), kind: e.dataset.wcKind === 'image' ? 'image' : 'section' }));
+  const inv = [...document.querySelectorAll<HTMLElement>('[data-wc-id]')].filter((e, i, all) => all.findIndex((x) => x.dataset.wcId === e.dataset.wcId) === i).map((e) => ({ id: e.dataset.wcId!, label: label(e), kind: e.dataset.wcKind === 'image' ? 'image' : 'section' }));
   post({ t: 'ready', inventory: inv, lang, device: device() });
 }

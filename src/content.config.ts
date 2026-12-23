@@ -1,10 +1,11 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { positionOf } from './data/positions';
+import { linkTransfermarkt } from './data/links';
 
 /** Categorias de vídeo suportadas. Só aparecem no site quando têm conteúdo. */
 export const VIDEO_CATEGORIES = ['Highlights', 'Golos', 'Assistências', 'Entrevistas', 'Seleção'] as const;
-export const GROUPS = ['Guarda-redes', 'Defesas', 'Médios', 'Avançados'] as const;
+export const GROUPS = ['Guarda-redes', 'Defesas', 'Alas', 'Médios', 'Avançados'] as const;
 
 const atletas = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/atletas' }),
@@ -28,6 +29,8 @@ const atletas = defineCollection({
       foot: z.string().optional(),
       photo: image().optional(),
       photoAlt: z.string().optional(),
+      /** true = a fotografia foi trocada no painel; o perfil usa-a em vez do recorte antigo (src/assets/cutouts) */
+      semRecorte: z.boolean().default(false),
       featured: z.boolean().default(false),
       order: z.number().default(100),
       published: z.boolean().default(true),
@@ -37,7 +40,7 @@ const atletas = defineCollection({
       hideFields: z.array(z.enum(['birthDate', 'height', 'foot'])).default([]),
       links: z
         .object({
-          transfermarkt: z.string().url().or(z.literal('')).optional(),
+          transfermarkt: z.string().url().transform(linkTransfermarkt).or(z.literal('')).optional(),
           zerozero: z.string().url().or(z.literal('')).optional(),
           instagram: z.string().url().or(z.literal('')).optional(),
         })
@@ -52,7 +55,8 @@ const atletas = defineCollection({
             provider: z.enum(['youtube', 'vimeo', 'vsports', 'file']),
             url: z.string(),
             embed: z.string().optional(),
-            date: z.string().optional(),
+            /** o painel grava a data sem aspas e o YAML lê-a como Date: aceita os dois formatos (senão a construção do site falhava) */
+            date: z.union([z.string(), z.date()]).optional().transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v)),
             thumbnail: image().optional(),
             credit: z.string().optional(),
             published: z.boolean().default(true),
@@ -79,12 +83,14 @@ const treinadores = defineCollection({
       countries: z.array(z.string().length(2)).default([]),
       photo: image().optional(),
       photoAlt: z.string().optional(),
+      /** true = a fotografia foi trocada no painel; o perfil usa-a em vez do recorte antigo (src/assets/cutouts) */
+      semRecorte: z.boolean().default(false),
       focus: z.string().optional(),
       focusMobile: z.string().optional(),
       order: z.number().default(100),
       published: z.boolean().default(true),
       status: z.enum(['validar', 'confirmado']).default('validar'),
-      links: z.object({ zerozero: z.string().url().or(z.literal('')).optional(), transfermarkt: z.string().url().or(z.literal('')).optional(), instagram: z.string().url().or(z.literal('')).optional() }).default({}),
+      links: z.object({ zerozero: z.string().url().or(z.literal('')).optional(), transfermarkt: z.string().url().transform(linkTransfermarkt).or(z.literal('')).optional(), instagram: z.string().url().or(z.literal('')).optional() }).default({}),
       bioEn: z.string().optional(),
     }),
 });
@@ -100,7 +106,7 @@ const noticias = defineCollection({
       cover: image().optional(),
       athletes: z.array(z.string()).default([]),
       sourceName: z.string().optional(),
-      sourceUrl: z.string().url().optional(),
+      sourceUrl: z.string().url().transform(linkTransfermarkt).optional(),
       published: z.boolean().default(true),
       titleEn: z.string().optional(),
       excerptEn: z.string().optional(),

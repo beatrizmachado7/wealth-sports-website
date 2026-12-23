@@ -19,7 +19,7 @@ const RAW: Record<string, PageDef> = {
         { id: 'partners', label: 'Parceiros', mode: 'min' },
         { id: 'social', label: 'Redes sociais', mode: 'min' },
       ],
-      images: [{ id: 'hero.image', label: 'Fotografia do hero' }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `hero.image.${n}`, label: `Fotografia ${n} do topo` }))],
+      images: [{ id: 'hero.image', label: 'Fotografia do hero' }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `hero.image.${n}`, label: `Fotografia ${n} do topo` })), { id: 'hero.image.7', label: 'Fotografia do topo: Miguel Patrício', def: { desktop: { focusX: 47, focusY: 30 }, mobile: { focusX: 44, focusY: 34, zoom: 118 } } }],
       links: [{ id: 'talent.link', label: 'Ligação: ver todos os atletas' }, { id: 'about.link', label: 'Ligação: a nossa filosofia' }, { id: 'news.link', label: 'Ligação: todas as notícias' }],
       texts: [
         { id: 'hero.title.top', label: 'Título do hero (linha 1)' },

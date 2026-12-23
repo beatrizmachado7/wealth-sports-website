@@ -21,13 +21,13 @@ export async function mountEditor(root: HTMLElement) {
   const isShell = (k: string) => k.startsWith('shell.');
   const splitState = (s: VisualState) => {
     const pick = (o: Record<string, any> | undefined, want: boolean) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => isShell(k) === want));
-    const part = (id: string, want: boolean): VisualState => ({ version: 1, page: id, texts: pick(s.texts, want) as any, styles: pick(s.styles, want) as any, images: pick(s.images, want) as any, links: pick(s.links, want) as any, lists: pick(s.lists, want) as any, ...((s.removedImages ?? []).filter((k) => isShell(k) === want).length ? { removedImages: (s.removedImages ?? []).filter((k) => isShell(k) === want) } : {}) });
+    const part = (id: string, want: boolean): VisualState => ({ version: 1, page: id, texts: pick(s.texts, want) as any, styles: pick(s.styles, want) as any, images: pick(s.images, want) as any, links: pick(s.links, want) as any, lists: pick(s.lists, want) as any, ...((s.removedImages ?? []).filter((k) => isShell(k) === want).length ? { removedImages: (s.removedImages ?? []).filter((k) => isShell(k) === want) } : {}), ...(!want && s.first ? { first: s.first } : {}) });
     return { page: part(s.page, false), shell: part('shell', true) };
   };
   const joinState = (pg: VisualState, sh: VisualState): VisualState => ({ ...pg, texts: { ...pg.texts, ...sh.texts }, styles: { ...pg.styles, ...sh.styles }, images: { ...(pg.images ?? {}), ...(sh.images ?? {}) }, links: { ...(pg.links ?? {}), ...(sh.links ?? {}) }, lists: { ...(pg.lists ?? {}), ...(sh.lists ?? {}) }, ...((pg.removedImages?.length || sh.removedImages?.length) ? { removedImages: [...(pg.removedImages ?? []), ...(sh.removedImages ?? [])] } : {}) });
   let shellPub: VisualState = emptyState('shell');
   /** compara só o conteúdo real (ignora chaves vazias) */
-  const norm = (v: VisualState) => JSON.stringify([v.texts, v.styles, v.images, v.links, v.lists, v.removedImages].map((o) => Object.fromEntries(Object.entries(o ?? {}).sort(([a], [b]) => a.localeCompare(b)))));
+  const norm = (v: VisualState) => JSON.stringify([v.texts, v.styles, v.images, v.links, v.lists, v.removedImages, { first: v.first }].map((o) => Object.fromEntries(Object.entries(o ?? {}).sort(([a], [b]) => a.localeCompare(b)))));
   let page = pages[0];
   let lang: 'pt' | 'en' = 'pt';
   let device: Device = 'desktop';
@@ -76,6 +76,9 @@ export async function mountEditor(root: HTMLElement) {
 
   /** substitui a fotografia de um elemento (anula uma remoção anterior) */
   const setImage = (id: string, file: string) => { (state.images ??= {})[id] = { file }; if (state.removedImages) { state.removedImages = state.removedImages.filter((x) => x !== id); if (!state.removedImages.length) delete state.removedImages; } };
+  /** topo da Home: id da miniatura i e id da fotografia inicial (a escolhida no painel ou a primeira do site) */
+  const slideId = (i: number): string | undefined => (sel?.metrics as any)?.slideIds?.[i];
+  const firstSlide = () => state.first ?? (sel?.metrics as any)?.slideIds?.[0];
   const isRemoved = (id: string) => !!state.removedImages?.includes(id);
   const getProps = (id: string): Props => state.styles[id]?.[device] ?? {};
   const setProp = (id: string, patch: Partial<Props>, push = true) => {
@@ -220,7 +223,7 @@ export async function mountEditor(root: HTMLElement) {
       <p class="muted small">Também podes arrastar a fotografia diretamente no website para a posicionar.</p>
       <label class="fld"><span>Ajuste</span><select data-fit><option value="">Predefinido</option><option value="cover" ${cur.fit === 'cover' ? 'selected' : ''}>Cobrir (cover)</option><option value="contain" ${cur.fit === 'contain' ? 'selected' : ''}>Conter (contain)</option></select></label>
       <h3 class="sub3">Fotografia</h3>
-      ${(sel.metrics as any).slides && !state.images?.[sel.id] ? `<p class="muted small">O topo tem ${(sel.metrics as any).slides.length} fotografias que alternam no site. Aqui ficam paradas: clica numa miniatura (ou diretamente numa fotografia) e ajusta só essa, sem mexer nas outras.</p><div class="slides">${(sel.metrics as any).slides.map((u: string, i: number) => `<button type="button" class="slide${i === (sel!.metrics as any).slide ? ' on' : ''}" data-sl="${i}" aria-label="Fotografia ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
+      ${(sel.metrics as any).slides && !state.images?.[sel.id] ? `<p class="muted small">O topo tem ${(sel.metrics as any).slides.length} fotografias que alternam no site. Aqui ficam paradas: clica numa miniatura (ou diretamente numa fotografia) e ajusta só essa, sem mexer nas outras.</p><div class="slides">${(sel.metrics as any).slides.map((u: string, i: number) => `<button type="button" class="slide${i === (sel!.metrics as any).slide ? ' on' : ''}" data-sl="${i}" aria-label="Fotografia ${i + 1}${slideId(i) === firstSlide() ? ' (inicial)' : ''}"><img src="${esc(u)}" alt="">${slideId(i) === firstSlide() ? '<i class="chip">Inicial</i>' : ''}</button>`).join('')}</div>${/^hero\.image\.\d+$/.test(sel.id) ? `<button class="btn block" id="imgfirst" type="button" ${sel.id === firstSlide() || isRemoved(sel.id) ? 'disabled' : ''}>${sel.id === firstSlide() ? 'É a fotografia inicial da Homepage' : 'Usar como fotografia inicial'}</button>` : ''}` : ''}
       ${state.images?.[sel.id] ? `<p class="muted small">Fotografia substituída por <code>${esc(state.images[sel.id].file)}</code> (rascunho até publicar).</p>` : ''}
       <input type="file" id="imgfile" accept="image/jpeg,image/png,image/webp" hidden>
       ${isRemoved(sel.id) ? `<p class="notice small" role="status"><b>Imagem removida</b> neste rascunho. O ficheiro original continua guardado e nenhuma outra imagem foi afetada.</p>` : ''}
@@ -247,7 +250,7 @@ export async function mountEditor(root: HTMLElement) {
     p.querySelectorAll<HTMLElement>('[data-rp]').forEach((b) => b.addEventListener('click', () => { const bid = b.dataset.b ?? sel!.id; const per = state.styles[bid]?.[device] as any; if (per) { delete per[b.dataset.rp!]; if (b.dataset.rp === 'fade') { delete per.fadeExtent; delete per.fadeSoftness; } if (!Object.keys(per).length) { delete state.styles[bid][device]; if (!Object.keys(state.styles[bid]).length) delete state.styles[bid]; } } commit(); pushState(); renderProps(); }));
     p.querySelectorAll<HTMLButtonElement>('[data-sl]').forEach((b) => b.addEventListener('click', () => {
       const i = Number(b.dataset.sl); frame.contentWindow?.postMessage({ wc: 1, t: 'slide', id: sel!.id, i }, location.origin);
-      if (/^hero\.image\.\d+$/.test(sel!.id)) frame.contentWindow?.postMessage({ wc: 1, t: 'select', kind: 'image', id: `hero.image.${i + 1}` }, location.origin);
+      if (/^hero\.image\.\d+$/.test(sel!.id)) frame.contentWindow?.postMessage({ wc: 1, t: 'select', kind: 'image', id: (sel!.metrics as any).slideIds?.[i] ?? sel!.id }, location.origin);
       p.querySelectorAll('[data-sl]').forEach((x) => x.classList.toggle('on', x === b));
     }));
     const pick = p.querySelector<HTMLButtonElement>('#imgpick'); const inp = p.querySelector<HTMLInputElement>('#imgfile');
@@ -290,7 +293,8 @@ export async function mountEditor(root: HTMLElement) {
     }));
     p.querySelector('#imgremove')?.addEventListener('click', () => { p.querySelector<HTMLElement>('#imgconfirm')!.hidden = false; (p.querySelector('#imgremove') as HTMLElement).hidden = true; });
     p.querySelector('#imgno')?.addEventListener('click', () => { p.querySelector<HTMLElement>('#imgconfirm')!.hidden = true; (p.querySelector('#imgremove') as HTMLElement).hidden = false; });
-    p.querySelector('#imgyes')?.addEventListener('click', () => { if (!sel) return; const id = sel.id; if (state.images) delete state.images[id]; state.removedImages = [...new Set([...(state.removedImages ?? []), id])]; commit(); pushState(); renderProps(); setStatus('Imagem removida no rascunho (podes restaurá-la). Ainda não publicada.'); });
+    p.querySelector('#imgfirst')?.addEventListener('click', () => { if (!sel) return; state.first = sel.id; commit(); pushState(); renderProps(); setStatus('Fotografia inicial alterada no rascunho (ainda não publicada).'); });
+    p.querySelector('#imgyes')?.addEventListener('click', () => { if (!sel) return; const id = sel.id; if (state.images) delete state.images[id]; if (state.first === id) delete state.first; state.removedImages = [...new Set([...(state.removedImages ?? []), id])]; commit(); pushState(); renderProps(); setStatus('Imagem removida no rascunho (podes restaurá-la). Ainda não publicada.'); });
     p.querySelector('#imgrestore')?.addEventListener('click', () => { if (!sel) return; const id = sel.id; state.removedImages = (state.removedImages ?? []).filter((x) => x !== id); if (!state.removedImages.length) delete state.removedImages; commit(); pushState(); renderProps(); setStatus('Imagem restaurada.'); });
     p.querySelector('#imgframe')?.addEventListener('click', () => { if (sel) resetProps(sel.id); renderProps(); });
     p.querySelector('#imgreset')?.addEventListener('click', () => { if (state.images && sel) delete state.images[sel.id]; commit(); pushState(); renderProps(); });

@@ -140,6 +140,8 @@ export async function handle(req: Request): Promise<Response> {
   }
   /* ---------- Atletas e treinadores (Fase 04) ---------- */
   if (path === '/people/options' && req.method === 'GET') return json({ positions: POSITIONS.map((p) => p.pt), countries: Object.values(COUNTRIES).map((c) => ({ code: c.code, pt: c.pt })), clubs: clubs.listClubs().map((c) => c.name) });
+  if (path === '/people/ordem' && req.method === 'GET') return json({ items: people.orderView() });
+  if (path === '/people/ordem/publish' && req.method === 'POST') { try { return json({ ok: true, ordem: people.publishOrder(await req.json()) }); } catch (e) { return json({ error: (e as Error).message }, 409); } }
   const pm = path.match(/^\/people\/(atletas|treinadores|noticias|equipa)(?:\/([a-z0-9-]+)(\/draft|\/publish|\/archive|\/restore|\/remove|\/photo-file)?)?$/);
   if (pm) {
     const kind = pm[1] as people.Kind, id = pm[2], act = pm[3];

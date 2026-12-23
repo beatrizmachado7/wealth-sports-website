@@ -12,7 +12,7 @@ const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang).roster;
 const athletes = await getAthletes();
 const coaches = await getCoaches();
-const groups = ['Todos', ...GROUPS, ...(coaches.length ? ['Treinadores'] : [])];
+const groups = ['Todos', ...GROUPS.filter((g) => g !== 'Alas' || athletes.some((a) => a.data.group === 'Alas')), ...(coaches.length ? ['Treinadores'] : [])];
 const PAGE = 12;
 ---
 <Base lang={lang} alt={route(lang === 'pt' ? 'en' : 'pt', 'athletes')} title={t(lang).nav.athletes} description={lang === 'en' ? `Meet the ${athletes.length} athletes represented by Wealth Sports Management: profiles, clubs, positions and highlight videos.` : `Conheça os ${athletes.length} atletas representados pela Wealth Sports Management: percurso, clubes, posições e vídeos de jogo.`}>

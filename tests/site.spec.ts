@@ -83,15 +83,16 @@ test('Perfil: modal de highlights acessível (abrir, Escape, foco)', async ({ pa
   await expect(card).toBeFocused();
 });
 
-test('Perfil sem vídeos mostra estado vazio', async ({ page }) => {
+test('Perfil sem vídeos omite a secção de vídeos e o botão de highlight', async ({ page }) => {
   await page.goto('/atletas/artiom-sankin/');
-  await expect(page.locator('.video-empty')).toBeVisible();
-  await expect(page.locator('.video-grid')).toHaveCount(0);
+  await expect(page.locator('#highlights')).toHaveCount(0);
+  await expect(page.locator('.video-empty')).toHaveCount(0);
+  await expect(page.locator('.profile-cta:not(.profile-ext)')).toHaveCount(0);
 });
 
 test('VSPORTS usa embed oficial', async ({ page }) => {
   await page.goto('/atletas/miguel-patricio/');
-  await page.locator('.video-grid [data-video]').first().click();
+  await page.locator('main [data-video]').first().click();
   await expect(page.locator('#dialog-media iframe')).toHaveAttribute('src', /^https:\/\/vsports\.pt\/vsports\/embd\//);
 });
 
@@ -165,8 +166,7 @@ test('Bilingue: lang, hreflang e seletor de idioma', async ({ page }) => {
   await page.locator('.header-actions .lang-switch').click();
   await expect(page).toHaveURL(/\/en\/athletes\/tiago-luis\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
-  await expect(page.locator('.profile-stats')).toContainText('Position');
-  await expect(page.locator('.bio')).toContainText('born on');
+  await expect(page.locator('.pv-facts')).toContainText('Position');
   await page.goto('/en/contact/');
   await expect(page.locator('#contact-form')).toHaveAttribute('action', '/en/contact/thank-you/');
   await page.locator('#contact-form button[type=submit]').click();
@@ -202,11 +202,14 @@ test('Alterações pedidas: removidos, faixa, títulos, ícones sociais, sem sub
     await expect(page.locator('.header-social a')).toHaveCount(4);
   }
   await page.goto('/');
-  await expect(page.locator('.marquee-word').first()).toHaveText('Wealth Sports Management | A Way Of Life');
-  await expect(page.locator('main h2').filter({ hasText: 'em movimento' })).toHaveCount(1);
+  await expect(page.locator('.marquee-word').first()).toHaveText('WEALTH SPORTS MANAGEMENT');
+  await expect(page.locator('.marquee-motto').first()).toHaveText('A WAY OF LIFE');
+  await expect(page.locator('main h2').filter({ hasText: 'NOTÍCIAS WEALTH' })).toHaveCount(1);
   await page.goto('/en/news/');
   await expect(page.locator('h1')).toContainText('WEALTH');
-  await expect(page.locator('h1')).toContainText('in motion.');
+  await expect(page.locator('h1')).toContainText('NEWS');
+  await page.goto('/noticias/');
+  await expect(page.locator('h1')).toContainText('NOTÍCIAS');
 });
 
 test('Vídeos do YouTube entram automaticamente e botões sem setas', async ({ page }) => {
@@ -217,7 +220,7 @@ test('Vídeos do YouTube entram automaticamente e botões sem setas', async ({ p
   const actions = await page.locator('.action, .text-link, .header-contact').allInnerTexts();
   for (const a of actions) expect(a).not.toMatch(/[↗↓←→]/);
   await page.goto('/atletas/vicente-branco/');
-  expect(await page.locator('.video-grid [data-video]').count()).toBeGreaterThan(0);
+  expect(await page.locator('main [data-video]').count()).toBeGreaterThan(0);
 });
 
 test('Ícones sociais: hover só muda a cor', async ({ page }) => {

@@ -7,6 +7,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync
 import { join, resolve, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { POSITIONS } from '../../src/data/positions.ts';
+import { sortAtletas } from '../../src/data/ordem.ts';
+import { linkTransfermarkt } from '../../src/data/links.ts';
 import { COUNTRIES } from '../../src/data/countries.ts';
 
 export type Kind = 'atletas' | 'treinadores' | 'noticias' | 'equipa';
@@ -40,11 +42,17 @@ export function joinMd(front: Record<string, any>, body: string) {
 export function readPublished(k: Kind, id: string) {
   const f = file(k, id);
   if (!existsSync(f)) return null;
-  return JSON_KIND(k) ? { front: JSON.parse(readFileSync(f, 'utf8')), body: '' } : splitMd(readFileSync(f, 'utf8'));
+  return JSON_KIND(k) ? { front: JSON.parse(readFileSync(f, 'utf8')), body: '' } : comLinks(splitMd(readFileSync(f, 'utf8')));
+}
+/** fichas antigas: o painel já mostra (e grava) o endereço .com do Transfermarkt */
+function comLinks<T extends { front: Record<string, any> }>(d: T): T {
+  const l = d.front?.links; if (l && typeof l.transfermarkt === 'string') l.transfermarkt = linkTransfermarkt(l.transfermarkt);
+  if (typeof d.front?.sourceUrl === 'string') d.front.sourceUrl = linkTransfermarkt(d.front.sourceUrl);
+  return d;
 }
 export function readDraft(k: Kind, id: string): PersonDraft | null {
   const f = dfile(k, id);
-  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
+  return existsSync(f) ? comLinks(JSON.parse(readFileSync(f, 'utf8'))) : null;
 }
 export function listIds(k: Kind) {
   const set = new Set<string>();
@@ -72,7 +80,7 @@ const url = (v: unknown, label: string) => {
   if (!s) return '';
   let u: URL; try { u = new URL(s); } catch { throw new Error(`${label}: endereço inválido.`); }
   if (u.protocol !== 'https:') throw new Error(`${label}: o endereço tem de começar por https://`);
-  return u.toString();
+  return linkTransfermarkt(u.toString());
 };
 const focus = (v: unknown, label: string) => {
   const s = str(v, 12, label);
@@ -221,6 +229,7 @@ export function publishDraft(k: Kind, id: string, opts: { confirmMinor?: boolean
     mkdirSync(photoPubDir(k), { recursive: true });
     copyFileSync(src, join(photoPubDir(k), `${id}.webp`));
     front[pf] = `../../assets/uploads/${k}/${id}.webp`;
+    if (k === 'atletas' || k === 'treinadores') front.semRecorte = true; // fotografia nova: o recorte antigo (sem fundo) deixa de se usar no perfil
   }
   mkdirSync(contentDir(k), { recursive: true });
   writeFileSync(file(k, id), serialize(k, front, d.body));
@@ -252,4 +261,23 @@ export function removePerson(k: Kind, id: string, confirmed = false): { status: 
   rmSync(file(k, id)); discardDraft(k, id);
   if (ph && ph.startsWith(photoPubDir(k)) && existsSync(ph)) rmSync(ph);
   return { status: 200, ok: true };
+}
+
+/* ---------- Ordem dos atletas no site (src/data/ordem-atletas.json) ---------- */
+const orderFile = () => join(ROOT(), 'src/data/ordem-atletas.json');
+export function readOrder(): string[] { try { const o = JSON.parse(readFileSync(orderFile(), 'utf8')).ordem; return Array.isArray(o) ? o.filter((x: unknown): x is string => typeof x === 'string' && ID_RE.test(x)) : []; } catch { return []; } }
+/** Atletas publicados, pela ordem em que aparecem no site. */
+export function orderView() {
+  const items = listIds('atletas').flatMap((id) => { const f = readPublished('atletas', id)?.front; return f && f.published !== false && !f.archived ? [{ id, name: String(f.name ?? id), order: Number(f.order ?? 100), featured: !!f.featured, position: String(f.position ?? ''), club: String(f.club ?? '') }] : []; });
+  return sortAtletas(items, readOrder(), (x) => x).map(({ id, name, position, club }) => ({ id, name, position, club }));
+}
+export function publishOrder(input: any) {
+  const ids: unknown[] = Array.isArray(input?.ordem) ? input.ordem : [];
+  const known = new Set(orderView().map((x) => x.id));
+  if (!ids.length || ids.some((x) => typeof x !== 'string' || !known.has(x)) || new Set(ids).size !== ids.length) throw new Error('A lista de atletas mudou entretanto: recarrega a página e ordena de novo.');
+  // atletas publicados que não vieram na lista (ex.: acrescentados noutro separador) ficam no fim, sem se perderem
+  const ordem = [...(ids as string[]), ...orderView().map((x) => x.id).filter((id) => !ids.includes(id))];
+  mkdirSync(join(ROOT(), 'src/data'), { recursive: true });
+  writeFileSync(orderFile(), JSON.stringify({ ordem }, null, 2) + '\n');
+  return ordem;
 }

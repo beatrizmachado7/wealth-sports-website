@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import type { Athlete } from '../lib/content';
 import { visibleHighlights, normalize, pad } from '../lib/content';
+import { positionOf } from '../data/positions';
 import { t, athletePath, tPosition, tClub, tCountryCode, type Lang } from '../i18n';
 interface Props { athlete: Athlete; index: number; lang: Lang; eager?: boolean }
 const { athlete, index, lang, eager = false } = Astro.props;
@@ -10,7 +11,7 @@ const d = athlete.data;
 const hl = visibleHighlights(athlete).length;
 const position = tPosition(lang, d.position);
 const nat = (d.countries ?? []).map((c: string) => tCountryCode(lang, c)).join(' / ');
-const search = normalize([d.name, nat, d.position, position, d.club].join(' '));
+const search = normalize([d.name, nat, d.position, position, positionOf(d.position)?.key ?? '', d.club].join(' '));
 ---
 <a href={athletePath(lang, athlete.id)} class="athlete-card tm-card" aria-label={`${hl ? ui.viewHl : ui.view}: ${d.name}`}
    data-group={d.group} data-search={search} data-name={d.name} data-order={index} data-reveal style={`--d:${(index % 4) * 0.07}s`}>

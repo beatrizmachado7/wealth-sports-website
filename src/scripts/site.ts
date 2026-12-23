@@ -298,6 +298,8 @@ if (heroEl) {
   const afterLoad = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(ready, { timeout: 3000 }) : setTimeout(ready, 1500));
   if (document.readyState === 'complete') afterLoad(); else addEventListener('load', afterLoad, { once: true });
   if (!alive(0)) show(next(0, 1));
+  // ao voltar atrás o navegador pode repor a página a meio da sequência: recomeça sempre na fotografia inicial
+  addEventListener('pageshow', (e) => { if (e.persisted) { show(alive(0) ? 0 : next(0, 1)); start(); } });
   start();
 }
 
@@ -352,7 +354,7 @@ if (!reduceMotion && document.documentElement.classList.contains('motion-ok')) {
 
 /* Perfil: parallax discreto (a fotografia e o fundo movem-se a velocidades diferentes) ----- */
 {
-  const hero = $<HTMLElement>('.profile-hero');
+  const hero = $<HTMLElement>('.pv');
   if (hero && !reduceMotion && matchMedia('(min-width: 971px)').matches) {
     let tick = false;
     const run = () => {

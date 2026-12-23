@@ -13,8 +13,8 @@ for (const path of ['/', '/en/']) {
     const map = page.locator('.talent-map').first();
     await map.scrollIntoViewIfNeeded();
     const zones = page.locator('.pitch-zone');
-    expect(await zones.count()).toBe(4);
-    for (let i = 0; i < 4; i++) {
+    expect(await zones.count()).toBe(6);
+    for (let i = 0; i < 6; i++) {
       const label = zones.nth(i).locator('.pitch-zone-label');
       const before = await label.evaluate(orient);
       expect(before.det, 'determinante positivo = não espelhado').toBe(1);
@@ -29,7 +29,7 @@ test('Mapa de Talentos no telemóvel: legendas horizontais e sem transformação
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/');
   const labels = page.locator('.pitch-zone-label');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     const o = await labels.nth(i).evaluate(orient);
     expect(o.det).toBe(1);
     expect(o.wm).toBe('horizontal-tb');

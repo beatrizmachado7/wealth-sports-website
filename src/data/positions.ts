@@ -4,7 +4,7 @@
  * do campo tático (campo horizontal 105 × 68, ataque da esquerda para a direita:
  * "esquerda" do jogador = topo do desenho).
  */
-export type GroupKey = 'Guarda-redes' | 'Defesas' | 'Médios' | 'Avançados';
+export type GroupKey = 'Guarda-redes' | 'Defesas' | 'Alas' | 'Médios' | 'Avançados';
 export interface PositionDef { key: string; pt: string; en: string; group: GroupKey; x: number; y: number }
 
 export const POSITIONS: PositionDef[] = [
@@ -12,6 +12,8 @@ export const POSITIONS: PositionDef[] = [
   { key: 'DC', pt: 'Defesa Central', en: 'Centre-back', group: 'Defesas', x: 26, y: 34 },
   { key: 'LE', pt: 'Lateral Esquerdo', en: 'Left-back', group: 'Defesas', x: 28, y: 9 },
   { key: 'LD', pt: 'Lateral Direito', en: 'Right-back', group: 'Defesas', x: 28, y: 59 },
+  { key: 'LWB', pt: 'Ala Esquerdo', en: 'Left wing-back', group: 'Alas', x: 45, y: 7 },
+  { key: 'RWB', pt: 'Ala Direito', en: 'Right wing-back', group: 'Alas', x: 45, y: 61 },
   { key: 'MDC', pt: 'Médio Defensivo', en: 'Defensive midfielder', group: 'Médios', x: 42, y: 34 },
   { key: 'MC', pt: 'Médio Centro', en: 'Central midfielder', group: 'Médios', x: 52, y: 34 },
   { key: 'M', pt: 'Médio', en: 'Midfielder', group: 'Médios', x: 52, y: 34 },

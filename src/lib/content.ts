@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getChannelVideos, matchesAthlete, categoryFromTitle, normalizeTitle, type YouTubeVideo } from './youtube';
+import { sortAtletas } from '../data/ordem';
+import ordemCfg from '../data/ordem-atletas.json';
 
 export type Athlete = CollectionEntry<'atletas'>;
 type ManualHighlight = Athlete['data']['highlights'][number];
@@ -14,13 +16,10 @@ const fromChannel = (v: YouTubeVideo): Highlight => ({
 });
 export const aliasesOf = (a: Athlete) => [a.data.name, ...(a.data.youtubeAliases ?? [])];
 
-const sortAthletes = (a: Athlete, b: Athlete) =>
-  Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'pt');
-
-export async function getAthletes() {
+export async function getAthletes(): Promise<Athlete[]> {
   channel = await getChannelVideos();
   const all = await getCollection('atletas', ({ data }) => data.published);
-  return all.sort(sortAthletes);
+  return sortAtletas<Athlete>(all as Athlete[], ordemCfg.ordem, (a) => ({ id: a.id, name: a.data.name, order: a.data.order, featured: a.data.featured }));
 }
 
 export type Coach = CollectionEntry<'treinadores'>;

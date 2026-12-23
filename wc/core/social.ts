@@ -3,6 +3,8 @@
  * Usada pelo cabeçalho, rodapé e secção «Segue-nos» do site e pelo editor (mesma função de desenho nos dois lados).
  * Só se aceitam ícones da biblioteca aprovada ou imagens PNG/JPEG/WebP carregadas (nunca SVG nem código livre).
  */
+import { linkTransfermarkt } from '../../src/data/links.ts';
+
 export type SocialItem = { id: string; name: string; url: string; icon: string; size: number; color: string; visible: boolean };
 export type SocialConfig = { spacing: number; items: SocialItem[] };
 
@@ -30,7 +32,7 @@ export function safeUrl(v: unknown): string {
   if (!x) return '';
   if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(x)) return x;
   if (/^tel:\+?[0-9 ()-]{5,24}$/i.test(x)) return x;
-  try { const u = new URL(x); if (u.protocol === 'https:' && u.hostname.includes('.')) return u.toString(); } catch {}
+  try { const u = new URL(x); if (u.protocol === 'https:' && u.hostname.includes('.')) return linkTransfermarkt(u.toString()); } catch {}
   return '';
 }
 
