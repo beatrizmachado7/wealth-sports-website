@@ -345,16 +345,26 @@ img,picture,video{-webkit-user-drag:none}
 .section:not(.section--light) .athlete-card,.section:not(.section--light) .team-card,.section:not(.section--light) .news-card{outline:1px solid transparent;outline-offset:14px}
 .section:not(.section--light) .athlete-card:hover,.section:not(.section--light) .team-card:hover,.section:not(.section--light) .news-card:hover{outline-color:rgba(184,149,106,.5);box-shadow:none}
 /* Mapa de talentos: o texto das posições nunca muda de sentido (nem em hover/foco, nem no modo «tudo visível» do editor) */
-html .pitch-zone .pitch-zone-label,html .pitch-zone:hover .pitch-zone-label,html .pitch-zone:focus-visible .pitch-zone-label,html .pitch-zone[aria-pressed="true"] .pitch-zone-label,html.no-motion-fallback .talent-map .pitch-zone .pitch-zone-label{transform:rotate(180deg)!important;writing-mode:vertical-rl}
-@media (max-width:700px){html .pitch-zone .pitch-zone-label,html .pitch-zone:hover .pitch-zone-label,html .pitch-zone:focus-visible .pitch-zone-label,html .pitch-zone[aria-pressed="true"] .pitch-zone-label,html.no-motion-fallback .talent-map .pitch-zone .pitch-zone-label{transform:none!important;writing-mode:horizontal-tb}}
 /* Topo de página sem fotografia: o espaço reservado só ganha forma quando o editor lhe acrescenta uma imagem */
 .page-hero-bg[data-wc-empty]:empty{display:none}
 
-/* Mapa de talentos: corredores ALAS e posições fixas — passar o rato só realça, nunca move nem troca nada */
-html .pitch-zone.pitch-zone--lane{bottom:auto;z-index:2}
-html .pitch-zone.pitch-zone--lane .pitch-zone-label,html .pitch-zone.pitch-zone--lane:hover .pitch-zone-label,html .pitch-zone.pitch-zone--lane:focus-visible .pitch-zone-label,html .pitch-zone.pitch-zone--lane[aria-pressed="true"] .pitch-zone-label,html.no-motion-fallback .talent-map .pitch-zone.pitch-zone--lane .pitch-zone-label{writing-mode:horizontal-tb;transform:none!important;letter-spacing:.14em;padding:7px 6px;font-size:clamp(8px,.7vw,10.5px)}
-.talent-map[data-active] .pitch-zone[aria-pressed="false"]:hover .pitch-zone-label{color:var(--gold)!important}
-@media (max-width:400px){html .talent-map .pitch-zone:not(.pitch-zone--lane) .pitch-zone-label{letter-spacing:.06em;padding-inline:2px;font-size:7.5px}}
+/* Mapa de talentos: campo a preto com linhas cinzentas, sectores a tracejado e nomes na horizontal, sobre o relvado.
+   Passar o rato só realça; nunca move nem troca nada. A posição escolhida distingue-se pelo dourado. */
+.pitch-lines{stroke:#626262;stroke-width:4.6}.pitch-spots{fill:#626262}
+.zone-tint{fill:transparent;transition:fill .35s ease}
+.zone-tint[data-zone="Guarda-redes"]{fill:#1e1d1b}.zone-tint[data-zone="Avançados"]{fill:#181818}
+.talent-map[data-active] .zone-tint.is-active{fill:rgba(160,126,84,.26)}
+.zone-dividers path{stroke:rgba(178,146,98,.55);stroke-width:1.6;stroke-dasharray:9 6}
+.zone-edge{fill:none;stroke:var(--gold);stroke-width:3;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.pitch-zone{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pitch-zone--lane{z-index:2}
+.pitch-zone-label{font:italic 400 clamp(17px,1.45vw,23px)/1 var(--font-accent);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:#cbbcab;text-shadow:0 0 5px #000,0 0 2px #000}
+.pitch-zone--lane .pitch-zone-label{color:#fff}
+.pitch-zone:hover .pitch-zone-label,.pitch-zone[aria-pressed="true"] .pitch-zone-label{color:#d9b27c}
+@media (max-width:700px){.pitch-zone-label{font-size:clamp(11px,3.65vw,17px);letter-spacing:.01em}}
+.pitch-zone[data-zone="Guarda-redes"] .pitch-zone-label{margin-right:12%}
+:lang(en) .pitch-zone-label{font-size:clamp(12.5px,1.2vw,20px);letter-spacing:.01em}
+@media (max-width:700px){:lang(en) .pitch-zone-label{font-size:clamp(9.5px,3.1vw,15px);letter-spacing:0}}
 .talent-map .tm-photo img{transform:scale(1.04)}
 .talent-map .tm-card:hover .tm-photo img,.talent-map .tm-card:focus-visible .tm-photo img{transform:scale(1.04);filter:saturate(1.05)}
 
@@ -364,15 +374,10 @@ html .pitch-zone.pitch-zone--lane .pitch-zone-label,html .pitch-zone.pitch-zone-
   .hero .hero-foot small{max-width:none;white-space:nowrap;text-align:center;line-height:1.4;--ls:.08em;letter-spacing:var(--ls);margin-right:calc(var(--ls) * -1);color:rgba(244,244,244,.8);font-size:min(13px,calc((100vw - 32px) / (var(--len) * .675)))}
 }
 /* todas as posições ficam sempre legíveis; a escolhida distingue-se pelo dourado, não por apagar as outras */
-.talent-map[data-active] .zone-shade:not(.is-active){opacity:.3}
-.talent-map[data-active] .pitch-zone[aria-pressed="false"] .pitch-zone-label{color:rgba(244,244,244,.74)!important}
 .talent-map[data-active]:not([data-active="Treinadores"]) .tech-area{opacity:1}
-.zone-dividers line,.zone-dividers path{stroke:rgba(199,174,129,.5);stroke-width:1.6;stroke-dasharray:6 9}
 /* telemóvel: a fotografia do topo não ultrapassa a sua área (evita uma linha clara por baixo do degradê) */
 @media (max-width:970px){.hero .hero-slides{overflow:hidden}.hero .hero-slides:after{inset:0 0 -1px}}
 /* telemóvel: «GUARDA-REDES» não cabe na faixa da baliza; mostra a sigla, como nas alas */
-.zone-code{display:none}
-@media (max-width:700px){.zone-name{display:none}.zone-code{display:inline}}
 
 /* Topo da Homepage: enquadramento real de cada fotografia (proporção original, nunca esticada nem ampliada pela animação).
    --hz = zoom (1 = fotografia inteira em altura) · --hx/--hy = posição (0 a 1) · --ar = proporção · --mw = largura original em px (limite de ampliação).

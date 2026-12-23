@@ -35,17 +35,7 @@
 .talent-section .section-bar{margin-bottom:0}
 .talent-map{width:min(100%,calc(70vh * 1118 / 748),1240px)}
 .pitch-wrap{box-shadow:0 40px 80px -48px rgba(5,7,6,.7)}
-.pitch-lines{stroke:rgba(244,244,244,.34);stroke-width:2}
 /* etiquetas mais limpas: texto com fio dourado, sem caixa */
-.pitch-zone{padding-top:clamp(14px,2vw,28px)}
-.pitch-zone-label{position:relative;padding:0 0 9px;background:none!important;border:0!important;color:rgba(244,244,244,.78)!important;font-size:clamp(9px,.8vw,11.5px);letter-spacing:.26em}
-.pitch-zone-label:after{content:'';position:absolute;left:50%;bottom:0;width:18px;height:1px;background:var(--gold);transform:translateX(-50%);transition:width .45s var(--ease,ease)}
-.pitch-zone:hover .pitch-zone-label,.pitch-zone[aria-pressed="true"] .pitch-zone-label{color:var(--gold)!important;transform:none!important}
-.pitch-zone:hover .pitch-zone-label:after,.pitch-zone[aria-pressed="true"] .pitch-zone-label:after{width:100%}
-.talent-map[data-active] .pitch-zone[aria-pressed="false"] .pitch-zone-label{color:rgba(244,244,244,.42)!important}
-.zone-tint{transition:fill .5s ease}
-.talent-map[data-active] .zone-tint.is-active{fill:rgba(160,126,84,.12)}
-.zone-edge{stroke-width:2}
 
 /* zona de atletas */
 .talent-lists{margin-top:clamp(34px,4vw,56px)}
@@ -93,7 +83,6 @@ html.motion-ok .talent-map[data-stagger].is-visible .pitch-lines>*{stroke-dashof
 .talent-hint[hidden]{display:none}
 .talent-list-head{padding-top:.35em}
 @media (max-width:700px){
-  .pitch-zone-label:after{display:none}
   .talent-controls{gap:0 14px;margin-top:16px}
   .talent-control{border:0!important;border-bottom:1px solid rgba(5,7,6,.18)!important;background:transparent!important;color:#4a4a4a!important;text-align:left;padding:12px 0!important;min-height:44px}
   .talent-control[aria-pressed="true"]{color:var(--gold2)!important;border-bottom-color:var(--gold2)!important}
@@ -178,8 +167,6 @@ html.motion-ok .closing-contacts[data-stagger].is-visible li{opacity:1;transform
 @media (max-width:970px){.closing-cta.has-contact .shell{flex-direction:column;align-items:flex-start}.closing-contacts{width:100%;margin-top:28px}}
 .closing-cta.has-contact h2{font-size:clamp(40px,5.2vw,88px)}
 .talent-hint{margin-bottom:22px}
-.talent-map[data-active] .zone-shade:not(.is-active){opacity:.72}
-.talent-map[data-active] .zone-tint.is-active{fill:rgba(160,126,84,.2)}
 
 /* =====================================================================
    Ronda 3 — hierarquia tipográfica e mapa com atletas ao lado do campo
@@ -199,7 +186,6 @@ html.motion-ok .closing-contacts[data-stagger].is-visible li{opacity:1;transform
 .talent-map{margin-top:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,44px)}
 .talent-stage{min-width:0}
 .pitch-wrap{box-shadow:0 30px 60px -40px rgba(5,7,6,.6)}
-.pitch-lines{stroke:rgba(244,244,244,.3);stroke-width:2}
 .talent-results{min-width:0}
 .talent-lists{margin-top:0}
 @media (min-width:971px){
@@ -208,16 +194,6 @@ html.motion-ok .closing-contacts[data-stagger].is-visible li{opacity:1;transform
 }
 
 /* etiquetas das posições: verticais, centradas em cada zona */
-.pitch-zone{align-items:center;justify-content:center;padding:0}
-.pitch-zone-label{
-  writing-mode:vertical-rl;transform:rotate(180deg);
-  padding:16px 7px;background:rgba(11,12,12,.82)!important;border:0!important;
-  font:700 clamp(8px,.78vw,11px)/1 var(--font-body);letter-spacing:.3em;text-transform:uppercase;white-space:nowrap;
-  color:rgba(244,244,244,.82)!important;transition:color .35s,opacity .35s}
-.pitch-zone-label:after{display:none}
-.pitch-zone:hover .pitch-zone-label,.pitch-zone[aria-pressed="true"] .pitch-zone-label{color:var(--gold)!important;transform:rotate(180deg)!important}
-.talent-map[data-active] .pitch-zone[aria-pressed="false"] .pitch-zone-label{color:rgba(244,244,244,.4)!important}
-@media (max-width:700px){.pitch-zone-label{position:static;width:auto;height:auto;clip:auto;padding:12px 5px;font-size:8px;letter-spacing:.22em}}
 
 /* cabeça da lista e grelha de cartões */
 .talent-list-head{overflow:visible;padding-top:0;margin-bottom:clamp(16px,1.8vw,24px)}
@@ -232,8 +208,6 @@ html.motion-ok .closing-contacts[data-stagger].is-visible li{opacity:1;transform
 .tm-pos{font-size:8.5px;letter-spacing:.18em}
 .tm-club{font-size:11.5px}
 .talent-hint{min-height:2em}
-.pitch-lines{stroke:rgba(244,244,244,.42)}
-.pitch-zone-label{background:rgba(11,12,12,.6)!important}
 .tm-photo{aspect-ratio:5/6}
 
 /* Rodapé mais compacto (Wealth Control): menos altura, colunas mais próximas, ícones sociais em vez de ligações de texto */
