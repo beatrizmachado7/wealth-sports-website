@@ -13,6 +13,10 @@
         "padBottom": 4,
         "offsetX": 14,
         "offsetY": 4
+      },
+      "mobile": {
+        "offsetX": 0,
+        "offsetY": 0
       }
     },
     "hero.image": {

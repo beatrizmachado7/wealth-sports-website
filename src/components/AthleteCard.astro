@@ -24,6 +24,6 @@ const search = normalize([d.name, nat, d.position, position, positionOf(d.positi
   <span class="tm-info">
     <span class="tm-pos">{position}</span>
     <span class="tm-name">{d.name}</span>
-    <span class="tm-club">{[nat, d.club ? tClub(lang, d.club) : ''].filter(Boolean).join(' · ')}{hl ? <span class="card-badge"> · <svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {hl} {hl === 1 ? ui.video : ui.videos}</span> : ''}</span>
+    <span class="tm-club">{[nat, d.club ? tClub(lang, d.club) : ''].filter(Boolean).join(' · ')}{hl ? <span class="card-badge"><span class="sep" aria-hidden="true">&nbsp;·</span><svg class="icon-play" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {hl} {hl === 1 ? ui.video : ui.videos}</span> : ''}</span>
   </span>
 </a>

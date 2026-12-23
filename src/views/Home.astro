@@ -17,6 +17,7 @@ import visual from '../content/visual/home.json';
 import { socialHtml } from '../lib/social';
 import { wcPage } from '../lib/wc';
 import { PAGES } from '../../wc/core/registry.ts';
+import { mediaRatio } from '../lib/media';
 import { visualCss, textOf, type VisualState } from '../../wc/core/visual.ts';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -53,10 +54,10 @@ const news = (await getNews()).slice(0, 3);
         const sid = heroId(n);
         const own = (visual as any).images?.[sid]?.file as string | undefined;
         const gone = (V.removedImages ?? []).includes(sid);
-        const attrs = { class: i === 0 ? 'is-active' : '', 'data-wc-id': sid, 'data-wc-kind': 'image', 'data-wc-slide': String(n), 'data-wc-label': n === 7 ? 'Fotografia do topo: Miguel Patrício' : `Fotografia ${n} do topo`, ...(gone ? { 'data-wc-gone': '1' } : {}) };
+        const attrs = { class: i === 0 ? 'is-active' : '', 'data-wc-id': sid, 'data-wc-kind': 'image', 'data-wc-slide': String(n), style: own ? mediaRatio(own) : `--ar:${(img.width / img.height).toFixed(4)};--mw:${img.width}px`, 'data-wc-label': n === 7 ? 'Fotografia do topo: Miguel Patrício' : `Fotografia ${n} do topo`, ...(gone ? { 'data-wc-gone': '1' } : {}) };
         return own
           ? <picture {...attrs}><img src={`/media/${own}`} alt="" loading={i === 0 ? 'eager' : 'lazy'} /></picture>
-          : <Picture src={img} alt="" pictureAttributes={attrs} formats={['webp']} widths={[480, 720, 1080, img.width]} sizes="(max-width:970px) 100vw, 52vw" quality={74} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />;
+          : <Picture src={img} alt="" pictureAttributes={attrs} formats={['webp']} widths={[480, 800, 1080, img.width].filter((w, k, l) => w <= img.width && l.indexOf(w) === k)} sizes="(max-width:970px) 100vw, 700px" quality={88} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />;
       })}
     </div>
     <div class="hero-mark" aria-hidden="true">W</div>

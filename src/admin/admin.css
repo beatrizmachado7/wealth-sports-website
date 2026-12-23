@@ -171,3 +171,12 @@ body.editor-mode .shell{display:none}.edroot{position:fixed;inset:0;background:v
 .ord-list li.over{box-shadow:inset 0 2px 0 var(--gold)}.ord-n{width:26px;color:var(--gold);font-variant-numeric:tabular-nums}
 .ord-list .btn{min-width:34px}@media (max-width:700px){.ord-list li .muted{display:none}}
 .slide{position:relative}.slide .chip{position:absolute;left:4px;bottom:4px;background:#111312}
+
+/* Foto de perfil (PNG): pré-visualização sobre o fundo real do topo do perfil (estádio a preto e branco e os mesmos degradês) */
+.pf legend small{color:var(--muted);font-weight:400}.pf-prev{display:grid;grid-template-columns:1.62fr 1fr;gap:8px;align-items:end;margin:10px 0}.pf-prev[hidden]{display:none}.pf-prev figure{margin:0;min-width:0}.pf-prev figcaption{font-size:11px;color:var(--muted);margin-top:4px}
+.pf-box{position:relative;isolation:isolate;overflow:hidden;background:#121514;border-radius:4px;aspect-ratio:1.1}.pf-box.pf-m{aspect-ratio:.72}
+.pf-box:before,.pf-box:after{content:'';position:absolute;inset:0;z-index:-1;opacity:.69}.pf-box:before{background:url('../assets/uploads/agencia/estadio-plantel.jpg') center/cover;filter:grayscale(1)}.pf-box:after{background:linear-gradient(90deg,#090b0b99,#10151460),linear-gradient(0deg,#060808,transparent 58%)}
+.pf-box img{position:absolute;inset:7% 0 0;width:100%;height:93%;object-fit:contain;object-position:center bottom}.pf-m img{-webkit-mask-image:linear-gradient(#000 66%,transparent 96%);mask-image:linear-gradient(#000 66%,transparent 96%)}
+.pf-act{display:flex;flex-wrap:wrap;gap:8px}.pf-act [hidden]{display:none}.pf-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pf-act:has(.pf-in:focus-visible) label{outline:2px solid var(--gold);outline-offset:2px}
+.pf p{margin:0 0 10px}.pf p.pe-msg{margin:10px 0 0}.pf p.pe-msg:empty{display:none}.pf p:last-child{margin:10px 0 0}
+.warn-t{color:#e6c27a}

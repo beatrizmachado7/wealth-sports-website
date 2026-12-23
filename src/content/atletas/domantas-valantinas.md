@@ -1,6 +1,6 @@
 ---
 name: "Domantas Valantinas"
-position: "Médio Ofensivo"
+position: "Ala Direito"
 countries: ["LT"]
 photo: ../../assets/uploads/atletas/domantas-valantinas.webp
 photoAlt: "Domantas Valantinas em jogo, Vilnius Academy"

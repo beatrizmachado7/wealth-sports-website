@@ -24,6 +24,17 @@ export const b64 = async (f: File): Promise<string> => {
   } catch { /* se não for possível reduzir, segue o original e o servidor decide */ }
   return rawB64(f);
 };
+/** PNG transparente para o topo do perfil: segue tal como está; só é reduzido (mantendo a transparência) se for grande demais para o envio. */
+const pngB64 = async (f: File): Promise<string> => {
+  if (f.size <= 4_300_000) return rawB64(f);
+  let bmp: ImageBitmap; try { bmp = await createImageBitmap(f); } catch { throw new Error('Não foi possível ler o PNG: o ficheiro está danificado ou não é uma imagem.'); }
+  for (const max of [2600, 2000, 1600, 1200]) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png')); if (blob && blob.size <= 4_300_000) return rawB64(blob);
+  }
+  throw new Error('O PNG é demasiado grande. Exporta-o com 2000 px de altura, no máximo.');
+};
 const toast = (root: HTMLElement, msg: string, err = false) => { const t = root.querySelector<HTMLElement>('#pe-msg'); if (t) { t.textContent = msg; t.className = 'pe-msg ' + (err ? 'err' : 'ok'); t.setAttribute('role', err ? 'alert' : 'status'); } };
 
 /* ---------------- lista ---------------- */
@@ -86,6 +97,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
   const cur = data.draft ?? (data.published ? { front: data.published.front, body: data.published.body, isNew: false } : { front: { published: false, status: 'validar', order: 100, countries: ['PT'], links: {}, hideFields: [] }, body: '', isNew: true });
   const f = { ...cur.front } as any; let body: string = cur.body ?? '';
   let photo: string | undefined = f.photo; let photoVer = Date.now();
+  let perfilPng: string = f.perfilPng ?? '';
   const hasPub = !!data.published; const archived = !!(data.published?.front?.archived);
   const v = (x: unknown) => esc(x ?? '');
   const sel = new Set<string>(f.countries ?? []);
@@ -96,6 +108,13 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
    <div class="pe-grid">
     <div class="pe-photo"><div class="pe-ph" id="pe-ph">${photo ? '' : '<span class="muted small">Sem fotografia</span>'}</div>
       <label class="btn sm" for="pe-file">Carregar fotografia</label><input id="pe-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      ${kind === 'atletas' ? `<fieldset class="fades pf" id="pf"><legend>Foto de perfil (PNG) <small>opcional</small></legend>
+       <p class="muted small">Recorte com fundo transparente, já preparado. Aparece só no topo da página individual (PT e EN). A foto de cima continua na listagem e no Mapa de Talentos.</p>
+       <div class="pf-prev" id="pf-prev"><figure><div class="pf-box pf-d"></div><figcaption>Computador</figcaption></figure><figure><div class="pf-box pf-m"></div><figcaption>Telemóvel</figcaption></figure></div>
+       <p class="small" id="pf-empty">Sem PNG: o perfil usa a imagem habitual.</p>
+       <div class="pf-act"><label class="btn sm" for="pf-file" id="pf-pick">Carregar PNG</label><input id="pf-file" type="file" accept="image/png,.png" class="pf-in"><button class="btn sm danger" type="button" id="pf-rm" hidden>Remover</button></div>
+       <p id="pf-msg" class="pe-msg" aria-live="polite"></p>
+       <p class="muted small">Para ajustar a posição e o tamanho, abre o <a href="#/editor">Editor visual</a> na página deste atleta e clica na fotografia.</p></fieldset>` : ''}
       <label class="fld"><span>Texto alternativo</span><input type="text" name="photoAlt" value="${v(f.photoAlt)}" maxlength="160"></label>
       <div class="pe-two"><label class="fld"><span>Foco (computador)</span><input type="text" name="focus" value="${v(f.focus)}" placeholder="50% 20%"></label><label class="fld"><span>Foco (telemóvel)</span><input type="text" name="focusMobile" value="${v(f.focusMobile)}" placeholder="50% 15%"></label></div>
       <p class="muted small">Use apenas fotografias que o cliente tem autorização para publicar.</p></div>
@@ -138,7 +157,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
   form.addEventListener('input', minorNote); minorNote();
   const collect = () => {
     const g = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null);
-    const o: any = { name: g('name')!.value, club: g('club')!.value, clubUnknown: g('clubUnknown')!.checked, countries: [...form.querySelectorAll<HTMLInputElement>('[data-c]:checked')].map((x) => x.dataset.c), focus: g('focus')!.value, focusMobile: g('focusMobile')!.value, photoAlt: g('photoAlt')!.value, order: g('order')!.value, status: g('status')!.value, published: g('published')!.checked, bioEn: g('bioEn')!.value, body: g('body')!.value, photo,
+    const o: any = { name: g('name')!.value, club: g('club')!.value, clubUnknown: g('clubUnknown')!.checked, countries: [...form.querySelectorAll<HTMLInputElement>('[data-c]:checked')].map((x) => x.dataset.c), focus: g('focus')!.value, focusMobile: g('focusMobile')!.value, photoAlt: g('photoAlt')!.value, order: g('order')!.value, status: g('status')!.value, published: g('published')!.checked, bioEn: g('bioEn')!.value, body: g('body')!.value, photo, ...(kind === 'atletas' ? { perfilPng } : {}),
       links: Object.fromEntries(['transfermarkt', 'zerozero', 'instagram'].map((k) => [k, g('l-' + k)!.value])) };
     if (kind === 'atletas') Object.assign(o, { position: g('position')!.value, competition: g('competition')!.value, birthDate: g('birthDate')!.value, height: g('height')!.value, foot: g('foot')!.value, featured: g('featured')!.checked, hideFields: [...form.querySelectorAll<HTMLInputElement>('[data-h]:checked')].map((x) => x.dataset.h) });
     else Object.assign(o, { role: g('role')!.value, roleEn: g('roleEn')!.value });
@@ -160,6 +179,32 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
       const ph = root.querySelector<HTMLElement>('#pe-ph')!; ph.innerHTML = `<img alt="" src="${URL.createObjectURL(file)}">`; } catch (er) { toast(root, (er as Error).message, true); }
   });
   if (photo && id) showPhoto();
+  /* Foto de perfil (PNG): a pré-visualização só muda depois de o ficheiro ser aceite; um ficheiro inválido deixa tudo como estava. */
+  const pf = root.querySelector<HTMLElement>('#pf');
+  if (pf) {
+    const inp = pf.querySelector<HTMLInputElement>('#pf-file')!, rm = pf.querySelector<HTMLButtonElement>('#pf-rm')!, note = pf.querySelector<HTMLElement>('#pf-msg')!;
+    const say = (t: string, err = false) => { note.textContent = t; note.className = 'pe-msg ' + (err ? 'err' : 'ok'); note.setAttribute('role', err ? 'alert' : 'status'); };
+    const show = (src: string) => {
+      pf.querySelectorAll('.pf-box').forEach((b) => { b.innerHTML = src ? `<img alt="" src="${esc(src)}">` : ''; });
+      pf.querySelector<HTMLElement>('#pf-prev')!.hidden = !src; pf.querySelector<HTMLElement>('#pf-empty')!.hidden = !!src; rm.hidden = !src;
+      pf.querySelector('#pf-pick')!.textContent = src ? 'Substituir' : 'Carregar PNG';
+    };
+    show(perfilPng ? `${API}/people/atletas/${id}/perfil-file?v=${Date.now()}` : '');
+    const busy = (on: boolean) => { inp.disabled = rm.disabled = on; for (const b of root.querySelectorAll<HTMLButtonElement>('#pe-save,#pe-pub')) b.disabled = on; };
+    let url = '';
+    inp.addEventListener('change', async () => {
+      const file = inp.files?.[0]; if (!file) return;
+      busy(true); say('A carregar o PNG…');
+      try {
+        if (file.size > 40_000_000) throw new Error('O PNG deve ter no máximo 40 MB.');
+        const r = await post('/people/perfil-png', { data: await pngB64(file) });
+        perfilPng = r.perfilPng; const old = url; url = URL.createObjectURL(file); show(url); if (old) URL.revokeObjectURL(old);
+        say(`PNG carregado (${r.width} × ${r.height} px). Guarda o rascunho para o manter ou publica.`);
+      } catch (er) { say((er as Error).message + (perfilPng ? ' A imagem anterior mantém-se.' : ''), true); }
+      finally { busy(false); inp.value = ''; } // permite escolher outra vez um ficheiro com o mesmo nome
+    });
+    rm.addEventListener('click', () => { perfilPng = ''; show(''); say('PNG removido. Ao guardar ou publicar, o perfil volta à imagem habitual.'); pf.querySelector<HTMLInputElement>('#pf-file')!.focus(); });
+  }
   root.querySelector('#pe-pub')!.addEventListener('click', async () => {
     try {
       await save();

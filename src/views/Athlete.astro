@@ -36,6 +36,11 @@ const bioEnHtml = en && d.bioEn ? await marked.parse(d.bioEn) : '';
 const hasBio = en ? Boolean(bioEnHtml) : Boolean(entry.body?.trim());
 const cutouts = import.meta.glob<{ default: ImageMetadata }>('../assets/cutouts/*.webp', { eager: true });
 const cutout = d.semRecorte ? undefined : cutouts[`../assets/cutouts/${entry.id}.webp`]?.default;
+/* «Foto de perfil (PNG)» do painel: só aqui, no topo do perfil. Sem ela, fica a imagem habitual (a do editor, o recorte ou a fotografia geral). */
+const png: ImageMetadata | undefined = isCoach ? undefined : d.perfilPng;
+const usual = cutout ?? d.photo;
+const usualSrc = png && (W.image('hero.image') || (usual && (await getImage({ src: usual, width: Math.min(1080, usual.width), format: 'webp' })).src)); // para o editor, se o PNG for removido num rascunho
+const heroSrc = png ?? usual; const isCut = Boolean(png || cutout);
 const videos = isCoach ? [] : visibleHighlights(athlete);
 const categories = VIDEO_CATEGORIES.filter((c) => videos.slice(1).some((v) => v.category === c));
 const [first, rest] = splitName(d.name);
@@ -92,11 +97,11 @@ const seoTitle = `${d.name} · ${position}${club && showClub ? ` · ${club}` : '
   {W.css && <style is:global data-wc-published set:html={W.css} />}
   <section class="pv" data-wc-id="hero" data-wc-label="Topo do perfil">
     <div class="pv-back">
-      {W.image('hero.bg') ? <picture class="pv-bg" aria-hidden="true" data-wc-owner={pageId} data-wc-id="hero.bg" data-wc-label="Fundo do topo" data-wc-kind="image"><img src={W.image('hero.bg')} alt="" loading="eager" /></picture> : <Picture src={stadium} alt="" pictureAttributes={{ class: 'pv-bg', 'aria-hidden': 'true', 'data-wc-owner': pageId, 'data-wc-id': 'hero.bg', 'data-wc-label': 'Fundo do topo', 'data-wc-kind': 'image' }} formats={['webp']} widths={[960, 1600, 2200]} sizes="100vw" quality={70} loading="eager" />}
+      {W.image('hero.bg') ? <picture class="pv-bg" aria-hidden="true" data-wc-owner={pageId} data-wc-id="hero.bg" data-wc-label="Fundo do topo" data-wc-kind="image"><img src={W.image('hero.bg')} alt="" loading="eager" /></picture> : <Picture src={stadium} alt="" pictureAttributes={{ class: 'pv-bg', 'aria-hidden': 'true', 'data-wc-owner': pageId, 'data-wc-id': 'hero.bg', 'data-wc-label': 'Fundo do topo', 'data-wc-kind': 'image' }} formats={['webp']} widths={[960, 1600, 2200, 2576]} sizes="(max-width:720px) 320vw, 100vw" quality={82} loading="eager" />}
     </div>
     <div class="shell pv-in">
       <a href={route(lang, 'athletes')} class="pv-return" data-wc-field="back" data-wc-default={ui.back}>{W.tx('back', ui.back)}</a>
-      {W.image('hero.image') ? <picture class="pv-media" data-wc-owner={pageId} data-wc-id="hero.image" data-wc-label="Fotografia" data-wc-kind="image"><img src={W.image('hero.image')} alt={d.photoAlt || `${d.name}, ${position}`} loading="eager" fetchpriority="high" /></picture> : d.photo && <Picture src={cutout ?? d.photo} alt={d.photoAlt || `${d.name}, ${position}`} pictureAttributes={{ class: cutout ? 'pv-media is-cutout' : 'pv-media', 'data-wc-owner': pageId, 'data-wc-id': 'hero.image', 'data-wc-label': 'Fotografia', 'data-wc-kind': 'image', style: mediaStyle }} formats={['webp']} fallbackFormat={cutout ? 'png' : undefined} widths={[480, 820, 1080]} sizes="(max-width:720px) 100vw, 46vw" quality={90} loading="eager" fetchpriority="high" />}
+      {W.image('hero.image') && !png ? <picture class="pv-media" data-wc-owner={pageId} data-wc-id="hero.image" data-wc-label="Fotografia" data-wc-kind="image"><img src={W.image('hero.image')} alt={d.photoAlt || `${d.name}, ${position}`} loading="eager" fetchpriority="high" /></picture> : heroSrc && <Picture src={heroSrc} alt={d.photoAlt || `${d.name}, ${position}`} pictureAttributes={{ class: isCut ? 'pv-media is-cutout' : 'pv-media', 'data-wc-owner': pageId, 'data-wc-id': 'hero.image', 'data-wc-label': 'Fotografia', 'data-wc-kind': 'image', style: mediaStyle, ...(png ? { 'data-wc-png': '1', 'data-wc-usual': usualSrc, 'data-wc-usual-cut': !W.image('hero.image') && cutout ? '1' : undefined } : {}) }} formats={['webp']} fallbackFormat={isCut ? 'png' : undefined} widths={[480, 820, 1080]} sizes="(max-width:720px) 100vw, 46vw" quality={90} loading="eager" fetchpriority="high" />}
       <div class="pv-id">
         <p class="pv-club">
           {showClub && <span class="pv-clubname">{clubInfo?.logo && <Image src={clubInfo.logo} alt="" width={78} quality={92} loading="eager" />}<b>{clubInfo ? [clubInfo.name, clubInfo.suffix].filter(Boolean).join(' ') : ui.noClub}</b></span>}

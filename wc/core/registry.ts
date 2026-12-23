@@ -1,4 +1,15 @@
 import type { Registry } from './visual.ts';
+/** Topo da Homepage: enquadramento de cada fotografia por dispositivo. zoom 100 = fotografia inteira em altura; focusX/focusY = posição em %. */
+const fr = (d: number[], t: number[], m: number[]) => { const o = ([zoom, focusX, focusY]: number[]) => ({ zoom, focusX, focusY }); return { desktop: o(d), tablet: o(t), mobile: o(m) }; };
+const HERO_FRAMES: [number, ReturnType<typeof fr>][] = [
+  [1, fr([140, 100, 0], [100, 50, 0], [100, 50, 0])],
+  [2, fr([140, 100, 10], [100, 50, 10], [100, 50, 20])],
+  [3, fr([140, 100, 45], [100, 50, 35], [100, 50, 50])],
+  [4, fr([140, 100, 50], [100, 50, 35], [100, 50, 50])],
+  [5, fr([135, 100, 5], [100, 50, 5], [100, 50, 5])],
+  [6, fr([140, 100, 30], [100, 50, 20], [100, 50, 30])],
+  [7, fr([140, 100, 60], [100, 50, 45], [100, 50, 60])],
+];
 
 /** Inventário real de elementos editáveis por página (identificadores estáveis, não seletores CSS). */
 type PageDef = { label: string; route: { pt: string; en: string }; registry: Registry };
@@ -19,7 +30,7 @@ const RAW: Record<string, PageDef> = {
         { id: 'partners', label: 'Parceiros', mode: 'min' },
         { id: 'social', label: 'Redes sociais', mode: 'min' },
       ],
-      images: [{ id: 'hero.image', label: 'Fotografia do hero' }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `hero.image.${n}`, label: `Fotografia ${n} do topo` })), { id: 'hero.image.7', label: 'Fotografia do topo: Miguel Patrício', def: { desktop: { focusX: 47, focusY: 30 }, mobile: { focusX: 44, focusY: 34, zoom: 118 } } }],
+      images: [{ id: 'hero.image', label: 'Fotografia do hero' }, ...HERO_FRAMES.map(([n, def]) => ({ id: `hero.image.${n}`, label: n === 7 ? 'Fotografia do topo: Miguel Patrício' : `Fotografia ${n} do topo`, def }))],
       links: [{ id: 'talent.link', label: 'Ligação: ver todos os atletas' }, { id: 'about.link', label: 'Ligação: a nossa filosofia' }, { id: 'news.link', label: 'Ligação: todas as notícias' }],
       texts: [
         { id: 'hero.title.top', label: 'Título do hero (linha 1)' },

@@ -86,7 +86,7 @@ test('Home: cada fotografia do topo ajusta-se sozinha e fica parada no editor', 
   const pics = f.locator('.hero-slides picture');
   await expect(pics.first()).toHaveClass(/is-active/, { timeout: 30_000 });
   await page.waitForTimeout(900);
-  const op = (n: number) => pics.nth(n).locator('img').evaluate((e: HTMLElement) => { const s = getComputedStyle(e); return `${s.objectPosition}|${s.scale}`; });
+  const op = (n: number) => pics.nth(n).locator('img').evaluate((e: HTMLElement) => { const s = getComputedStyle(e); return `${s.getPropertyValue('--hx')}/${s.getPropertyValue('--hy')}|${s.getPropertyValue('--hz')}`; });
   const b1 = await op(1);
   // clicar na fotografia seleciona a que está visível (a inicial) e não a última
   await f.locator('.hero-slides').click({ position: { x: 300, y: 200 }, force: true });

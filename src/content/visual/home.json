@@ -2,44 +2,7 @@
   "version": 1,
   "page": "home",
   "texts": {},
-  "styles": {
-    "hero.image": {
-      "desktop": {
-        "focusX": 37,
-        "focusY": 0
-      }
-    },
-    "hero.image.2": {
-      "desktop": {
-        "focusX": 16,
-        "focusY": 1
-      }
-    },
-    "hero.image.3": {
-      "desktop": {
-        "focusX": 36,
-        "focusY": 26
-      }
-    },
-    "hero.image.4": {
-      "desktop": {
-        "focusX": 36,
-        "focusY": 26
-      }
-    },
-    "hero.image.5": {
-      "desktop": {
-        "focusX": 36,
-        "focusY": 4
-      }
-    },
-    "hero.image.6": {
-      "desktop": {
-        "focusX": 33,
-        "focusY": 14
-      }
-    }
-  },
+  "styles": {},
   "images": {},
   "lists": {}
 }

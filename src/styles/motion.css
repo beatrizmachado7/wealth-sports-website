@@ -16,7 +16,7 @@
 .hero-title [data-line]{display:block;overflow:hidden;padding:0 .14em .06em;margin:0 -.14em -.06em}
 .hero-title .ln{display:block}
 html.motion-ok .hero-slides{animation:heroWipe var(--t-slow) var(--ease) both}
-html.motion-ok .hero-slides picture{transform:translate3d(0,var(--hero-shift,0px),0) scale(1.06);will-change:transform}
+html.motion-ok .hero-slides picture{transform:translate3d(0,var(--hero-shift,0px),0)}
 html.motion-ok .hero-title .ln{animation:lineUp 1s var(--ease) both}
 html.motion-ok .hero-title .ht-top .ln{animation-delay:.28s}
 html.motion-ok .hero-title .ht-main .ln{animation-delay:.4s}

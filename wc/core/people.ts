@@ -5,6 +5,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync, copyFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
 import { parse, stringify } from 'yaml';
 import { POSITIONS } from '../../src/data/positions.ts';
 import { sortAtletas } from '../../src/data/ordem.ts';
@@ -24,6 +25,46 @@ export const personPhotoDraftDir = () => join(ROOT(), '.wc-data/people/photos');
 export const ID_RE = /^[a-z0-9][a-z0-9-]{1,59}$/;
 export const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60);
 export const PHOTO_RE = /^p-[a-f0-9]{10,16}\.webp$/;
+
+/* ---------- Foto de perfil (PNG transparente), só para o topo da página individual do atleta ----------
+   Rascunho: .wc-data/people/perfil/c-<conteúdo>.png · Publicada: src/assets/uploads/perfil/<atleta>-<conteúdo>.png
+   O nome vem do conteúdo (nunca do nome do ficheiro carregado): dois PNG diferentes com o mesmo nome dão ficheiros diferentes, e a cache não mostra o antigo. */
+const PNG_DRAFT_RE = /^draft:(c-([a-f0-9]{12})\.png)$/;
+export const perfilDraftDir = () => join(ROOT(), '.wc-data/people/perfil');
+const perfilPubDir = () => join(ROOT(), 'src/assets/uploads/perfil');
+const perfilPub = (rel: unknown): string | null => { const n = String(rel ?? '').match(/^\.\.\/\.\.\/assets\/uploads\/perfil\/([a-z0-9-]+\.png)$/)?.[1]; return n ? join(perfilPubDir(), n) : null; };
+
+/** Valida o PNG e grava-o no rascunho. Os píxeis e a transparência ficam como vieram: sem recorte, sem fundo e sem perda de qualidade. */
+export async function savePerfilPng(buf: Buffer): Promise<{ perfilPng: string; width: number; height: number }> {
+  if (buf.length > 8_000_000) throw new Error('O PNG é demasiado grande. Exporta-o com 2000 px de altura, no máximo.');
+  if (buf.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Este ficheiro não é um PNG. Exporta o recorte em PNG com fundo transparente.');
+  const sharp = (await import('sharp')).default;
+  let out: Buffer, alpha: Buffer, width = 0, height = 0;
+  try {
+    const r = await sharp(buf, { limitInputPixels: 80_000_000 }).toColourspace('srgb').ensureAlpha().resize({ width: 2600, height: 2600, fit: 'inside', withoutEnlargement: true }).png({ compressionLevel: 9, palette: false }).toBuffer({ resolveWithObject: true });
+    out = r.data; ({ width, height } = r.info);
+    alpha = await sharp(out).extractChannel(3).raw().toBuffer();
+  } catch { throw new Error('Não foi possível ler o PNG: o ficheiro está danificado ou incompleto.'); }
+  if (height < 400 || width < 200) throw new Error(`O PNG é demasiado pequeno (${width} × ${height} px). Precisa de ter pelo menos 200 × 400 px.`);
+  let clear = 0, solid = 0; for (const a of alpha) { if (a < 10) clear++; else if (a > 200) solid++; }
+  if (clear < alpha.length * 0.01) throw new Error('Este PNG não tem fundo transparente e ia aparecer com um retângulo atrás do jogador. Exporta o recorte sem fundo.');
+  if (solid < alpha.length * 0.01) throw new Error('Este PNG está vazio: não tem nenhuma imagem visível.');
+  const file = `c-${createHash('sha1').update(out).digest('hex').slice(0, 12)}.png`;
+  mkdirSync(perfilDraftDir(), { recursive: true }); writeFileSync(join(perfilDraftDir(), file), out);
+  return { perfilPng: `draft:${file}`, width, height };
+}
+/** Ficheiro em uso: o do rascunho, se houver rascunho (mesmo que lá tenha sido removido); senão, o publicado. */
+export function perfilPath(id: string): string | null {
+  const d = readDraft('atletas', id); const v = (d ?? readPublished('atletas', id))?.front?.perfilPng;
+  const m = String(v ?? '').match(PNG_DRAFT_RE); const p = m ? join(perfilDraftDir(), m[1]) : perfilPub(v);
+  return p && existsSync(p) ? p : null;
+}
+/** Apaga um PNG de rascunho que já nenhuma ficha usa. */
+function dropDraftPng(v: unknown) {
+  const m = String(v ?? '').match(PNG_DRAFT_RE); if (!m) return;
+  if (listIds('atletas').some((i) => readDraft('atletas', i)?.front?.perfilPng === v)) return;
+  rmSync(join(perfilDraftDir(), m[1]), { force: true });
+}
 
 export interface PersonDraft { front: Record<string, any>; body: string; isNew: boolean; savedAt?: string }
 
@@ -90,7 +131,7 @@ const focus = (v: unknown, label: string) => {
 };
 
 /** Valida o que vem do painel e junta-o ao que já existia no ficheiro (campos não editáveis são preservados). */
-export function validatePerson(k: Kind, input: any, base: Record<string, any> = {}): PersonDraft['front'] & { __body: string } {
+export function validatePerson(k: Kind, input: any, base: Record<string, any> = {}, current: Record<string, any> | null = base): PersonDraft['front'] & { __body: string } {
   if (!input || typeof input !== 'object') throw new Error('Pedido inválido.');
   const f: Record<string, any> = { ...base };
   if (k === 'noticias' || k === 'equipa') return validateOther(k, input, f) as any;
@@ -115,6 +156,14 @@ export function validatePerson(k: Kind, input: any, base: Record<string, any> = 
     f.featured = !!input.featured;
     const hf = Array.isArray(input.hideFields) ? input.hideFields.filter((x: unknown) => ['birthDate', 'height', 'foot'].includes(String(x))) : [];
     f.hideFields = [...new Set(hf)];
+    /* sem o campo no pedido, mantém-se o que estava; vazio = remover */
+    if (input.perfilPng !== undefined) {
+      const png = input.perfilPng; const m = typeof png === 'string' ? png.match(PNG_DRAFT_RE) : null;
+      if (!png) delete f.perfilPng;
+      else if (m) { if (!existsSync(join(perfilDraftDir(), m[1]))) throw new Error('A foto de perfil (PNG) perdeu-se antes de ser guardada. Carrega-a de novo.'); f.perfilPng = png; }
+      else if (perfilPub(png) && existsSync(perfilPub(png)!) && png === current?.perfilPng) f.perfilPng = png;
+      else throw new Error('Foto de perfil inválida: carrega o PNG pelo painel.');
+    }
     delete f.role; delete f.roleEn;
   } else {
     f.role = str(input.role, 60, 'Função', true);
@@ -200,14 +249,15 @@ export function saveDraft(k: Kind, id: string, input: any): PersonDraft {
   const pub = readPublished(k, id);
   const prevDraft = readDraft(k, id);
   const base = (prevDraft?.front ?? pub?.front ?? {}) as Record<string, any>;
-  const v: any = validatePerson(k, input, base);
+  const v: any = validatePerson(k, input, base, pub?.front ?? null);
   const body = v.__body; delete v.__body;
   const d: PersonDraft = { front: v, body, isNew: !pub, savedAt: new Date().toISOString() };
   mkdirSync(draftDir(k), { recursive: true });
   writeFileSync(dfile(k, id), JSON.stringify(d, null, 2));
+  if (k === 'atletas') dropDraftPng(prevDraft?.front?.perfilPng);
   return d;
 }
-export function discardDraft(k: Kind, id: string) { if (existsSync(dfile(k, id))) rmSync(dfile(k, id)); }
+export function discardDraft(k: Kind, id: string) { if (!existsSync(dfile(k, id))) return; const png = k === 'atletas' ? readDraft(k, id)?.front?.perfilPng : null; rmSync(dfile(k, id)); dropDraftPng(png); }
 
 /** Publicação local: escreve o ficheiro do conteúdo (e a fotografia). Menores: exige ocultar a data de nascimento e confirmação explícita. */
 export function publishDraft(k: Kind, id: string, opts: { confirmMinor?: boolean }) {
@@ -230,6 +280,17 @@ export function publishDraft(k: Kind, id: string, opts: { confirmMinor?: boolean
     copyFileSync(src, join(photoPubDir(k), `${id}.webp`));
     front[pf] = `../../assets/uploads/${k}/${id}.webp`;
     if (k === 'atletas' || k === 'treinadores') front.semRecorte = true; // fotografia nova: o recorte antigo (sem fundo) deixa de se usar no perfil
+  }
+  if (k === 'atletas') {
+    const old = perfilPub(readPublished(k, id)?.front?.perfilPng);
+    const mp = String(front.perfilPng ?? '').match(PNG_DRAFT_RE);
+    if (mp) {
+      const src = join(perfilDraftDir(), mp[1]);
+      if (!existsSync(src)) return { status: 409, error: 'Foto de perfil (PNG) em falta no rascunho. Carrega-a de novo.' };
+      mkdirSync(perfilPubDir(), { recursive: true }); copyFileSync(src, join(perfilPubDir(), `${id}-${mp[2]}.png`));
+      front.perfilPng = `../../assets/uploads/perfil/${id}-${mp[2]}.png`;
+    }
+    if (old && old !== perfilPub(front.perfilPng)) rmSync(old, { force: true }); // só o PNG anterior deste atleta (continua no histórico do GitHub)
   }
   mkdirSync(contentDir(k), { recursive: true });
   writeFileSync(file(k, id), serialize(k, front, d.body));
@@ -258,7 +319,10 @@ export function removePerson(k: Kind, id: string, confirmed = false): { status: 
   copyFileSync(file(k, id), join(dest, `${id}.${JSON_KIND(k) ? 'json' : 'md'}`));
   const ph = photoPath(k, id);
   if (ph && ph.startsWith(photoPubDir(k))) { const pd = join(dest, 'fotografias'); mkdirSync(pd, { recursive: true }); copyFileSync(ph, join(pd, ph.split(sep).pop()!)); }
+  const png = k === 'atletas' ? perfilPub(pub.front.perfilPng) : null;
+  if (png && existsSync(png)) { const pd = join(dest, 'fotografias'); mkdirSync(pd, { recursive: true }); copyFileSync(png, join(pd, png.split(sep).pop()!)); }
   rmSync(file(k, id)); discardDraft(k, id);
+  if (png) rmSync(png, { force: true });
   if (ph && ph.startsWith(photoPubDir(k)) && existsSync(ph)) rmSync(ph);
   return { status: 200, ok: true };
 }
@@ -278,6 +342,7 @@ export function publishOrder(input: any) {
   // atletas publicados que não vieram na lista (ex.: acrescentados noutro separador) ficam no fim, sem se perderem
   const ordem = [...(ids as string[]), ...orderView().map((x) => x.id).filter((id) => !ids.includes(id))];
   mkdirSync(join(ROOT(), 'src/data'), { recursive: true });
-  writeFileSync(orderFile(), JSON.stringify({ ordem }, null, 2) + '\n');
+  let rest: Record<string, unknown> = {}; try { rest = JSON.parse(readFileSync(orderFile(), 'utf8')); } catch { /* ficheiro ainda não existe */ } // conserva a lista «alas»
+  writeFileSync(orderFile(), JSON.stringify({ ...rest, ordem }, null, 2) + '\n');
   return ordem;
 }

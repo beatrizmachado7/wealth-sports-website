@@ -1,6 +1,6 @@
 ---
 name: "Rafael Moreira"
-position: "Extremo Direito"
+position: "Ala Direito"
 countries: ["PT"]
 club: "CD Mafra"
 competition: "Liga 3"

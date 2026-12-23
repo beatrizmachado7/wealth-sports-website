@@ -10,8 +10,7 @@
     "hero.image": {
       "desktop": {
         "opacity": 50,
-        "focusX": 59,
-        "zoom": 128
+        "focusX": 59
       }
     },
     "hero": {

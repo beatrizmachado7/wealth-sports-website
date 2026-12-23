@@ -33,6 +33,9 @@ export const LIMITS: Record<keyof Props, [number, number]> = {
   offsetX: [-600, 600], offsetY: [-600, 600], hidden: [0, 1], opacity: [0, 100], fadeExtent: [5, 100], fadeSoftness: [0, 100], focusX: [0, 100], focusY: [0, 100], zoom: [50, 300],
 } as any;
 
+/** O cabeçalho tem limites próprios: com o mínimo geral (160 px), mexer na altura deixava uma faixa preta no telemóvel. */
+export const HEADER_HEIGHT: [number, number] = [56, 120];
+
 /** Lista editável: itens do site (b0, b1…, na ordem dos dados originais) e itens acrescentados no editor (n-xxxxxx). */
 export type ListDef = { id: string; label: string; itemLabel: string; fields: { id: string; label: string; long?: boolean }[]; image?: { label: string }; section: string; /** nome do campo usado como etiqueta do item */ labelField: string };
 export type Registry = { sections: { id: string; label: string; mode: 'min' | 'hero' | 'block'; /** textos cujo painel mostra também a posição deste bloco */ forTexts?: string[] }[]; images: { id: string; label: string; /** enquadramento de origem, usado enquanto não houver um guardado no painel */ def?: Partial<Record<Device, { focusX: number; focusY: number; zoom?: number }>> }[]; links?: { id: string; label: string }[]; texts: { id: string; label: string }[]; lists?: ListDef[] };
@@ -95,7 +98,8 @@ export function validate(input: any, registry: Registry): VisualState {
       const p = (per as any)?.[d];
       if (!p || typeof p !== 'object') continue;
       const o: any = {};
-      for (const k of Object.keys(LIMITS) as (keyof Props)[]) if (typeof p[k] === 'number' && Number.isFinite(p[k])) o[k] = Math.round(clamp(p[k], LIMITS[k]));
+      for (const k of Object.keys(LIMITS) as (keyof Props)[]) if (typeof p[k] === 'number' && Number.isFinite(p[k])) o[k] = Math.round(clamp(p[k], k === 'height' && id === 'shell.header' ? HEADER_HEIGHT : LIMITS[k]));
+      if (id === 'shell.header' && p.height === 160) delete o.height; // valor antigo gravado por engano pelo mínimo geral
       if (FADES.includes(p.fade)) o.fade = p.fade;
       if (p.align === 'left' || p.align === 'center' || p.align === 'right') o.align = p.align;
       if (p.fit === 'cover' || p.fit === 'contain') o.fit = p.fit;
@@ -119,7 +123,7 @@ export function validate(input: any, registry: Registry): VisualState {
 const sel = (id: string) => `body [data-wc-id="${id}"][data-wc-id]`;
 /** Perfis de atletas/treinadores partilham o mesmo modelo: as regras de fotografia só valem para o elemento DESTE perfil (data-wc-owner). */
 const PROFILE = /^(atleta|treinador)-[a-z0-9][a-z0-9-]{0,60}$/;
-const imgSel = (id: string, page: string) => (PROFILE.test(page) ? `body [data-wc-owner="${page}"][data-wc-id="${id}"][data-wc-id]` : /^hero\.image\.\d+$/.test(id) ? `${sel(id)}[data-wc-slide]` : sel(id));
+const imgSel = (id: string, page: string) => (PROFILE.test(page) ? `body [data-wc-owner="${page}"][data-wc-id="${id}"][data-wc-id]` : SLIDE_ID.test(id) ? `${sel(id)}[data-wc-slide]` : sel(id));
 
 /** Máscara de fade: o lado indicado primeiro fica opaco, o seguinte desvanece até ficar transparente. */
 export function fadeMask(dir: Fade, extent = 40, softness = 50): string {
@@ -165,33 +169,45 @@ function decls(id: string, p: Props, mode: 'min' | 'hero' | 'image' | 'block', d
   return d;
 }
 
+/** Fotografias do topo da Homepage: usam enquadramento real (variáveis lidas em system.css), não «scale» sobre a imagem já cortada. */
+export const SLIDE_ID = /^hero\.image\.\d+$/;
+const frame = (p: ImageProps) => {
+  const o: string[] = []; const n = (v: number) => String(Math.round(v) / 100);
+  if (p.fit === 'contain') o.push('--hz:1', '--fill:0px'); else if (p.fit === 'cover') o.push('--hz:1', '--fill:100cqw'); else if (p.zoom !== undefined) o.push(`--hz:${n(p.zoom)}`);
+  if (p.focusX !== undefined) o.push(`--hx:${n(p.focusX)}`); if (p.focusY !== undefined) o.push(`--hy:${n(p.focusY)}`);
+  return o;
+};
+
 /** Gera o CSS (só propriedades da lista fechada) a partir do estado. Mesma função no build e no editor. */
 export function visualCss(state: VisualState, registry: Registry): string {
   const modes = new Map<string, 'min' | 'hero' | 'image' | 'block'>();
   registry.sections.forEach((s) => modes.set(s.id, s.mode));
   registry.images.forEach((i) => modes.set(i.id, 'image'));
   const bucket: Record<Device, string[]> = { desktop: [], tablet: [], mobile: [] };
-  /* enquadramento de origem, por dispositivo: vale sobre o ajuste geral do topo e perde para o ajuste próprio feito no painel nesse dispositivo (vem depois) */
-  for (const i of registry.images) for (const dev of DEVICES) { const p = i.def?.[dev]; if (p) bucket[dev].push(`${imgSel(i.id, state.page)} img{object-position:${p.focusX}% ${p.focusY}%${p.zoom ? `;scale:${(p.zoom / 100).toFixed(2)};transform-origin:${p.focusX}% ${p.focusY}%` : ''}}`); }
+  /* enquadramento de origem, por dispositivo: perde para o ajuste próprio feito no painel nesse dispositivo (vem depois) */
+  for (const i of registry.images) for (const dev of DEVICES) { const p = i.def?.[dev]; if (p) bucket[dev].push(`${imgSel(i.id, state.page)} img{${[...frame(p), dev === 'desktop' ? '' : '--fill:min(100cqw,calc(var(--full) * 1.5))'].filter(Boolean).join(';')}}`); }
   for (const [id, per] of Object.entries(state.styles)) {
     const mode = modes.get(id);
     if (!mode) continue;
     for (const dev of DEVICES) {
-      const p = per[dev];
+      let p = per[dev];
       if (!p) continue;
+      if (id === 'shell.header' && p.height !== undefined && (p.height > HEADER_HEIGHT[1] || p.height < HEADER_HEIGHT[0])) p = { ...p, height: undefined };
       const rules: string[] = [];
       const base = decls(id, p, mode, dev);
       if (p.hidden && (mode === 'min' || mode === 'hero')) rules.push(`html:not(.wc-edit) ${sel(id)}{display:none}`, `html.wc-edit ${sel(id)}{opacity:.35}`);
       if (base.length) rules.push(`${mode === 'image' ? imgSel(id, state.page) : sel(id)}{${base.join(';')}}`);
       if (mode === 'image') {
         const img: string[] = [];
+        const slide = SLIDE_ID.test(id);
         if (p.fade !== undefined || p.fadeExtent !== undefined || p.fadeSoftness !== undefined) {
           const m = fadeMask(p.fade ?? 'lr', p.fadeExtent ?? 40, p.fadeSoftness ?? 50);
-          img.push(`-webkit-mask-image:${m}`, `mask-image:${m}`);
+          if (slide) rules.push(`${imgSel(id, state.page)}{-webkit-mask-image:${m};mask-image:${m}}`); else img.push(`-webkit-mask-image:${m}`, `mask-image:${m}`);
         }
-        if (p.focusX !== undefined || p.focusY !== undefined) img.push(`object-position:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
-        if (p.fit) img.push(`object-fit:${p.fit}`);
-        if (p.zoom !== undefined) img.push(`scale:${(p.zoom / 100).toFixed(2)}`, `transform-origin:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
+        if (slide) img.push(...frame(p));
+        else if (p.focusX !== undefined || p.focusY !== undefined) img.push(`object-position:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
+        if (p.fit && !slide) img.push(`object-fit:${p.fit}`);
+        if (p.zoom !== undefined && !slide) img.push(`scale:${(p.zoom / 100).toFixed(2)}`, `transform-origin:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
         if (img.length) rules.push(`${imgSel(id, state.page)} img{${img.join(';')}}`);
       } else if (p.contentWidth !== undefined) rules.push(`${sel(id)}>.shell{max-width:${p.contentWidth}px;margin-inline:auto}`);
       bucket[dev].push(...rules);

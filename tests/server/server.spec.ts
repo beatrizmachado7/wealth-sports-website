@@ -168,3 +168,28 @@ test('publicar uma ficha sem alterações responde «noChanges» e não faz comm
   const r = await once();
   expect(r.status).toBe(200); expect(commits.length).toBe(before); expect(r.j.noChanges).toBe(true);
 });
+
+test('Foto de perfil (PNG): rascunho partilhado entre instâncias, publicação só do atleta certo, substituição e remoção', async () => {
+  const sharp = (await import('sharp')).default; const png = (c: string) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect x="100" y="200" width="400" height="700" fill="${c}"/></svg>`)).png().toBuffer().then((b) => b.toString('base64'));
+  const get = async (a: any, id: string) => (await call(a, 'GET', `/people/atletas/${id}`, undefined, admin)).j;
+  const input = async (a: any, id: string, perfilPng?: string) => { const d = await get(a, id); const s = d.draft ?? d.published; return { ...s.front, birthDate: String(s.front.birthDate ?? '').slice(0, 10), height: s.front.height ?? '', foot: s.front.foot ?? '', body: s.body, order: s.front.order ?? 100, status: s.front.status ?? 'validar', published: true, ...(perfilPng === undefined ? {} : { perfilPng }) }; };
+  const names = (t: any) => t.tree.map((x: any) => x.path + (x.sha === null ? ' (apagado)' : '')).sort();
+  expect((await call(app, 'POST', '/people/perfil-png', { data: await png('#c00') })).status).toBe(401);
+  const bad = await call(app, 'POST', '/people/perfil-png', { data: Buffer.from('isto não é um png').toString('base64') }, admin); expect(bad.status).toBe(400); expect(bad.j.error).toContain('não é um PNG');
+  const up = async (a: any, c: string) => (await call(a, 'POST', '/people/perfil-png', { data: await png(c) }, admin)).j.perfilPng as string;
+  const p1 = await up(app, '#c00'); const before = trees.length;
+  expect((await call(app, 'PUT', '/people/atletas/rui-batalha/draft', await input(app, 'rui-batalha', p1), admin)).status).toBe(200); expect(trees.length).toBe(before);
+  // outra instância da função vê o rascunho e a imagem
+  const { createApp } = await import('../../wc/server/app.ts'); void createApp; const app2 = (globalThis as any).__mk();
+  expect((await get(app2, 'rui-batalha')).draft.front.perfilPng).toBe(p1); expect((await call(app2, 'GET', '/people/atletas/rui-batalha/perfil-file', undefined, admin)).r.headers.get('content-type')).toBe('image/png');
+  expect((await call(app2, 'POST', '/people/atletas/rui-batalha/publish', {}, admin)).status).toBe(200);
+  const n1 = names(trees.at(-1)); expect(n1).toHaveLength(2); expect(n1[0]).toMatch(/^src\/assets\/uploads\/perfil\/rui-batalha-[a-f0-9]{12}\.png$/); expect(n1[1]).toBe('src/content/atletas/rui-batalha.md');
+  // um pedido sem o campo (ex.: página antiga ainda aberta) não apaga o PNG
+  expect((await call(app2, 'PUT', '/people/atletas/rui-batalha/draft', await input(app2, 'rui-batalha'), admin)).status).toBe(200); expect((await get(app2, 'rui-batalha')).draft.front.perfilPng).toContain('perfil/rui-batalha-');
+  // não se pode apontar para o PNG de outro atleta
+  const cross = await call(app2, 'PUT', '/people/atletas/fabio-amaral/draft', await input(app2, 'fabio-amaral', (await get(app2, 'rui-batalha')).published.front.perfilPng), admin); expect(cross.status).toBe(400);
+  const p2 = await up(app2, '#00c'); await call(app2, 'PUT', '/people/atletas/rui-batalha/draft', await input(app2, 'rui-batalha', p2), admin); await call(app2, 'POST', '/people/atletas/rui-batalha/publish', {}, admin);
+  const n2 = names(trees.at(-1)); expect(n2).toHaveLength(3); expect(n2).toContain(n1[0] + ' (apagado)');
+  await call(app2, 'PUT', '/people/atletas/rui-batalha/draft', await input(app2, 'rui-batalha', ''), admin); await call(app2, 'POST', '/people/atletas/rui-batalha/publish', {}, admin);
+  const n3 = names(trees.at(-1)); expect(n3).toHaveLength(2); expect(n3.filter((x: string) => x.endsWith('(apagado)'))).toHaveLength(1);
+});

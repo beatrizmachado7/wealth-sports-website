@@ -31,14 +31,14 @@ test('Atletas: Miguel Patrício em primeiro lugar, sem filtros', async ({ page }
 });
 
 for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]] as const)
-  test(`Mapa de talentos: faixas Ala/Extremo de ponta a ponta e nada muda ao passar o rato (${w}px)`, async ({ page }) => {
+  test(`Mapa de talentos: faixas ALAS nos limites pedidos e nada muda ao passar o rato (${w}px)`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h }); await page.goto('/');
     const map = page.locator('[data-talent-map]'); await page.locator('.pitch-wrap').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 200)); await page.waitForTimeout(400);
     await expect(page.locator('.pitch-zone')).toHaveCount(6);
-    const wide = page.locator('.pitch-zone[data-zone="Ala/Extremo"]'); await expect(wide).toHaveCount(2); await expect(wide).toHaveText(['ALA/EXTREMO', 'ALA/EXTREMO']);
+    const wide = page.locator('.pitch-zone--lane'); await expect(wide).toHaveCount(2); await expect(wide).toHaveText(['ALAS', 'ALAS']);
     const [L, R, P] = [(await wide.nth(0).boundingBox())!, (await wide.nth(1).boundingBox())!, (await page.locator('.pitch-zones').boundingBox())!];
     expect(Math.abs(L.y - P.y)).toBeLessThan(1); expect(Math.abs(R.y + R.height - P.y - P.height)).toBeLessThan(1);
-    expect(L.width).toBeCloseTo(P.width, 0); expect(R.width).toBeCloseTo(P.width, 0); for (const n of [0, 1]) { const t = (await wide.nth(n).locator('.pitch-zone-label').boundingBox())!; expect(Math.abs(t.x + t.width / 2 - P.x - P.width / 2)).toBeLessThan(2); } expect(L.height).toBeGreaterThanOrEqual(24);
+    for (const b of [L, R]) { expect(Math.abs((b.x - P.x) / P.width - .173)).toBeLessThan(.003); expect(Math.abs((b.x + b.width - P.x) / P.width - .827)).toBeLessThan(.003); } for (const n of [0, 1]) { const t = (await wide.nth(n).locator('.pitch-zone-label').boundingBox())!; expect(Math.abs(t.x + t.width / 2 - P.x - P.width / 2)).toBeLessThan(2); } expect(L.height).toBeGreaterThanOrEqual(24);
     // etiquetas sem sobreposição e dentro do campo
     const labs = await page.locator('.pitch-zone-label').evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
     for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) { const [a, b] = [labs[i], labs[j]]; expect(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1]).toBe(true); }
@@ -46,17 +46,26 @@ for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 6
     // abre com o Miguel Patrício como primeiro jogador
     await expect(page.locator('.talent-list:not([hidden]) .tm-card .tm-name').first()).toHaveText('Miguel Patrício');
     const s0 = await snap();
-    for (const k of ['Defesas', 'Ala/Extremo', 'Médios', 'Avançados']) { const b = page.locator(`.pitch-zone[data-zone="${k}"]`).last(); await b.hover({ position: { x: 14, y: k.startsWith('Ala') ? 8 : P.height / 2 } }); await page.waitForTimeout(120); expect(await snap()).toBe(s0); }
+    for (const k of ['Defesas', 'Ala Esquerdo', 'Ala Direito', 'Médios', 'Avançados']) { const b = page.locator(`.pitch-zone[data-zone="${k}"]`).last(); await b.hover({ position: { x: 14, y: k.startsWith('Ala') ? 8 : P.height / 2 } }); await page.waitForTimeout(120); expect(await snap()).toBe(s0); }
     await page.locator('.pitch-zone[data-zone="Avançados"]').focus(); expect(await snap()).toBe(s0);
     await page.locator('.pitch-zone[data-zone="Avançados"]').click(); await expect(map).toHaveAttribute('data-active', 'Avançados');
     await page.locator('.pitch-zone[data-zone="Médios"]').click({ position: { x: 20, y: P.height / 2 } });
     await expect(map).toHaveAttribute('data-active', 'Médios');
     const c = page.locator('.talent-list:not([hidden]) .tm-card'); await expect(c.first().locator('.tm-name')).toHaveText('Miguel Patrício');
+    const list = page.locator('.talent-list:not([hidden])');
     for (const n of [0, 1]) {
-      await page.locator('.pitch-zone[data-zone="Avançados"]').click(); await expect(page.locator('.talent-list:not([hidden]) .tm-pos', { hasText: 'Extremo' })).toHaveCount(0);
-      await wide.nth(n).click(); await expect(map).toHaveAttribute('data-active', 'Ala/Extremo'); await expect(page.locator('.pitch-zone[aria-pressed="true"]')).toHaveCount(2);
-      await expect(page.locator('.talent-list:not([hidden]) .tm-name')).toHaveCount(4); await expect(page.locator('.talent-list:not([hidden]) .tm-pos', { hasText: 'Extremo' })).toHaveCount(4);
+      await page.locator('.pitch-zone[data-zone="Avançados"]').click(); await expect(list.locator('.tm-name')).toHaveText(['Guilherme Desembargador', 'Rui Batalha', 'Vicente Branco']);
+      const [side, who] = ([['Ala Esquerdo', ['Matias Silva', 'Antônio Germano']], ['Ala Direito', ['Rafael Moreira', 'Fábio Amaral', 'Domantas Valantinas']]] as const)[n];
+      await wide.nth(n).click(); await expect(map).toHaveAttribute('data-active', side);
+      // só a faixa clicada fica selecionada e dourada
+      await expect(page.locator('.pitch-zone[aria-pressed="true"]')).toHaveCount(1); await expect(wide.nth(n)).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.zone-tint.is-active')).toHaveCount(1); await expect(page.locator('.zone-edge.is-active')).toHaveAttribute('data-zone', side);
+      await expect(list).toHaveCount(1); await expect(list.locator('.talent-list-title')).toHaveText(side); await expect(list.locator('.talent-list-count')).toHaveText(n ? '03' : '02'); await expect(list.locator('.tm-name')).toHaveText([...who]); await expect(list.locator('.tm-pos')).toHaveText(who.map(() => side));
     }
+    // os cantos junto às balizas não ativam ALAS; logo a seguir ao limite, a faixa responde
+    await page.locator('.pitch-wrap').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 200)); const Q = (await page.locator('.pitch-zones').boundingBox())!;
+    const hit = (fx: number, fy: number) => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-zone]')?.getAttribute('data-zone') ?? '', [Q.x + Q.width * fx, Q.y + Q.height * fy]);
+    for (const y of [.03, .1, .16, .84, .9, .97]) { for (const x of [.02, .1, .165, .835, .9, .98]) expect(await hit(x, y), `${x},${y}`).not.toMatch(/^Ala/); for (const x of [.18, .5, .82]) expect(await hit(x, y), `${x},${y}`).toBe(y < .5 ? 'Ala Esquerdo' : 'Ala Direito'); }
+    for (const [x, z] of [[.08, 'Guarda-redes'], [.28, 'Defesas'], [.55, 'Médios'], [.85, 'Avançados']] as const) expect(await hit(x, .5)).toBe(z);
     await page.locator('.pitch-zone[data-zone="Médios"]').click({ position: { x: 20, y: P.height / 2 } });
     await c.first().click(); await expect(page).toHaveURL(/miguel-patricio/);
   });
@@ -67,3 +76,12 @@ for (const w of [320, 360, 390, 768, 1024, 1440])
     const l = await page.locator('.pitch-zone-label').evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })); expect(l).toHaveLength(6);
     for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) expect(l[i][2] <= l[j][0] || l[j][2] <= l[i][0] || l[i][3] <= l[j][1] || l[j][3] <= l[i][1], `${i}/${j}`).toBe(true);
   });
+
+test('ALAS: cada atleta aparece uma só vez no mapa; lado coerente no perfil e no plantel, em PT e EN', async ({ page }) => {
+  const D = { 'rafael-moreira': ['Ala Direito', 'Right wing-back'], 'fabio-amaral': ['Ala Direito', 'Right wing-back'], 'domantas-valantinas': ['Ala Direito', 'Right wing-back'], 'matias-silva': ['Ala Esquerdo', 'Left wing-back'], 'antonio-germano': ['Ala Esquerdo', 'Left wing-back'], 'guilherme-desembargador': ['Extremo Esquerdo', 'Left winger'], 'rui-batalha': ['Extremo Direito', 'Right winger'] } as Record<string, string[]>;
+  for (const [home, dir, base, k] of [['/', '/atletas/', '/atletas/', 0], ['/en/', '/en/athletes/', '/en/athletes/', 1]] as const) {
+    await page.goto(home); const all = await page.locator('.talent-list:not([data-zone="Treinadores"]) a.tm-card').evaluateAll((e) => e.map((x) => x.getAttribute('href'))); expect(new Set(all).size).toBe(all.length); expect(all).toHaveLength(33);
+    await page.goto(dir); for (const [id, p] of Object.entries(D)) await expect(page.locator(`.athlete-card a[href="${base}${id}/"], a.athlete-card[href="${base}${id}/"]`).first(), id).toContainText(new RegExp(p[k], 'i'));
+    for (const [id, p] of Object.entries(D)) { await page.goto(`${base}${id}/`); await expect(page.locator('.pv-fact--pos dd'), id).toHaveText(p[k]); await expect(page.locator('.pv-pos')).toHaveText(p[k]); }
+  }
+});

@@ -350,7 +350,7 @@ html .pitch-zone .pitch-zone-label,html .pitch-zone:hover .pitch-zone-label,html
 /* Topo de página sem fotografia: o espaço reservado só ganha forma quando o editor lhe acrescenta uma imagem */
 .page-hero-bg[data-wc-empty]:empty{display:none}
 
-/* Mapa de talentos: corredor Ala/Extremo e posições fixas — passar o rato só realça, nunca move nem troca nada */
+/* Mapa de talentos: corredores ALAS e posições fixas — passar o rato só realça, nunca move nem troca nada */
 html .pitch-zone.pitch-zone--lane{bottom:auto;z-index:2}
 html .pitch-zone.pitch-zone--lane .pitch-zone-label,html .pitch-zone.pitch-zone--lane:hover .pitch-zone-label,html .pitch-zone.pitch-zone--lane:focus-visible .pitch-zone-label,html .pitch-zone.pitch-zone--lane[aria-pressed="true"] .pitch-zone-label,html.no-motion-fallback .talent-map .pitch-zone.pitch-zone--lane .pitch-zone-label{writing-mode:horizontal-tb;transform:none!important;letter-spacing:.14em;padding:7px 6px;font-size:clamp(8px,.7vw,10.5px)}
 .talent-map[data-active] .pitch-zone[aria-pressed="false"]:hover .pitch-zone-label{color:var(--gold)!important}
@@ -373,3 +373,22 @@ html .pitch-zone.pitch-zone--lane .pitch-zone-label,html .pitch-zone.pitch-zone-
 /* telemóvel: «GUARDA-REDES» não cabe na faixa da baliza; mostra a sigla, como nas alas */
 .zone-code{display:none}
 @media (max-width:700px){.zone-name{display:none}.zone-code{display:inline}}
+
+/* Topo da Homepage: enquadramento real de cada fotografia (proporção original, nunca esticada nem ampliada pela animação).
+   --hz = zoom (1 = fotografia inteira em altura) · --hx/--hy = posição (0 a 1) · --ar = proporção · --mw = largura original em px (limite de ampliação).
+   Valores por fotografia e por dispositivo: wc/core/registry.ts (origem) e painel (ajuste próprio). */
+@supports (width:1cqh){
+.hero .hero-slides{container-type:size}
+.hero .hero-slides picture{overflow:hidden}
+.hero .hero-slides picture img{
+  --full:calc(100cqh * var(--ar,.8));
+  --iw:max(var(--full),min(max(var(--full) * var(--hz,1.4),var(--fill,0px)),var(--mw,99999px)));
+  --gx:calc(100cqw - var(--iw));
+  --el:max(0px,min(34%,var(--gx) * var(--hx,1) * 9));--er:max(0px,min(12%,var(--gx) * (1 - var(--hx,1)) * 9));
+  --edges:linear-gradient(to right,transparent,#000 var(--el),#000 calc(100% - var(--er)),transparent);
+  position:absolute;max-width:none;width:var(--iw);height:calc(var(--iw) / var(--ar,.8));left:calc(var(--gx) * var(--hx,1));top:calc((100cqh - var(--iw) / var(--ar,.8)) * var(--hy,.2));
+  object-fit:cover;transform:none;transition:none;-webkit-mask-image:var(--edges);mask-image:var(--edges)}
+@media (min-width:971px){.hero .hero-slides picture{--lf:linear-gradient(to left,#000 50%,rgba(0,0,0,.6) 72%,transparent 96%);-webkit-mask-image:var(--lf);mask-image:var(--lf)}}
+/* tablet e telemóvel: enche a largura sempre que isso não corte a fotografia em excesso; se cortasse (ecrã deitado), fica centrada com os lados esbatidos */
+@media (max-width:970px){.hero .hero-slides picture img{--fill:min(100cqw,var(--full) * 1.5);--el:max(0px,min(30%,var(--gx) * var(--hx,1) * 9));--er:max(0px,min(30%,var(--gx) * (1 - var(--hx,1)) * 9))}}
+}

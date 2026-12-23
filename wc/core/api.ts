@@ -107,7 +107,7 @@ export async function handle(req: Request): Promise<Response> {
     if (!okType) return json({ error: 'Formato não aceite: use JPEG, PNG ou WebP verdadeiros.' }, 400);
     try {
       const sharp = (await import('sharp')).default;
-      const out = await sharp(buf, { limitInputPixels: 80_000_000 }).rotate().resize({ width: 2200, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+      const out = await sharp(buf, { limitInputPixels: 80_000_000 }).rotate().resize({ width: 2800, withoutEnlargement: true }).webp({ quality: 90, smartSubsample: true }).toBuffer();
       const file = `m-${createHash('sha1').update(out).digest('hex').slice(0, 12)}.webp`;
       mkdirSync(mediaDraftDir(), { recursive: true }); writeFileSync(join(mediaDraftDir(), file), out);
       return json({ file, bytes: out.length });
@@ -142,7 +142,7 @@ export async function handle(req: Request): Promise<Response> {
   if (path === '/people/options' && req.method === 'GET') return json({ positions: POSITIONS.map((p) => p.pt), countries: Object.values(COUNTRIES).map((c) => ({ code: c.code, pt: c.pt })), clubs: clubs.listClubs().map((c) => c.name) });
   if (path === '/people/ordem' && req.method === 'GET') return json({ items: people.orderView() });
   if (path === '/people/ordem/publish' && req.method === 'POST') { try { return json({ ok: true, ordem: people.publishOrder(await req.json()) }); } catch (e) { return json({ error: (e as Error).message }, 409); } }
-  const pm = path.match(/^\/people\/(atletas|treinadores|noticias|equipa)(?:\/([a-z0-9-]+)(\/draft|\/publish|\/archive|\/restore|\/remove|\/photo-file)?)?$/);
+  const pm = path.match(/^\/people\/(atletas|treinadores|noticias|equipa)(?:\/([a-z0-9-]+)(\/draft|\/publish|\/archive|\/restore|\/remove|\/photo-file|\/perfil-file)?)?$/);
   if (pm) {
     const kind = pm[1] as people.Kind, id = pm[2], act = pm[3];
     if (!id && req.method === 'GET') return json({ items: people.listIds(kind).map((i) => people.personView(kind, i)).sort((a, b) => a.name.localeCompare(b.name, 'pt')) });
@@ -162,6 +162,7 @@ export async function handle(req: Request): Promise<Response> {
     }
     if (id && (act === '/archive' || act === '/restore') && req.method === 'POST') return people.setArchived(kind, id, act === '/archive') ? json({ ok: true }) : json({ error: 'Só se arquiva conteúdo já publicado no repositório. Um rascunho novo pode ser descartado.' }, 409);
     if (id && act === '/remove' && req.method === 'POST') { let bd: any = {}; try { bd = await req.json(); } catch {} const r = people.removePerson(kind, id, bd?.confirm === true); return json(r, r.status); }
+    if (id && act === '/perfil-file' && kind === 'atletas' && req.method === 'GET') { const f = people.perfilPath(id); return f ? new Response(readFileSync(f), { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } }) : json({ error: 'Sem foto de perfil (PNG)' }, 404); }
     if (id && act === '/photo-file' && req.method === 'GET') {
       const f = people.photoPath(kind, id);
       if (!f) return json({ error: 'Sem fotografia' }, 404);
@@ -171,6 +172,10 @@ export async function handle(req: Request): Promise<Response> {
   }
   const pdm = path.match(/^\/people\/photo-draft\/(p-[a-f0-9]{10,16}\.webp)$/);
   if (pdm && req.method === 'GET') { const f = join(people.personPhotoDraftDir(), pdm[1]); return existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': 'image/webp', 'cache-control': 'no-store' } }) : json({ error: 'Não encontrado' }, 404); }
+  if (path === '/people/perfil-png' && req.method === 'POST') {
+    let b: any; try { b = await req.json(); } catch { return json({ error: 'Pedido inválido' }, 400); }
+    try { return json(await people.savePerfilPng(Buffer.from(String(b?.data ?? ''), 'base64'))); } catch (e) { return json({ error: (e as Error).message }, 400); }
+  }
   if (path === '/people/photo' && req.method === 'POST') {
     let b: any; try { b = await req.json(); } catch { return json({ error: 'Pedido inválido' }, 400); }
     const buf = Buffer.from(String(b?.data ?? ''), 'base64');

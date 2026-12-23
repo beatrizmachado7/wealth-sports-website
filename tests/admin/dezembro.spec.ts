@@ -15,17 +15,17 @@ test('Ordenar atletas: setas, «1.º», publicar e persistir no site', async ({ 
   await page.locator('#ord-list li[data-id="rui-batalha"] [data-mv="down"]').click(); await expect(names.nth(1)).toHaveText('Rui Batalha');
   await page.locator('#ord-list li[data-id="marlon-junior"]').dragTo(page.locator('#ord-list li[data-id="arnas-voitinovicius"]')); await expect(names.nth(2)).toHaveText('Marlon Júnior');
   await page.locator('#ord-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado');
-  const o = JSON.parse(readFileSync(ORD, 'utf8')).ordem; expect(o.slice(0, 3)).toEqual(['miguel-patricio', 'rui-batalha', 'marlon-junior']); expect(o.length).toBe(n);
+  const o = JSON.parse(readFileSync(ORD, 'utf8')).ordem; expect(o.slice(0, 3)).toEqual(['miguel-patricio', 'rui-batalha', 'marlon-junior']); expect(o.length).toBe(n); expect(JSON.parse(readFileSync(ORD, 'utf8')).alas).toHaveLength(5);
   await expect.poll(async () => { const h = await (await request.get('/atletas/')).text(); return [...h.matchAll(/data-name="([^"]+)"/g)].slice(0, 3).map((m) => m[1]).join(); }, { timeout: 20_000 }).toBe('Miguel Patrício,Rui Batalha,Marlon Júnior');
   const bad = await page.evaluate(async () => (await fetch('/__wc/api/people/ordem/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ordem: ['nao-existe'] }) })).status); expect(bad).toBe(409);
 });
 
 test('Posições de ala: escolher no painel, publicar e aparecer no mapa e nos filtros', async ({ page, request }) => {
   await page.goto('/admin/#/atletas/fabio-amaral'); await expect(page.locator('[name="position"] option', { hasText: /^Ala / })).toHaveText(['Ala Esquerdo', 'Ala Direito']);
-  await page.selectOption('[name="position"]', 'Ala Direito'); await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado');
-  expect(readFileSync(AMARAL, 'utf8')).toContain('position: Ala Direito');
+  await expect(page.locator('[name="position"]')).toHaveValue('Ala Direito'); await page.selectOption('[name="position"]', 'Ala Esquerdo'); await page.locator('#pe-save').click(); await expect(page.locator('#pe-msg')).toContainText('Rascunho guardado'); await page.reload(); await expect(page.locator('[name="position"]')).toHaveValue('Ala Esquerdo'); await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado');
+  expect(readFileSync(AMARAL, 'utf8')).toContain('position: Ala Esquerdo');
   await expect.poll(async () => (await (await request.get('/atletas/')).text()).includes('data-filter-group="Alas"'), { timeout: 20_000 }).toBe(true);
-  const h = await (await request.get('/')).text(); const z = h.slice(h.indexOf('id="talent-ala"'), h.indexOf('id="talent-ava"')); expect(z).toContain('Fábio Amaral'); expect((await request.get('/atletas/fabio-amaral/')).status()).toBe(200);
+  await expect.poll(async () => { const h = await (await request.get('/')).text(); const ids = (a: string, b: string) => [...h.slice(h.indexOf(`id="talent-${a}"`), h.indexOf(`id="talent-${b}"`)).matchAll(/href="\/atletas\/([^/]+)\//g)].map((m) => m[1]).join(); return [ids('ala-esq', 'ala-dir'), ids('ala-dir', 'ava')]; }, { timeout: 20_000 }).toEqual(['fabio-amaral,matias-silva,antonio-germano', 'rafael-moreira,domantas-valantinas']); expect((await request.get('/atletas/fabio-amaral/')).status()).toBe(200);
 });
 
 test('Trocar a fotografia de um atleta no painel: o perfil deixa de usar o recorte antigo', async ({ page, request }) => {
@@ -47,7 +47,7 @@ test('Homepage: escolher a fotografia inicial no editor, ajustar a do Miguel e p
   await expect(page.locator('#imgfirst')).toBeEnabled(); await page.locator('#imgfirst').click(); await expect(page.locator('#imgfirst')).toBeDisabled();
   await page.locator('#publish').click();
   await expect.poll(() => JSON.parse(readFileSync(HOME, 'utf8')).first, { timeout: 15_000 }).toBe('hero.image.3');
-  const st = JSON.parse(readFileSync(HOME, 'utf8')).styles; expect(st['hero.image.7'].desktop.focusX).toBe(80); expect(st['hero.image.2'].desktop.focusX).toBe(16);
+  const st = JSON.parse(readFileSync(HOME, 'utf8')).styles; expect(st['hero.image.7'].desktop.focusX).toBe(80); expect(st['hero.image.2']).toBeUndefined();
   await expect.poll(async () => (await (await request.get('/')).text()).match(/<picture[^>]*data-wc-id="(hero\.image\.\d)"/)?.[1], { timeout: 20_000 }).toBe('hero.image.3');
 });
 
@@ -66,13 +66,21 @@ test('Ligação transfermarkt.pt escrita no painel é publicada em transfermarkt
   await expect.poll(async () => (await (await request.get('/atletas/fabio-amaral/')).text()).replace(/&(amp|#38);/g, '&').includes('href="https://www.transfermarkt.com/x/profil/spieler/9?a=1&b=2#z"'), { timeout: 20_000 }).toBe(true);
 });
 
-test('Fotografia inicial: o ajuste do computador não mexe no do telemóvel nem nas outras fotografias', async ({ page }) => {
+test('Topo da Homepage: zoom, posição, enquadramento e reposição por fotografia e por dispositivo; guardar, publicar e ver no site', async ({ page, request }) => {
   await page.waitForTimeout(3000); await page.goto('/admin/#/editor'); await page.waitForSelector('#page'); await page.selectOption('#page', 'home'); const f = page.frameLocator('#frame');
   await expect(f.locator('.hero-slides picture').first()).toHaveClass(/is-active/, { timeout: 30_000 }); await page.waitForTimeout(900);
-  const css = (n: number) => f.locator('.hero-slides picture').nth(n).locator('img').evaluate((e) => { const s = getComputedStyle(e); return `${s.objectPosition}|${s.scale}`; });
-  const other = await css(1); await page.locator('[data-device="mobile"], [data-dev="mobile"]').first().click(); await page.waitForTimeout(900); const mob = await css(0); expect(mob).toBe('44% 34%|1.18');
-  await page.locator('[data-device="desktop"], [data-dev="desktop"]').first().click(); await page.waitForTimeout(900);
-  await pick(page, 'image', 'hero.image.7'); const x = page.locator('#props input[type=number][data-p="focusX"]'); await x.fill('70'); await x.dispatchEvent('change');
-  await expect.poll(() => css(0)).toContain('70% 30%'); expect(await css(1)).toBe(other);
-  await page.locator('[data-device="mobile"], [data-dev="mobile"]').first().click(); await page.waitForTimeout(900); expect(await css(0)).toBe(mob);
+  const css = (n: number) => f.locator('.hero-slides picture').nth(n).locator('img').evaluate((e: any) => { const s = getComputedStyle(e), v = (k: string) => s.getPropertyValue(k).trim(); return { v: [v('--hz'), v('--hx'), v('--hy')].join(), w: e.offsetWidth, h: e.offsetHeight, H: e.closest('.hero-slides').offsetHeight }; });
+  const dev = async (d: string) => { await page.locator(`[data-device="${d}"], [data-dev="${d}"]`).first().click(); await page.waitForTimeout(900); };
+  const set = async (k: string, v: string) => { const x = page.locator(`#props input[type=number][data-p="${k}"]`); await x.fill(v); await x.dispatchEvent('change'); await page.waitForTimeout(150); };
+  const other = await css(1); await dev('mobile'); const mob = await css(0); expect(mob.v).toBe('1,.5,.6'.replaceAll('.', '0.')); await dev('desktop');
+  const d0 = await css(0); expect(d0.v).toBe('1.4,1,0.6'); await pick(page, 'image', 'hero.image.7'); await expect(page.locator('#sharp')).toContainText('original com 1121 px');
+  await set('zoom', '115'); await expect.poll(async () => { const c = await css(0); return Math.round((c.h / c.H) * 100); }).toBe(115); await set('focusX', '80'); await set('focusY', '0'); await expect.poll(async () => (await css(0)).v).toBe('1.15,0.8,0');
+  expect(await css(1)).toEqual(other); await dev('mobile'); expect(await css(0)).toEqual(mob); await dev('desktop'); await pick(page, 'image', 'hero.image.7');
+  await page.locator('select[data-fit]').selectOption('contain'); await expect.poll(async () => { const c = await css(0); return Math.abs(c.h - c.H) < 2; }).toBe(true);
+  await dev('mobile'); expect(await css(0)).toEqual(mob); await dev('desktop'); await pick(page, 'image', 'hero.image.7');
+  await page.locator('#imgframe').click(); await expect.poll(async () => (await css(0)).v).toBe(d0.v); // repor as definições originais
+  // telemóvel ajustado sem tocar no computador, publicado e visível no site
+  await dev('mobile'); await pick(page, 'image', 'hero.image.7'); await set('zoom', '130'); await set('focusX', '45'); await dev('desktop'); expect((await css(0)).v).toBe(d0.v);
+  await page.locator('#publish').click(); await expect.poll(() => JSON.parse(readFileSync(HOME, 'utf8')).styles['hero.image.7']?.mobile?.zoom, { timeout: 15_000 }).toBe(130); expect(JSON.parse(readFileSync(HOME, 'utf8')).styles['hero.image.7'].desktop).toBeUndefined();
+  await expect.poll(async () => { const h = await (await request.get('/')).text(); const m = h.slice(h.lastIndexOf('@media (max-width:700px)', h.indexOf('--hz:1.3'))); return h.includes('--hz:1.3;--hx:0.45') && m.length > 0; }, { timeout: 20_000 }).toBe(true);
 });

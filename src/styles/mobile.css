@@ -1,0 +1,54 @@
+/* Telemóvel e tablet (iOS e Android). Última folha global: só acerta toque, áreas seguras, campos e legibilidade; o desenho é o mesmo. */
+:root{color-scheme:only light}
+/* zona do entalhe e barra inferior do iPhone (ecrã deitado e modo de aplicação) */
+@supports (padding:max(0px)){
+  :root{--page-gutter:max(clamp(20px,8.857px + 2.8571vw,50px),env(safe-area-inset-left),env(safe-area-inset-right))}
+  .site-header{padding-top:env(safe-area-inset-top)}
+  .site-footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .mobile-menu{padding-left:max(clamp(18px,5vw,36px),env(safe-area-inset-left));padding-right:max(clamp(18px,5vw,36px),env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+a,button,select,input,textarea,label,summary{-webkit-tap-highlight-color:rgba(160,126,84,.22);touch-action:manipulation}
+@supports not (height:1svh){.hero{--foto:min(60vh,116vw)}}
+
+@media (max-width:970px){
+  /* o topo da página inicial tem a altura do conteúdo, sem faixa vazia por baixo das cidades */
+  .hero{min-height:0}
+  /* menu: percorre-se por inteiro mesmo com o ecrã deitado */
+  .mobile-menu{max-height:calc(100vh - 71px);max-height:calc(100dvh - 71px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:970px) and (max-height:480px) and (orientation:landscape){
+  .site-header .header-inner{height:60px}.site-header .header-contact{display:flex;align-items:center;height:44px;min-height:0;padding-block:0}
+  .mobile-menu{max-height:calc(100vh - 61px);max-height:calc(100dvh - 61px)}
+}
+@media (max-width:970px){.tm-pos,.tm-grid .tm-pos{font-size:10px;letter-spacing:.12em}}
+@media (max-width:700px){
+  .tech-label{font-size:9px}
+  /* cartões: «▶ 1 vídeo» passa inteiro para a linha seguinte, sem ponto solto */
+  .card-badge{display:flex;margin-top:4px}.card-badge .sep{display:none}
+  .form-field select{margin-bottom:8px}
+  /* pesquisa e ordenação em linhas próprias: o texto cabe inteiro com letra de 16 px */
+  .filter-tools{flex-direction:column;align-items:stretch;gap:14px}.filter-tools .filter-search{flex:none;width:100%}.filter-tools label:not(.filter-search){display:block}.filter-tools select{width:100%;max-width:none;min-height:46px}
+}
+
+/* toque: áreas com 44 px, sem aumentar os elementos à vista */
+@media (pointer:coarse){
+  /* abaixo de 16 px o iPhone amplia a página ao tocar num campo */
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+  .footer-column{gap:0}
+  .footer-column>a,.footer-column>span:not(.footer-label){display:flex;align-items:center;min-height:40px}
+  .footer-bottom>div{gap:0 22px}.footer-bottom a{display:inline-flex;align-items:center;min-height:44px}
+  .social-icons a{width:44px;height:44px}.header-social a{width:36px}.footer-column .social-icons,.footer-social{margin-left:-14px}
+  .lang-switch{min-height:44px;padding-inline:8px}
+  .footer-brand>a,.site-header .header-inner>a{display:inline-flex;align-items:center;min-height:44px;flex:none}
+  html .pv-return{top:0;padding-block:18px}
+  .text-link,.pv-more,.marquee-toggle,.article-meta a,.contact-details a,.closing-cta a{position:relative}
+  .marquee-toggle{position:absolute}
+  :is(.text-link,.pv-more,.marquee-toggle,.article-meta a,.contact-details a,.closing-cta a:not(.action))::before{content:'';position:absolute;inset:50% -6px auto;height:44px;transform:translateY(-50%)}
+  .consent input{width:24px;height:24px;flex:none}.consent a{padding-block:8px}
+  .filter-btn{min-height:44px}
+}
+/* sem rato, o realce de «passar por cima» não fica preso depois do toque */
+@media (hover:none){
+  html .pv-video:hover .pv-play{background:#08080899;border-color:#fff;color:#fff}html :is(.pv-video,.pv-cover):hover img{transform:none}
+}
+#athlete-search:placeholder-shown~#clear-search{visibility:hidden}

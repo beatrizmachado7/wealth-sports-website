@@ -1,5 +1,5 @@
 /** Espaço de edição visual (Fase 03): o website real num iframe, painel de secções à esquerda, propriedades à direita. */
-import { DEVICES, PREVIEW_WIDTH, FADES, FADE_LABEL, fadeMask, emptyState, isTextId, newItemKey, type ListDef, type VisualState, type Registry, type Device, type Props, type Fade } from '../../wc/core/visual.ts';
+import { SLIDE_ID, DEVICES, PREVIEW_WIDTH, FADES, FADE_LABEL, fadeMask, emptyState, isTextId, newItemKey, type ListDef, type VisualState, type Registry, type Device, type Props, type Fade } from '../../wc/core/visual.ts';
 import { icon } from './icons.ts';
 import logoImg from '../assets/brand/wealth-w-gold.png';
 import { SHELL } from '../../wc/core/registry.ts';
@@ -79,6 +79,11 @@ export async function mountEditor(root: HTMLElement) {
   /** topo da Home: id da miniatura i e id da fotografia inicial (a escolhida no painel ou a primeira do site) */
   const slideId = (i: number): string | undefined => (sel?.metrics as any)?.slideIds?.[i];
   const firstSlide = () => state.first ?? (sel?.metrics as any)?.slideIds?.[0];
+  /** topo da Homepage: diz se a fotografia tem píxeis suficientes para o zoom escolhido */
+  const sharp = () => {
+    const el = document.querySelector<HTMLElement>('#sharp'); const m: any = sel?.metrics; if (!el || !m?.shownW || !m?.srcW) return; const k = m.srcW / m.shownW;
+    el.textContent = `${k >= 1.9 ? 'Nitidez excelente em todos os ecrãs' : k >= 1.3 ? 'Nitidez boa' : 'No limite da resolução: reduz o zoom ou carrega uma fotografia maior'} (original com ${m.srcW} px, mostrada a ${m.shownW} px).`; el.className = `small ${k >= 1.3 ? 'muted' : 'warn-t'}`;
+  };
   const isRemoved = (id: string) => !!state.removedImages?.includes(id);
   const getProps = (id: string): Props => state.styles[id]?.[device] ?? {};
   const setProp = (id: string, patch: Partial<Props>, push = true) => {
@@ -94,7 +99,18 @@ export async function mountEditor(root: HTMLElement) {
   const resetProps = (id: string) => { if (state.styles[id]) { delete state.styles[id][device]; if (!Object.keys(state.styles[id]).length) delete state.styles[id]; } commit(); pushState(); };
 
   // ---------- carregar página ----------
+  /* ao voltar da ficha do atleta para o editor, a foto de perfil acabada de guardar aparece sem recarregar */
+  addEventListener('hashchange', async () => {
+    if (!location.hash.startsWith('#/editor') || loading) return; const at = page.id, p = await readPerfil(); if (at !== page.id || p?.src === perfil?.src) return;
+    perfil = p; frame.contentWindow?.postMessage({ wc: 1, t: 'init', state, design, registry: page.registry, perfil }, location.origin); renderProps();
+  });
   let loading = false;
+  /** Foto de perfil (PNG) do atleta, como está na ficha (rascunho ou publicada). null = esta página não é de um atleta. */
+  let perfil: { src: string } | null = null;
+  const readPerfil = async () => {
+    const id = page.id.match(/^atleta-(.+)$/)?.[1]; if (!id) return null;
+    try { const r = await fetch(`${API}/people/atletas/${id}`, { cache: 'no-store' }); if (!r.ok) return null; const d = await r.json(); const v = (d.draft ?? d.published)?.front?.perfilPng; return { src: v ? `${API}/people/atletas/${id}/perfil-file?v=${encodeURIComponent(String(v).split(/[\/:]/).pop()!)}` : '' }; } catch { return null; }
+  };
   async function load() {
     loading = true; state = emptyState(page.id); sel = null; setStatus('A carregar…');
     const r = await (await fetch(`${API}/visual/${page.id}`)).json();
@@ -102,6 +118,7 @@ export async function mountEditor(root: HTMLElement) {
     published = joinState(r.published, rs.published); state = joinState(r.draft ?? r.published, rs.draft ?? rs.published);
     const gd = await (await fetch(`${API}/design`)).json(); designPub = validateDesign(gd.published); design = gd.draft ? validateDesign(gd.draft) : designPub;
     const me = await (await fetch(`${API}/me`)).json().catch(() => ({})); canGlobal = (me.permissions ?? []).includes('estilos-globais');
+    perfil = await readPerfil();
     history = [H()]; hi = 0; dirty = false; saved = true; sel = null; loading = false;
     frame.src = `${page.route[lang]}?wc-edit=1`;
     renderLeft(); renderRight();
@@ -193,7 +210,7 @@ export async function mountEditor(root: HTMLElement) {
     const key = `${sel.kind}:${sel.id}:${device}:${lang}`;
     const cur = getProps(sel.id); const m = sel.metrics;
     const val = (k: keyof Props) => (cur[k] as number | undefined) ?? (m[k as string] as number);
-    if (sync && key === shownKey) { p.querySelectorAll<HTMLInputElement>('input[data-p]').forEach((i) => { if (document.activeElement !== i && m) i.value = String(val(i.dataset.p as keyof Props) ?? i.value); }); return; }
+    if (sync && key === shownKey) { p.querySelectorAll<HTMLInputElement>('input[data-p]').forEach((i) => { if (document.activeElement !== i && m) i.value = String(val(i.dataset.p as keyof Props) ?? i.value); }); sharp(); return; }
     shownKey = key;
     const devLabel = { desktop: 'computador', tablet: 'tablet', mobile: 'telemóvel' }[device];
     let body = '';
@@ -203,7 +220,7 @@ export async function mountEditor(root: HTMLElement) {
     } else if (sel.kind === 'section') {
       const hero = sel.id === 'hero' && device !== 'desktop';
       body = `<p class="muted small">Estas alterações aplicam-se a ${devLabel} e, se não houver valores próprios, herdam-se para os ecrãs mais pequenos.</p>
-      ${num(sel.id, 'height', hero ? 'Altura da fotografia' : 'Altura mínima', val('height'), 160, 1400, 10)}
+      ${sel.id === 'shell.header' ? num(sel.id, 'height', 'Altura do cabeçalho', val('height'), 56, 120, 2) : num(sel.id, 'height', hero ? 'Altura da fotografia' : 'Altura mínima', val('height'), 160, 1400, 10)}
       ${num(sel.id, 'padTop', 'Espaço superior', val('padTop'), 0, 400, 4)}
       ${num(sel.id, 'padBottom', 'Espaço inferior', val('padBottom'), 0, 400, 4)}
       ${num(sel.id, 'contentWidth', 'Largura do conteúdo', val('contentWidth'), 320, 1600, 10)}
@@ -212,6 +229,7 @@ export async function mountEditor(root: HTMLElement) {
       <p class="muted small">A altura é mínima: secções com muito texto continuam a crescer. Podes arrastar as pegas douradas no website.</p>${listsHtml((page.registry.lists ?? []).filter((l) => l.section === sel!.id))}`;
     } else if (sel.kind === 'image') {
       const fade = (cur.fade ?? '') as Fade | '';
+      const isSlide = SLIDE_ID.test(sel.id);
       body = `<p class="muted small">Ajuste individual${/^(atleta|treinador)-/.test(page.id) ? ` de <b>${esc(page.label)}</b>` : ''} (${devLabel}): só esta fotografia é alterada; outras páginas, textos e dimensões do topo mantêm-se. A proporção da imagem é sempre preservada.</p>${design.photos && Object.keys(design.photos).length ? `<p class="muted small">Atenção: há predefinições globais de fotografias ativas (Estilos globais → Fotografias); aplicam-se a todas as páginas. Os valores definidos aqui sobrepõem-se só nesta.</p>` : ''}
       ${num(sel.id, 'opacity', 'Opacidade', val('opacity') ?? 100, 0, 100, 1, '%')}
       <fieldset class="fades"><legend>Fade</legend><label class="fade${fade === '' ? ' on' : ''}"><input type="radio" name="fade" value="" ${fade === '' ? 'checked' : ''}><i style="background:linear-gradient(to left,#c7ae81 45%,#c7ae8100)"></i><span>Predefinido do site</span></label>${FADES.map((f) => `<label class="fade${fade === f ? ' on' : ''}"><input type="radio" name="fade" value="${f}" ${fade === f ? 'checked' : ''}><i style="${f === 'none' ? 'background:#c7ae81' : `background:#202;-webkit-mask-image:none;background:linear-gradient(${{ lr: 'to right', rl: 'to left', tb: 'to bottom', bt: 'to top' }[f]},#c7ae81 40%,#c7ae8100)`}"></i><span>${FADE_LABEL[f]}</span></label>`).join('')}<p class="muted small">Dourado = opaco; escuro = transparente. O original nunca é alterado.</p></fieldset>
@@ -219,12 +237,13 @@ export async function mountEditor(root: HTMLElement) {
       ${num(sel.id, 'fadeSoftness', 'Suavidade do fade', cur.fadeSoftness ?? 50, 0, 100, 1, '%')}
       ${num(sel.id, 'focusX', 'Posição horizontal (foco)', val('focusX') ?? 50, 0, 100, 1, '%')}
       ${num(sel.id, 'focusY', 'Posição vertical (foco)', val('focusY') ?? 50, 0, 100, 1, '%')}
-      ${num(sel.id, 'zoom', 'Tamanho (zoom proporcional)', val('zoom') ?? 100, 50, 300, 1, '%')}
+      ${isSlide ? num(sel.id, 'zoom', 'Zoom (100% = fotografia inteira)', val('zoom') ?? 100, 100, 300, 1, '%') + `<p class="small" id="sharp"></p>` : num(sel.id, 'zoom', 'Tamanho (zoom proporcional)', val('zoom') ?? 100, 50, 300, 1, '%')}
       <p class="muted small">Também podes arrastar a fotografia diretamente no website para a posicionar.</p>
-      <label class="fld"><span>Ajuste</span><select data-fit><option value="">Predefinido</option><option value="cover" ${cur.fit === 'cover' ? 'selected' : ''}>Cobrir (cover)</option><option value="contain" ${cur.fit === 'contain' ? 'selected' : ''}>Conter (contain)</option></select></label>
+      <label class="fld"><span>${isSlide ? 'Enquadramento' : 'Ajuste'}</span><select data-fit><option value="">${isSlide ? 'Pelo zoom escolhido' : 'Predefinido'}</option><option value="cover" ${cur.fit === 'cover' ? 'selected' : ''}>${isSlide ? 'Encher toda a área (corta mais)' : 'Cobrir (cover)'}</option><option value="contain" ${cur.fit === 'contain' ? 'selected' : ''}>${isSlide ? 'Fotografia inteira em altura' : 'Conter (contain)'}</option></select></label>
       <h3 class="sub3">Fotografia</h3>
       ${(sel.metrics as any).slides && !state.images?.[sel.id] ? `<p class="muted small">O topo tem ${(sel.metrics as any).slides.length} fotografias que alternam no site. Aqui ficam paradas: clica numa miniatura (ou diretamente numa fotografia) e ajusta só essa, sem mexer nas outras.</p><div class="slides">${(sel.metrics as any).slides.map((u: string, i: number) => `<button type="button" class="slide${i === (sel!.metrics as any).slide ? ' on' : ''}" data-sl="${i}" aria-label="Fotografia ${i + 1}${slideId(i) === firstSlide() ? ' (inicial)' : ''}"><img src="${esc(u)}" alt="">${slideId(i) === firstSlide() ? '<i class="chip">Inicial</i>' : ''}</button>`).join('')}</div>${/^hero\.image\.\d+$/.test(sel.id) ? `<button class="btn block" id="imgfirst" type="button" ${sel.id === firstSlide() || isRemoved(sel.id) ? 'disabled' : ''}>${sel.id === firstSlide() ? 'É a fotografia inicial da Homepage' : 'Usar como fotografia inicial'}</button>` : ''}` : ''}
       ${state.images?.[sel.id] ? `<p class="muted small">Fotografia substituída por <code>${esc(state.images[sel.id].file)}</code> (rascunho até publicar).</p>` : ''}
+      ${sel.id === 'hero.image' && perfil?.src ? `<p class="notice small" id="pfnote">Esta fotografia é a <b>Foto de perfil (PNG)</b> do atleta. Troca-se, remove-se e publica-se na <a href="#/atletas/${esc(page.id.slice(7))}">ficha do atleta</a>. A posição e o tamanho ajustam-se aqui.</p><style>#imgpick,#imglib,#imgreset{display:none}</style>` : ''}
       <input type="file" id="imgfile" accept="image/jpeg,image/png,image/webp" hidden>
       ${isRemoved(sel.id) ? `<p class="notice small" role="status"><b>Imagem removida</b> neste rascunho. O ficheiro original continua guardado e nenhuma outra imagem foi afetada.</p>` : ''}
       <button class="btn block" id="imgpick" type="button">${isRemoved(sel.id) ? 'Adicionar imagem…' : 'Substituir imagem…'}</button>
@@ -243,6 +262,7 @@ export async function mountEditor(root: HTMLElement) {
     const has = state.styles[sel.id]?.[device];
     p.innerHTML = `<div class="pop-head"><h2>${esc(sel.label)}</h2><button type="button" class="x" data-close aria-label="Fechar (Esc)" title="Fechar (Esc)">×</button></div>${sel.parent && sel.kind !== 'section' ? `<button type="button" class="btn sm" data-selsec="${esc(sel.parent)}">Selecionar secção</button>` : ''}<div class="scope local"><b>ÂMBITO: LOCAL</b> — só ${sel.kind === 'text' ? 'este texto' : sel.kind === 'image' ? 'esta fotografia' : 'esta secção'}${has ? ' · <i class="chip">substituição local ativa</i>' : ''}. ${sel.kind === 'text' ? '' : '<button type="button" class="rp txt" data-open-global>Tipografia, margens e botões de todo o site → Estilos globais</button>'}</div><div class="kind">${{ section: 'Secção', image: 'Fotografia', text: 'Texto' }[sel.kind]} · ${devLabel}${has ? ' · <b>alterado</b>' : ''}</div>${body}
       ${sel.kind !== 'text' ? `<button class="btn block" data-reset ${has ? '' : 'disabled'}>Repor secção/elemento (${devLabel})</button><button class="btn block" data-reset-all ${state.styles[sel.id] ? '' : 'disabled'}>Repor secção/elemento (todos os dispositivos)</button>` : ''}`;
+    sharp();
     p.querySelector('[data-close]')?.addEventListener('click', () => deselect());
     p.querySelector<HTMLElement>('[data-editlink]')?.addEventListener('click', (e) => { const lid = (e.currentTarget as HTMLElement).dataset.editlink!; openLinkEditor(root, { label: (page.registry.links ?? []).find((l) => l.id === lid)?.label ?? lid, current: state.links?.[lid], pages: pages.filter((x) => !x.group).map((x) => ({ label: x.label, route: x.route.pt })), onSave: (v) => { if (v) (state.links ??= {})[lid] = v; else delete state.links?.[lid]; commit(); pushState(); setStatus('Ligação alterada no rascunho (ainda não publicada).'); } }); });
     p.querySelector<HTMLElement>('[data-selsec]')?.addEventListener('click', (e) => frame.contentWindow?.postMessage({ wc: 1, t: 'select', kind: 'section', id: (e.currentTarget as HTMLElement).dataset.selsec }, location.origin));
@@ -390,7 +410,7 @@ export async function mountEditor(root: HTMLElement) {
     if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data || e.data.wc !== 1) return;
     const m = e.data;
     if (m.t === 'ready') {
-      frame.contentWindow!.postMessage({ wc: 1, t: 'init', state, design, registry: page.registry }, location.origin);
+      frame.contentWindow!.postMessage({ wc: 1, t: 'init', state, design, registry: page.registry, perfil }, location.origin);
       frame.contentWindow!.postMessage({ wc: 1, t: 'mode', mode }, location.origin);
     } else if (m.t === 'select' && ['section', 'image', 'text'].includes(m.kind) && typeof m.id === 'string') {
       const same = sel && sel.id === m.id && sel.kind === m.kind;

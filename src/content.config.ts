@@ -31,6 +31,8 @@ const atletas = defineCollection({
       photoAlt: z.string().optional(),
       /** true = a fotografia foi trocada no painel; o perfil usa-a em vez do recorte antigo (src/assets/cutouts) */
       semRecorte: z.boolean().default(false),
+      /** Recorte PNG transparente preparado pela equipa: só no topo do perfil individual. Vazio = imagem habitual do perfil. */
+      perfilPng: image().optional(),
       featured: z.boolean().default(false),
       order: z.number().default(100),
       published: z.boolean().default(true),

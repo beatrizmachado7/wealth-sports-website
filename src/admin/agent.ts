@@ -94,17 +94,34 @@ function start() {
   let lastLists = '';
   /** fotografias substituídas: guarda o HTML original para repor quando a substituição é removida */
   const origHtml = new Map<string, string>();
+  /* Foto de perfil (PNG) do atleta: a do rascunho da ficha vê-se já aqui; se lá foi removida, mostra-se a imagem habitual. */
+  let perfil: { src: string } | null = null;
+  const setPerfil = (p: typeof perfil) => {
+    const box = document.querySelector<HTMLElement>('[data-wc-id="hero.image"][data-pf-src]');
+    if (box && p?.src !== perfil?.src) { box.innerHTML = origHtml.get('perfil') ?? ''; delete box.dataset.pfSrc; origHtml.delete('perfil'); }
+    perfil = p;
+  };
+  const applyPerfil = (rep?: string) => {
+    let box = document.querySelector<HTMLElement>('.pv-media[data-wc-id="hero.image"]'); if (!perfil) return;
+    if (!box) { const at = document.querySelector('.pv-id'); if (!at || !perfil.src) return; box = document.createElement('picture'); box.className = 'pv-media is-cutout'; Object.assign(box.dataset, { wcId: 'hero.image', wcLabel: 'Fotografia', wcKind: 'image', wcOwner: document.querySelector<HTMLElement>('[data-wc-owner]')?.dataset.wcOwner ?? '' }); at.before(box); }
+    if (box.dataset.pfCut === undefined) box.dataset.pfCut = box.classList.contains('is-cutout') ? '1' : '';
+    const src = perfil.src || (rep ? '' : box.dataset.wcPng ? box.dataset.wcUsual ?? '' : '');
+    if (src) { if (box.dataset.pfSrc !== src) { if (!origHtml.has('perfil')) origHtml.set('perfil', box.innerHTML); const im = document.createElement('img'); im.src = src; im.alt = ''; box.replaceChildren(im); box.dataset.pfSrc = src; } }
+    box.classList.toggle('is-cutout', perfil.src ? true : rep ? false : box.dataset.wcPng ? box.dataset.wcUsualCut === '1' : box.dataset.pfCut === '1');
+  };
   const applyImages = () => {
-    const imgs = state?.images ?? {};
+    const imgs = { ...(state?.images ?? {}) };
+    if (perfil?.src) delete imgs['hero.image']; // o PNG da ficha vale sobre a imagem trocada no editor, tal como no site
     document.querySelectorAll<HTMLElement>('[data-wc-kind="image"]').forEach((box) => {
       const id = box.dataset.wcId!; const rep = imgs[id];
       if (rep && /^m-[a-f0-9]{10,16}\.webp$/.test(rep.file)) {
         if (!origHtml.has(id)) origHtml.set(id, box.innerHTML);
         const src = (parent as any).__WC_MEDIA?.[rep.file] ?? `/__wc/api/media/${rep.file}`; // __WC_MEDIA só existe na demonstração
-        if (box.dataset.wcRep !== rep.file) { box.innerHTML = ''; const im = document.createElement('img'); im.src = src; im.alt = ''; im.className = 'is-active'; box.append(im); box.dataset.wcRep = rep.file; }
-      } else if (origHtml.has(id) && box.dataset.wcRep) { box.innerHTML = origHtml.get(id)!; delete box.dataset.wcRep; origHtml.delete(id); }
+        if (box.dataset.wcRep !== rep.file) { box.innerHTML = ''; const im = document.createElement('img'); im.src = src; im.alt = ''; im.className = 'is-active'; if (box.dataset.wcSlide) { const old = box.getAttribute('style') ?? ''; box.dataset.wcStyle ??= old; im.addEventListener('load', () => { box.style.setProperty('--ar', String(im.naturalWidth / im.naturalHeight)); box.style.setProperty('--mw', `${im.naturalWidth}px`); }); } box.append(im); box.dataset.wcRep = rep.file; }
+      } else if (origHtml.has(id) && box.dataset.wcRep) { box.innerHTML = origHtml.get(id)!; if (box.dataset.wcStyle !== undefined) { box.setAttribute('style', box.dataset.wcStyle); delete box.dataset.wcStyle; } delete box.dataset.wcRep; origHtml.delete(id); }
       const ph = box.closest<HTMLElement>('.page-hero'); if (ph) ph.classList.toggle('has-bg', !!box.dataset.wcRep || ph.dataset.wcBg === '1');
     });
+    applyPerfil(imgs['hero.image']?.file);
     // fotografias dos itens de lista (ex.: membros da equipa)
     document.querySelectorAll<HTMLElement>('[data-wc-list-image] > [data-wc-item]').forEach((item) => {
       const list = (item.parentElement as HTMLElement).dataset.wcList!; const id = `${list}.${item.dataset.wcItem}.image`; const rep = imgs[id];
@@ -159,6 +176,11 @@ function start() {
     const sl = [...(e.dataset.wcSlide ? e.parentElement! : e).querySelectorAll<HTMLElement>(':scope > picture')];
     const slides = sl.length > 1 ? sl.map((x) => x.querySelector('img')?.currentSrc || x.querySelector('img')?.src || '') : undefined;
     const slide = sl.findIndex((x) => (e.dataset.wcSlide ? x === e : x.classList.contains('is-active')));
+    /* topo da Homepage: medidas do enquadramento real (100% = fotografia inteira em altura) */
+    const simg = e.dataset.wcSlide ? e.querySelector('img') : null; const slideM = simg ? (() => {
+      const c = getComputedStyle(simg), box = e.getBoundingClientRect(), w = simg.offsetWidth, h = simg.offsetHeight, v = (k: string, d: number) => { const x = parseFloat(c.getPropertyValue(k)); return Number.isFinite(x) ? Math.round(x * 100) : d; };
+      return { zoom: Math.round((h / Math.max(1, box.height)) * 100), focusX: v('--hx', 100), focusY: v('--hy', 20), shownW: w, srcW: Math.round(parseFloat(c.getPropertyValue('--mw')) || simg.naturalWidth), room: { x: box.width - w, y: box.height - h } };
+    })() : {};
     return {
       slideIds: sl.length > 1 ? sl.map((x) => x.dataset.wcId ?? '') : undefined, slides, slide: Math.max(0, slide),
       height: Math.round(hero ?? r.height), padTop: Math.round(parseFloat(cs.paddingTop) || 0), padBottom: Math.round(parseFloat(cs.paddingBottom) || 0),
@@ -168,6 +190,7 @@ function start() {
       zoom: (() => { const im = e.querySelector('img'); const z = im ? parseFloat(getComputedStyle(im).scale) : NaN; return Number.isFinite(z) ? Math.round(z * 100) : 100; })(),
       focusX: parseFloat((e.querySelector('img') && getComputedStyle(e.querySelector('img')!).objectPosition.split(' ')[0]) || '50') || 50,
       focusY: parseFloat((e.querySelector('img') && getComputedStyle(e.querySelector('img')!).objectPosition.split(' ')[1]) || '50') || 50,
+      ...slideM,
     };
   }
 
@@ -314,20 +337,20 @@ function start() {
   });
   del.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (delTarget) post({ t: 'listRemove', list: delTarget.list, key: delTarget.key }); del.style.display = 'none'; });
   // ---- arrastar a fotografia selecionada para a posicionar ----
-  let pdrag: null | { id: string; x: number; y: number; fx: number; fy: number; w: number; h: number; moved: boolean } = null;
+  let pdrag: null | { id: string; x: number; y: number; fx: number; fy: number; w: number; h: number; room?: { x: number; y: number }; moved: boolean } = null;
   document.addEventListener('pointerdown', (ev) => {
     if (mode !== 'edit' || selected?.kind !== 'image' || (ev.target as HTMLElement).closest?.('[data-wc-field],#wc-del') || (ev.target as HTMLElement).dataset?.wcHandle) return;
     const e = el('image', selected.id); if (!e) return; const r = e.getBoundingClientRect();
     if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
     const m: any = metrics('image', selected.id);
-    pdrag = { id: selected.id, x: ev.clientX, y: ev.clientY, fx: m.focusX ?? 50, fy: m.focusY ?? 50, w: r.width, h: r.height, moved: false };
+    pdrag = { id: selected.id, x: ev.clientX, y: ev.clientY, fx: m.focusX ?? 50, fy: m.focusY ?? 50, w: r.width, h: r.height, room: m.room, moved: false };
   }, true);
   document.addEventListener('pointermove', (ev) => {
     if (!pdrag) return;
     const dx = ev.clientX - pdrag.x, dy = ev.clientY - pdrag.y; if (!pdrag.moved && Math.hypot(dx, dy) < 4) return;
     pdrag.moved = true; document.querySelector('.wc-sel-image')?.classList.add('wc-grabbing');
     const c = (v: number) => Math.round(Math.min(100, Math.max(0, v)));
-    post({ t: 'style', id: pdrag.id, device: device(), props: { focusX: c(pdrag.fx - (dx / pdrag.w) * 100), focusY: c(pdrag.fy - (dy / pdrag.h) * 100) } });
+    post({ t: 'style', id: pdrag.id, device: device(), props: pdrag.room ? { focusX: Math.abs(pdrag.room.x) < 2 ? pdrag.fx : c(pdrag.fx + (dx / pdrag.room.x) * 100), focusY: Math.abs(pdrag.room.y) < 2 ? pdrag.fy : c(pdrag.fy + (dy / pdrag.room.y) * 100) } : { focusX: c(pdrag.fx - (dx / pdrag.w) * 100), focusY: c(pdrag.fy - (dy / pdrag.h) * 100) } });
   });
   document.addEventListener('pointerup', () => { if (pdrag?.moved) { post({ t: 'commit' }); document.querySelector('.wc-grabbing')?.classList.remove('wc-grabbing'); } pdrag = null; });
   // ---- mensagens do painel ----
@@ -335,7 +358,7 @@ function start() {
     if (e.origin !== location.origin || e.source !== parent || !e.data || e.data.wc !== 1) return;
     const m = e.data;
     if ((m.t === 'init' || m.t === 'state') && m.design) { try { liveDesign.textContent = designCss(m.design as DesignState, { fontBase: '/__wc/api/fonts/', fontUrl: (f) => (parent as any).__WC_FONTS?.[f] ?? `/__wc/api/fonts/${f}` }); } catch { /* estado inválido: ignora */ } place(); }
-    if (m.t === 'init' || m.t === 'state') { if (m.state) state = m.state; if (m.registry) registry = m.registry; apply(); if (selected) select(selected.kind, selected.id, true); }
+    if (m.t === 'init' || m.t === 'state') { if (m.state) state = m.state; if (m.registry) registry = m.registry; if (m.t === 'init') setPerfil(m.perfil ?? null); apply(); if (selected) select(selected.kind, selected.id, true); }
     else if (m.t === 'socialState' && m.config) {
       try {
         const cfg = validateSocial(m.config);

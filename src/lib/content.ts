@@ -2,6 +2,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { getChannelVideos, matchesAthlete, categoryFromTitle, normalizeTitle, type YouTubeVideo } from './youtube';
 import { sortAtletas } from '../data/ordem';
 import ordemCfg from '../data/ordem-atletas.json';
+/** Ordem dentro de ALAS no Mapa de Talentos; quem não estiver na lista vem depois, pela ordem geral. */
+export const ordenarAlas = (l: Athlete[]) => { const at = (a: Athlete) => { const i = ((ordemCfg as { alas?: string[] }).alas ?? []).indexOf(a.id); return i < 0 ? 999 : i; }; return [...l].sort((a, b) => at(a) - at(b)); };
 
 export type Athlete = CollectionEntry<'atletas'>;
 type ManualHighlight = Athlete['data']['highlights'][number];

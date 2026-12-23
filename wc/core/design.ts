@@ -216,8 +216,8 @@ export function designCss(d: DesignState, opt: { fontBase?: string; fontUrl?: (f
     if (p.opacity !== undefined) box.push(`opacity:${(p.opacity / 100).toFixed(2)}`);
     if (p.fade !== undefined || p.fadeExtent !== undefined || p.fadeSoftness !== undefined) { const m = fadeMask(p.fade ?? 'lr', p.fadeExtent ?? 40, p.fadeSoftness ?? 50); img.push(`-webkit-mask-image:${m}`, `mask-image:${m}`); }
     if (p.focusX !== undefined || p.focusY !== undefined) img.push(`object-position:${p.focusX ?? 50}% ${p.focusY ?? 50}%`);
-    if (box.length) out.push(`html body :is(.page-hero-bg,.hero .hero-slides,.profile-media){${box.join(';')}}`);
-    if (img.length) out.push(`html body :is(.page-hero-bg,.hero .hero-slides,.profile-media) img{${img.join(';')}}`);
+    if (box.length) out.push(`html body :is(.page-hero-bg,.hero .hero-slides,.profile-media,.pv-media){${box.join(';')}}`);
+    if (img.length) out.push(`html body :is(.page-hero-bg,.hero .hero-slides,.profile-media,.pv-media) img{${img.join(';')}}`);
   }
   // ---- marca de água W ----
   if (d.identity) {
