@@ -25,13 +25,13 @@ for (const path of ['/', '/en/']) {
   });
 }
 
-test('Mapa de Talentos no telemóvel: legendas horizontais e sem transformação', async ({ page }) => {
+test('Mapa de Talentos no telemóvel: legendas na vertical (alas na horizontal) e sem espelho', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/');
   const labels = page.locator('.pitch-zone-label');
   for (let i = 0; i < 6; i++) {
     const o = await labels.nth(i).evaluate(orient);
     expect(o.det).toBe(1);
-    expect(o.wm).toBe('horizontal-tb');
+    expect(o.wm).toBe((await labels.nth(i).textContent())!.trim().toLowerCase().startsWith('ala') ? 'horizontal-tb' : 'vertical-rl');
   }
 });
