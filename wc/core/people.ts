@@ -145,6 +145,11 @@ export function validatePerson(k: Kind, input: any, base: Record<string, any> = 
     const pos = str(input.position, 40, 'Posição', true);
     if (!POSITIONS.some((p) => p.pt === pos)) throw new Error('Posição não reconhecida.');
     f.position = pos;
+    /* sem o campo no pedido, mantém-se o que estava; a posição principal nunca se repete aqui */
+    const others = [...new Set((Array.isArray(input.otherPositions) ? input.otherPositions : f.otherPositions ?? []).map(String))].filter((x) => x !== pos);
+    if (others.some((x) => !POSITIONS.some((p) => p.pt === x))) throw new Error('Outras posições: posição não reconhecida.');
+    if (others.length > 4) throw new Error('Outras posições: escolhe no máximo 4.');
+    if (others.length) f.otherPositions = others; else delete f.otherPositions;
     f.competition = str(input.competition, 80, 'Competição');
     const bd = str(input.birthDate, 10, 'Data de nascimento');
     if (bd) { if (!/^\d{4}-\d{2}-\d{2}$/.test(bd) || isNaN(+new Date(bd))) throw new Error('Data de nascimento inválida (AAAA-MM-DD).'); const a = ageOf(bd); if (a == null || a < 5 || a > 60) throw new Error('Data de nascimento fora do intervalo esperado.'); f.birthDate = bd; } else delete f.birthDate;

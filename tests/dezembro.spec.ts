@@ -38,7 +38,7 @@ for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 6
     const wide = page.locator('.pitch-zone--lane'); await expect(wide).toHaveCount(2); await expect(wide).toHaveText(['Ala Esquerdo', 'Ala Direito'], { ignoreCase: true });
     const [L, R, P] = [(await wide.nth(0).boundingBox())!, (await wide.nth(1).boundingBox())!, (await page.locator('.pitch-zones').boundingBox())!];
     expect(Math.abs(L.y - P.y)).toBeLessThan(1); expect(Math.abs(R.y + R.height - P.y - P.height)).toBeLessThan(1);
-    for (const b of [L, R]) { expect(Math.abs((b.x - P.x) / P.width - 165 / 1050)).toBeLessThan(.003); expect(Math.abs((b.x + b.width - P.x) / P.width - 885 / 1050)).toBeLessThan(.003); } for (const n of [0, 1]) { const t = (await wide.nth(n).locator('.pitch-zone-label').boundingBox())!; expect(Math.abs(t.x + t.width / 2 - P.x - P.width / 2)).toBeLessThan(2); } expect(L.height).toBeGreaterThanOrEqual(24);
+    for (const b of [L, R]) { expect(Math.abs((b.x - P.x) / P.width - 350 / 1050)).toBeLessThan(.003); expect(Math.abs((b.x + b.width - P.x) / P.width - 885 / 1050)).toBeLessThan(.003); } for (const n of [0, 1]) { const t = (await wide.nth(n).locator('.pitch-zone-label').boundingBox())!; expect(Math.abs(t.x + t.width / 2 - P.x - P.width / 2)).toBeLessThan(2); } expect(L.height).toBeGreaterThanOrEqual(24);
     // etiquetas sem sobreposição e dentro do campo
     const labs = await page.locator('.pitch-zone-label').evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
     for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) { const [a, b] = [labs[i], labs[j]]; expect(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1]).toBe(true); }
@@ -64,7 +64,7 @@ for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 6
     // os cantos junto às balizas não ativam ALAS; logo a seguir ao limite, a faixa responde
     await page.locator('.pitch-wrap').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 200)); const Q = (await page.locator('.pitch-zones').boundingBox())!;
     const hit = (fx: number, fy: number) => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-zone]')?.getAttribute('data-zone') ?? '', [Q.x + Q.width * fx, Q.y + Q.height * fy]);
-    for (const y of [.03, .1, .16, .84, .9, .97]) { for (const x of [.02, .08, .145]) expect(await hit(x, y), `${x},${y}`).toBe(''); for (const x of [.855, .9, .98]) expect(await hit(x, y), `${x},${y}`).toBe('Avançados'); for (const x of [.17, .5, .83]) expect(await hit(x, y), `${x},${y}`).toBe(y < .5 ? 'Ala Esquerdo' : 'Ala Direito'); }
+    for (const y of [.03, .1, .16, .84, .9, .97]) { for (const x of [.02, .08, .145]) expect(await hit(x, y), `${x},${y}`).toBe('Guarda-redes'); for (const x of [.855, .9, .98]) expect(await hit(x, y), `${x},${y}`).toBe('Avançados'); for (const x of [.17, .25, .32]) expect(await hit(x, y), `${x},${y}`).toBe('Defesas'); for (const x of [.35, .5, .83]) expect(await hit(x, y), `${x},${y}`).toBe(y < .5 ? 'Ala Esquerdo' : 'Ala Direito'); }
     for (const [x, z] of [[.08, 'Guarda-redes'], [.25, 'Defesas'], [.55, 'Médios'], [.7, 'Avançados'], [.95, 'Avançados']] as const) expect(await hit(x, .5)).toBe(z);
     await page.locator('.pitch-zone[data-zone="Médios"]').click({ position: { x: 20, y: P.height * .3 } });
     await c.first().click(); await expect(page).toHaveURL(/miguel-patricio/);
@@ -86,12 +86,12 @@ test('ALAS: cada atleta aparece uma só vez no mapa; lado coerente no perfil e n
   }
 });
 
-test('Mapa de talentos: desenho aprovado (nomes na horizontal, sectores nos limites da imagem)', async ({ page }) => {
+test('Mapa de talentos: desenho aprovado (posições em coluna com o nome na vertical, sectores nos limites da imagem)', async ({ page }) => {
   for (const [w, u] of [[1440, '/'], [1024, '/'], [390, '/'], [320, '/'], [1440, '/en/'], [1024, '/en/'], [390, '/en/'], [320, '/en/']] as const) {
     await page.setViewportSize({ width: w, height: 900 }); await page.goto(u); await page.evaluate(() => document.fonts.ready);
     const r = await page.evaluate(() => { const P = document.querySelector('.pitch-zones')!.getBoundingClientRect(); return [...document.querySelectorAll<HTMLElement>('.pitch-zone')].map((e) => { const b = e.getBoundingClientRect(), l = e.querySelector('.pitch-zone-label')!, t = l.getBoundingClientRect(), c = getComputedStyle(l); return { z: e.dataset.zone!, x: [b.left, b.right].map((v) => Math.round(((v - P.left) / P.width) * 1050)), y: [b.top, b.bottom].map((v) => Math.round(((v - P.top) / P.height) * 680)), dir: c.writingMode + c.transform, cabe: t.left >= b.left - 1 && t.right <= b.right + 1, wide: t.width > t.height }; }); });
-    const L: Record<string, number[]> = { 'Guarda-redes': [0, 165, 138.5, 541.5], Defesas: [165, 350, 138.5, 541.5], Médios: [350, 703, 138.5, 541.5], 'Ala Esquerdo': [165, 885, 0, 138.5], 'Ala Direito': [165, 885, 541.5, 680], Avançados: [703, 1050, 0, 680] }; expect(r).toHaveLength(6);
+    const L: Record<string, number[]> = { 'Guarda-redes': [0, 165, 0, 680], Defesas: [165, 350, 0, 680], Médios: [350, 703, 138.5, 541.5], 'Ala Esquerdo': [350, 885, 0, 138.5], 'Ala Direito': [350, 885, 541.5, 680], Avançados: [703, 1050, 0, 680] }; expect(r).toHaveLength(6);
     for (const o of r) [...o.x, ...o.y].forEach((v, k) => expect(Math.abs(v - L[o.z][k]), `${w}${u} ${o.z}`).toBeLessThanOrEqual(3));
-    for (const o of r) { expect(o.dir).toBe('horizontal-tbnone'); expect(o.cabe, `${w}${u} ${o.z}`).toBe(true); }
+    for (const o of r) { expect(o.dir).toBe(o.z.startsWith('Ala') ? 'horizontal-tbnone' : 'vertical-rlnone'); expect(o.cabe, `${w}${u} ${o.z}`).toBe(true); }
   }
 });

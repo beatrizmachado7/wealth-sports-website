@@ -122,6 +122,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
      <label class="fld"><span>Nome *</span><input type="text" name="name" value="${v(f.name)}" maxlength="80" required></label>
      ${kind === 'atletas' ? `<div class="pe-two"><label class="fld"><span>Posição *</span><select name="position"><option value="">Escolher…</option>${opts.positions.map((p: string) => `<option${p === f.position ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
        <label class="fld"><span>Competição</span><input type="text" name="competition" value="${v(f.competition)}" maxlength="80"></label></div>
+     <fieldset class="fades" id="pe-others"><legend>Outras posições <small>opcional, até 4</small></legend><p class="muted small">Se o atleta joga em mais do que uma posição, assinala as outras. No Mapa de Talentos aparece em todas; no resto do site conta a posição principal.</p><div class="pe-ctry">${opts.positions.map((p: string) => `<label class="chk"><input type="checkbox" data-op="${esc(p)}" ${(f.otherPositions ?? []).includes(p) ? 'checked' : ''}> ${esc(p)}</label>`).join('')}</div></fieldset>
      <div class="pe-three"><label class="fld"><span>Data de nascimento</span><input type="date" name="birthDate" value="${v(f.birthDate ? String(f.birthDate).slice(0, 10) : '')}"></label>
        <label class="fld"><span>Altura (cm)</span><input type="number" name="height" min="100" max="230" value="${v(f.height)}"></label>
        <label class="fld"><span>Pé</span><select name="foot"><option value=""></option>${['Direito', 'Esquerdo', 'Ambidestro'].map((p) => `<option${p === f.foot ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>`
@@ -155,11 +156,15 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
     box.textContent = `Atleta menor de idade (${a} anos): a ficha só pode ser publicada com a data de nascimento oculta e com revisão legal / autorização do responsável confirmada.`;
   };
   form.addEventListener('input', minorNote); minorNote();
+  /* a posição principal não se pode repetir em «Outras posições» */
+  const mainPos = form.elements.namedItem('position') as HTMLSelectElement | null;
+  const syncOthers = () => form.querySelectorAll<HTMLInputElement>('[data-op]').forEach((c) => { const m = c.dataset.op === mainPos!.value; if (m) c.checked = false; c.disabled = m; });
+  if (mainPos) { mainPos.addEventListener('change', syncOthers); syncOthers(); }
   const collect = () => {
     const g = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null);
     const o: any = { name: g('name')!.value, club: g('club')!.value, clubUnknown: g('clubUnknown')!.checked, countries: [...form.querySelectorAll<HTMLInputElement>('[data-c]:checked')].map((x) => x.dataset.c), focus: g('focus')!.value, focusMobile: g('focusMobile')!.value, photoAlt: g('photoAlt')!.value, order: g('order')!.value, status: g('status')!.value, published: g('published')!.checked, bioEn: g('bioEn')!.value, body: g('body')!.value, photo, ...(kind === 'atletas' ? { perfilPng } : {}),
       links: Object.fromEntries(['transfermarkt', 'zerozero', 'instagram'].map((k) => [k, g('l-' + k)!.value])) };
-    if (kind === 'atletas') Object.assign(o, { position: g('position')!.value, competition: g('competition')!.value, birthDate: g('birthDate')!.value, height: g('height')!.value, foot: g('foot')!.value, featured: g('featured')!.checked, hideFields: [...form.querySelectorAll<HTMLInputElement>('[data-h]:checked')].map((x) => x.dataset.h) });
+    if (kind === 'atletas') Object.assign(o, { position: g('position')!.value, otherPositions: [...form.querySelectorAll<HTMLInputElement>('[data-op]:checked')].map((x) => x.dataset.op), competition: g('competition')!.value, birthDate: g('birthDate')!.value, height: g('height')!.value, foot: g('foot')!.value, featured: g('featured')!.checked, hideFields: [...form.querySelectorAll<HTMLInputElement>('[data-h]:checked')].map((x) => x.dataset.h) });
     else Object.assign(o, { role: g('role')!.value, roleEn: g('roleEn')!.value });
     return o;
   };
@@ -167,6 +172,7 @@ export async function viewForm(root: HTMLElement, kind: 'atletas' | 'treinadores
   const save = async () => {
     const o = collect();
     if (o.countries.length > 3) throw new Error('Escolhe no máximo 3 nacionalidades.');
+    if (o.otherPositions?.length > 4) throw new Error('Escolhe no máximo 4 posições em «Outras posições».');
     const was = id; ensureId();
     if (!was) { const list = await api(`/people/${kind}`); const other = await api(`/people/${kind === 'atletas' ? 'treinadores' : 'atletas'}`); if (list.items.some((i: any) => i.id === id) ) { const n = id; let k = 2; while (list.items.some((i: any) => i.id === `${n}-${k}`)) k++; id = `${n}-${k}`; } void other; }
     await post(`/people/${kind}/${id}/draft`, o, 'PUT');
