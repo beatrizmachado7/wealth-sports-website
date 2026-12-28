@@ -81,7 +81,7 @@ const treinadores = defineCollection({
     z.object({
       name: z.string(),
       role: z.string().default('Treinador'),
-      roleEn: z.string().default('Coach'),
+      roleEn: z.string().default('Manager'),
       club: z.string().default(''),
       clubUnknown: z.boolean().default(false),
       countries: z.array(z.string().length(2)).default([]),

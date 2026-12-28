@@ -17,8 +17,10 @@
 .pv-club{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin:0;font:700 14px/1.3 var(--font-body);letter-spacing:.045em}
 .pv-clubname{display:inline-flex;align-items:center;gap:13px;padding-right:19px;margin-right:19px;border-right:1px solid #ffffff55}
 .pv-clubname img{width:26px;height:32px;object-fit:contain;flex:none}
+.pv-club--so .pv-clubname{padding-right:0;margin-right:0;border-right:0}.pv-club--so .pv-clubname::after{content:none}
 .pv-pos{font-weight:400;font-size:16px;letter-spacing:.01em;color:#ddd}
-.pv-name{margin:26px 0 34px;font:700 min(clamp(72px,7.9vw,150px),calc(52vw / var(--w)))/.93 var(--font-display);letter-spacing:-.03em}
+/* Todos os nomes têm o mesmo tamanho, calculado para caber o mais comprido do plantel (--w até 6,47). Só um nome ainda mais comprido encolhe, para não sair do ecrã. */
+.pv-name{margin:26px 0 34px;font:700 min(clamp(52px,6.5vw,110px),calc(52vw / var(--w)))/.93 var(--font-display);letter-spacing:-.03em}
 .pv-first,.pv-rest{display:block;white-space:nowrap}
 .pv-first{text-transform:uppercase}
 .pv-rest{font:italic 400 1.15em/.98 var(--font-accent);letter-spacing:-.03em;color:var(--gold6);padding-bottom:.06em}
@@ -81,7 +83,7 @@
   .pv-back .pv-bg{bottom:auto;height:560px}
   .pv-id{width:100%;z-index:1;margin-top:-46px;text-shadow:0 1px 5px #000}
   .pv-club{font-size:13px}.pv-clubname{gap:8px;padding-right:14px;margin-right:14px}.pv-pos{font-size:14px}
-  .pv-name{margin:18px 0 24px;font-size:min(clamp(53px,14vw,72px),calc((100vw - 2 * var(--page-gutter)) / (var(--w) * 1.02)))}
+  .pv-name{margin:18px 0 24px;font-size:min(68px,calc((100vw - 2 * var(--page-gutter)) / max(6.6, var(--w) * 1.02)))}
   .pv-rest{font-size:1.1em}
   .pv-see .pv-play{width:41px;height:41px}
   .pv-links{margin-top:20px;gap:10px}.pv-links a{padding:0 14px;text-shadow:none}

@@ -28,7 +28,7 @@ export const coachPath = (lang: Lang, slug: string) => `${ROUTES.coaches[lang]}$
 export const newsPath = (lang: Lang, slug: string) => `${ROUTES.news[lang]}${slug}/`;
 
 /** Mapas de tradução de dados estruturados (o CMS guarda em PT) */
-const GROUPS: Record<string, string> = { Todos: 'All', Treinadores: 'Coaches', 'Guarda-redes': 'Goalkeepers', Defesas: 'Defenders', Alas: 'Wing-backs', 'Médios': 'Midfielders', 'Avançados': 'Forwards' };
+const GROUPS: Record<string, string> = { Todos: 'All', Treinadores: 'Managers', 'Guarda-redes': 'Goalkeepers', Defesas: 'Defenders', Alas: 'Wing-backs', 'Médios': 'Midfielders', 'Avançados': 'Forwards' };
 const FOOT: Record<string, string> = { Direito: 'Right', Esquerdo: 'Left', Ambos: 'Both', Ambidestro: 'Both' };
 const NEWS_TYPES: Record<string, string> = { 'Notícia': 'News', 'Convocatória': 'Call-up', 'Transferência': 'Transfer', 'Renovação': 'Contract renewal', 'Marco de carreira': 'Career milestone' };
 const ROLES: Record<string, string> = { CEO: 'CEO', 'Agente FIFA': 'FIFA Agent', 'Sports Manager': 'Sports Manager' };
@@ -110,7 +110,7 @@ export const UI = {
     marquee: ['WEALTH SPORTS MANAGEMENT', 'A WAY OF LIFE'], marqueePause: 'Pause the moving banner', marqueePlay: 'Play the moving banner',
     heroCta: 'Explore athletes', heroLink: 'Discover Wealth', slidesLabel: 'Featured images', slide: 'Image',
     featuredTitle: 'TALENT MAP', seeAll: 'See all athletes',
-    map: { tech: 'TECHNICAL AREA', coaches: 'COACHES', coachRole: 'Coach', label: 'Talent map: choose an area of the pitch to see the athletes', sectors: 'Pitch areas', hint: 'Choose a position on the pitch to meet the athletes.', profile: 'View profile', noClub: 'Without club', empty: 'No athletes in this area at the moment.', groups: { 'Guarda-redes': 'GOALKEEPERS', Defesas: 'DEFENDERS', 'Médios': 'MIDFIELDERS', 'Avançados': 'FORWARDS', Alas: 'WING-BACKS' } },
+    map: { tech: 'TECHNICAL AREA', coaches: 'MANAGERS', coachRole: 'Manager', label: 'Talent map: choose an area of the pitch to see the athletes', sectors: 'Pitch areas', hint: 'Choose a position on the pitch to meet the athletes.', profile: 'View profile', noClub: 'Without club', empty: 'No athletes in this area at the moment.', groups: { 'Guarda-redes': 'GOALKEEPERS', Defesas: 'DEFENDERS', 'Médios': 'MIDFIELDERS', 'Avançados': 'FORWARDS', Alas: 'WING-BACKS' } },
     philosophy: 'Our philosophy', latestHighlights: 'VIDEO HIGHLIGHTS',
     servicesTitle: 'EVERYTHING A<br>CAREER NEEDS.', servicesText: 'From contracts to image, performance to the future: we handle it all so the athlete can focus on the game.',
     presenceLabel: 'International presence', newsTitle: 'WEALTH NEWS', newsText: 'Call-ups, transfers and milestones — the essentials of the Wealth world.', allNews: 'All news',

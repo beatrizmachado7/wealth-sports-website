@@ -1,7 +1,7 @@
 ---
 name: "António Oliveira"
 role: "Treinador"
-roleEn: "Coach"
+roleEn: "Manager"
 club: "AD Machico"
 countries: ["PT"]
 photo: ../../assets/uploads/treinadores/antonio-oliveira.webp

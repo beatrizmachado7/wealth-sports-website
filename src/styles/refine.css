@@ -197,7 +197,8 @@ html.motion-ok .closing-contacts[data-stagger].is-visible li{opacity:1;transform
 
 /* cabeça da lista e grelha de cartões */
 .talent-list-head{overflow:visible;padding-top:0;margin-bottom:clamp(16px,1.8vw,24px)}
-.talent-list-head .talent-list-title{font:700 clamp(12px,.95vw,13px)/1 var(--font-body);letter-spacing:.26em;text-transform:uppercase;color:var(--ink);font-style:normal}
+.talent-list-head .talent-list-title{font:700 clamp(18px,1.6vw,24px)/1 var(--font-body);letter-spacing:0;text-transform:uppercase;color:var(--ink);font-style:normal}
+@media (max-width:390px){.talent-list-head{gap:12px}.talent-list-head .talent-list-title{font-size:min(18px,4.7vw)}}
 .talent-list ul.tm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,1.8vw,26px) clamp(12px,1.3vw,18px)}
 @media (min-width:1280px){.talent-list ul.tm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:970px){.talent-list ul.tm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

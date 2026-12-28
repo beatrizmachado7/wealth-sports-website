@@ -354,12 +354,18 @@ img,picture,video{-webkit-user-drag:none}
 .talent-stage .pitch-wrap{background:none;box-shadow:none;overflow:visible}
 .talent-stage .tech-area{margin-top:clamp(8px,1vw,16px)}
 .pitch-lines{stroke:#626262;stroke-width:4.6}.pitch-spots{fill:#626262}
-.pitch-zone{--d:clamp(29px,2.55vw,42px);position:absolute;width:calc(var(--d) + 10px);height:calc(var(--d) + 10px);margin:calc((var(--d) + 10px) / -2) 0 0 calc((var(--d) + 10px) / -2);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pitch-zone-label{display:grid;place-items:center;width:var(--d);height:var(--d);border:1.5px solid #fff;border-radius:50%;background:#111;color:#fff;font:700 calc(var(--d) * .36)/1 var(--font-body);letter-spacing:0}
-.pitch-zone-label.is-long{font-size:calc(var(--d) * .3)}
+/* --d = bolinha (sempre dentro das linhas do campo); a área de toque é maior do que o desenho */
+.pitch-zone{--d:clamp(23px,2vw,34px);--t:max(40px,calc(var(--d) + 10px));position:absolute;width:var(--t);height:var(--t);margin:calc(var(--t) / -2) 0 0 calc(var(--t) / -2);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pitch-zone-label{display:grid;place-items:center;width:var(--d);height:var(--d);border:1.5px solid #fff;border-radius:50%;background:#111;color:#fff;font:700 calc(var(--d) * .38)/1 var(--font-body);letter-spacing:0}
+.pitch-zone-label.is-long{font-size:calc(var(--d) * .32)}
+@media (min-width:701px) and (max-width:970px){.pitch-zone{--d:34px}}
+@media (max-width:700px){.pitch-zone{--d:clamp(20px,6.1vw,34px)}.pitch-zone-label{border-width:1.2px}}
 .pitch-zone[aria-pressed="true"] .pitch-zone-label{background:var(--gold);border-color:var(--gold);color:#0b0c0c}
 .pitch-zone:focus-visible{outline-offset:-2px}
 @media (hover:hover){.pitch-zone:hover .pitch-zone-label{background:var(--gold);border-color:var(--gold);color:#0b0c0c}}
+.action[hidden]{display:none}
+/* na Área Técnica mostram-se treinadores: a ligação para os atletas não aparece */
+.talent-map[data-active="Treinadores"]~.talent-all{display:none}
 .talent-map .tm-pos.is-sec{color:#6d6d6d}
 /* campo pequeno do perfil: posição 1 a dourado; posições 2 e 3 a cinzento */
 .pitch-mini .pm-sec{fill:#8b8983;stroke:none}

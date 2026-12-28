@@ -67,7 +67,6 @@ const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
 
   <div class="talent-results">
   <div class="talent-lists">
-    <p class="talent-hint" data-talent-hint><span class="talent-hint-line" aria-hidden="true"></span>{ui.hint}</p>
     {areas.map((z) => (
       <div class="talent-list" id={`talent-${z.id}`} data-zone={z.key} role="region" aria-label={z.label}>
         <div class="talent-list-head"><h3 class="talent-list-title">{z.label}</h3><span class="talent-list-count">{String(z.list.length).padStart(2, '0')}</span></div>

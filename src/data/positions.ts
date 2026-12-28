@@ -7,13 +7,13 @@ export type GroupKey = 'Guarda-redes' | 'Defesas' | 'Alas' | 'Médios' | 'Avanç
 /** Bolinhas do campo (desenho aprovado a 28 dez 2026). Campo horizontal 105 × 68, ataque da esquerda para a direita:
  *  a «esquerda» do jogador é o topo do desenho. `pt`/`en` = sigla; o nome completo é o da posição com a mesma chave. */
 export const SPOTS = [
-  { key: 'GR', pt: 'GR', en: 'GK', x: 4.7, y: 34 },
+  { key: 'GR', pt: 'GR', en: 'GK', x: 5.4, y: 34 },
   { key: 'LE', pt: 'LE', en: 'LB', x: 29.5, y: 8.9 },
   { key: 'DCE', pt: 'DCE', en: 'LCB', x: 22.7, y: 22.2 },
   { key: 'DCD', pt: 'DCD', en: 'RCB', x: 22.7, y: 45.8 },
   { key: 'LD', pt: 'LD', en: 'RB', x: 29.5, y: 59.1 },
-  { key: 'LWB', pt: 'ALA', en: 'WB', x: 49, y: 3.6 },
-  { key: 'RWB', pt: 'ALA', en: 'WB', x: 49, y: 64.4 },
+  { key: 'LWB', pt: 'ALA', en: 'WB', x: 49, y: 5.6 },
+  { key: 'RWB', pt: 'ALA', en: 'WB', x: 49, y: 62.4 },
   { key: 'MDC', pt: 'MD', en: 'DM', x: 43.5, y: 34 },
   { key: 'MC', pt: 'MC', en: 'CM', x: 52.7, y: 47.5 },
   { key: 'B2B', pt: 'B2B', en: 'B2B', x: 57.9, y: 22.2 },

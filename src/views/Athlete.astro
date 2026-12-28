@@ -105,10 +105,11 @@ const seoTitle = `${d.name} · ${position}${club && showClub ? ` · ${club}` : '
       <a href={route(lang, 'athletes')} class="pv-return" data-wc-field="back" data-wc-default={ui.back}>{W.tx('back', ui.back)}</a>
       {W.image('hero.image') && !png ? <picture class="pv-media" data-wc-owner={pageId} data-wc-id="hero.image" data-wc-label="Fotografia" data-wc-kind="image"><img src={W.image('hero.image')} alt={d.photoAlt || `${d.name}, ${position}`} loading="eager" fetchpriority="high" /></picture> : heroSrc && <Picture src={heroSrc} alt={d.photoAlt || `${d.name}, ${position}`} pictureAttributes={{ class: isCut ? 'pv-media is-cutout' : 'pv-media', 'data-wc-owner': pageId, 'data-wc-id': 'hero.image', 'data-wc-label': 'Fotografia', 'data-wc-kind': 'image', style: mediaStyle, ...(png ? { 'data-wc-png': '1', 'data-wc-usual': usualSrc, 'data-wc-usual-cut': !W.image('hero.image') && cutout ? '1' : undefined } : {}) }} formats={['webp']} fallbackFormat={isCut ? 'png' : undefined} widths={[480, 820, 1080]} sizes="(max-width:720px) 100vw, 46vw" quality={90} loading="eager" fetchpriority="high" />}
       <div class="pv-id">
-        <p class="pv-club">
+        {(showClub || isCoach) && <p class:list={['pv-club', { 'pv-club--so': !isCoach }]}>
           {showClub && <span class="pv-clubname">{clubInfo?.logo && <Image src={clubInfo.logo} alt="" width={78} quality={92} loading="eager" />}<b>{clubInfo ? [clubInfo.name, clubInfo.suffix].filter(Boolean).join(' ') : ui.noClub}</b></span>}
-          <span class="pv-pos">{position}</span>
-        </p>
+          {/* nos atletas, a posição aparece só nos dados do perfil, com o campo */}
+          {isCoach && <span class="pv-pos">{position}</span>}
+        </p>}
         <h1 class="pv-name" style={`--w:${nameW}`} data-wc-id="hero.headline" data-wc-label="Nome (posição)"><span class="pv-first" data-wc-field="hero.first" data-wc-default={first}>{W.tx('hero.first', first)}</span>{' '}{rest && <em class="pv-rest" data-wc-field="hero.rest" data-wc-default={rest}>{W.tx('hero.rest', rest).split(/([čČ])/).map((x) => (/^[čČ]$/.test(x) ? <span class="pv-car" data-b={x === 'č' ? 'c' : 'C'}><span>{x}</span></span> : x))}</em>}</h1>
         {topVideo && <a class="pv-see" href="#highlights"><span class="pv-play" aria-hidden="true"></span><span data-wc-field="cta.highlights" data-wc-default={ui.seeHl}>{W.tx('cta.highlights', ui.seeHl)}</span></a>}
         {extLinks.length > 0 && <p class="pv-links">{extLinks.map(([k, v]) => <a href={v} target="_blank" rel="noopener noreferrer">{k}</a>)}</p>}

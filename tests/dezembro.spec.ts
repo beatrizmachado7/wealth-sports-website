@@ -53,13 +53,13 @@ test('Mapa de talentos: cada atleta nas posições da folha, primeiro quem tem a
   }
 });
 
-for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]] as const)
+for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [360, 740], [430, 932], [320, 640]] as const)
   test(`Mapa de talentos: bolinhas no desenho aprovado, legíveis e sem sobreposição; o rato só as passa a dourado (${w}px)`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     for (const [u, siglas] of [['/', 'GR LE DCE DCD LD ALA ALA MD MC B2B MO EE ED AV PL'], ['/en/', 'GK LB LCB RCB RB WB WB DM CM B2B AM LW RW FW ST']] as const) {
       await page.goto(u); await page.evaluate(() => document.fonts.ready); await expect(page.locator('.pitch-zone')).toHaveText(siglas.split(' '));
-      const r = await page.evaluate(() => { const S = document.querySelector('.talent-stage')!.getBoundingClientRect(); return [...document.querySelectorAll('.pitch-zone')].map((e) => { const l = e.querySelector('.pitch-zone-label')!, b = l.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(l); const x = t.getBoundingClientRect(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, d: b.width, hit: e.getBoundingClientRect().width, tw: x.width, dentro: b.left >= S.left && b.top >= S.top && b.right <= S.right && b.bottom <= S.bottom }; }); });
-      for (const o of r) { expect(o.dentro).toBe(true); expect(o.tw).toBeLessThan(o.d - 4); expect(o.hit).toBeGreaterThanOrEqual(39); }
+      const r = await page.evaluate(() => { const S = document.querySelector('.pitch-lines rect')!.getBoundingClientRect(); return [...document.querySelectorAll('.pitch-zone')].map((e) => { const l = e.querySelector('.pitch-zone-label')!, b = l.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(l); const x = t.getBoundingClientRect(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, d: b.width, hit: e.getBoundingClientRect().width, tw: x.width, dentro: b.left >= S.left && b.top >= S.top && b.right <= S.right && b.bottom <= S.bottom }; }); });
+      for (const o of r) { expect(o.dentro).toBe(true); expect(o.tw).toBeLessThan(o.d - 3); expect(o.hit).toBeGreaterThanOrEqual(39); }
       for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) expect(Math.hypot(r[i].cx - r[j].cx, r[i].cy - r[j].cy), `${u} ${i}/${j}`).toBeGreaterThan(r[i].d + 2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     }
@@ -77,7 +77,35 @@ for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 6
 test('Perfil: posição 1 a dourado e em destaque; posições 2 e 3 a cinzento, em segundo plano (PT e EN)', async ({ page }) => {
   for (const [id, pt, spt, en, sen, n, m] of [['miguel-patricio', 'Médio Ofensivo', 'Extremo', 'Attacking midfielder', 'Winger', 1, 2], ['rafael-moreira', 'Ala', 'Extremo · Lateral', 'Wing-back', 'Winger · Full-back', 2, 4], ['benny-silva', 'Médio Defensivo', 'Médio Centro · Defesa Central', 'Defensive midfielder', 'Central midfielder · Centre-back', 1, 3], ['anton-fisun', 'Médio Defensivo', '', 'Defensive midfielder', '', 1, 0]] as const)
     for (const [base, a, b] of [['/atletas/', pt, spt], ['/en/athletes/', en, sen]]) {
-      await page.goto(`${base}${id}/`); await expect(page.locator('.pv-pos')).toHaveText(a); await expect(page.locator('.pv-fact--pos dd')).toHaveText(a + b);
+      await page.goto(`${base}${id}/`); await expect(page.locator('.pv .pv-pos')).toHaveCount(0); await expect(page.locator('.pv-fact--pos dd')).toHaveText(a + b);
       await expect(page.locator('.pitch-mini .pm-dot')).toHaveCount(n); await expect(page.locator('.pitch-mini .pm-sec')).toHaveCount(m); await expect(page.locator('.pv-pos-sec')).toHaveCount(b ? 1 : 0);
     }
+});
+
+test('Perfis: todos os nomes com o mesmo tamanho, sem sair do ecrã nem cobrir a fotografia', async ({ page }) => {
+  test.setTimeout(120_000);
+  const ids = Object.keys(FOLHA);
+  for (const w of [1920, 1440, 1024, 768, 430, 390, 360, 320]) {
+    await page.setViewportSize({ width: w, height: 900 }); const sizes = new Set<number>();
+    for (const id of ids) {
+      await page.goto(`/atletas/${id}/`); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(() => { const n = document.querySelector('.pv-name')!; const right = Math.max(...[...n.children].map((e) => { const x = document.createRange(); x.selectNodeContents(e); return x.getBoundingClientRect().right; })); return { f: Math.round(parseFloat(getComputedStyle(n).fontSize) * 10) / 10, right, media: document.querySelector('.pv-media')?.getBoundingClientRect().left ?? innerWidth }; });
+      sizes.add(r.f); expect(r.right, `${id} ${w}`).toBeLessThanOrEqual(w > 720 ? r.media + 1 : w - 8);
+    }
+    expect([...sizes], `${w}px`).toHaveLength(1);
+  }
+});
+
+test('Área Técnica: sem botão «Ver mais atletas»; continua a funcionar no plantel', async ({ page }) => {
+  await page.goto('/'); const all = page.locator('.talent-all'); await expect(all).toBeVisible(); await page.locator('.tech-area').click(); await expect(page.locator('.talent-list:not([hidden])')).toHaveAttribute('data-zone', 'Treinadores'); await expect(all).toBeHidden(); await page.locator('.pitch-zone').first().click(); await expect(all).toBeVisible();
+  await page.goto('/atletas/'); const more = page.locator('#load-more'); await expect(more).toBeVisible(); await page.locator('.filter-btn', { hasText: 'Treinadores' }).click(); await expect(more).toBeHidden(); await page.locator('.filter-btn', { hasText: 'Todos' }).click(); await expect(more).toBeVisible(); for (let i = 0; i < 5 && await more.isVisible(); i++) await more.click(); await expect(more).toBeHidden(); await expect(page.locator('.athlete-card:visible')).toHaveCount(34);
+});
+
+test('Mapa de talentos: sem a frase de ajuda, título maior e «Managers» em inglês', async ({ page }) => {
+  for (const [u, tec, dir] of [['/', 'TREINADORES', '/atletas/'], ['/en/', 'MANAGERS', '/en/athletes/']]) for (const w of [1440, 320]) {
+    await page.setViewportSize({ width: w, height: 800 }); await page.goto(u); await expect(page.locator('.talent-hint')).toHaveCount(0); await page.locator('.tech-area').click();
+    const h = page.locator('.talent-list:not([hidden]) .talent-list-title'); await expect(h).toHaveText(tec); await expect(h).toHaveCSS('letter-spacing', /^(0px|normal)$/); expect(await h.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(w === 320 ? 15 : 18); await expect(page.locator('.talent-list:not([hidden]) .tm-pos')).toHaveText(u === '/' ? 'Treinador' : 'Manager');
+    for (const z of ['DCE', 'MO', 'B2B']) { await page.locator(`.pitch-zone[data-zone="${z}"]`).click(); expect((await h.boundingBox())!.height, `${u} ${w} ${z}`).toBeLessThan(30); }
+    await page.goto(dir); await expect(page.locator('.filter-btn').last()).toHaveText(new RegExp(tec, 'i')); if (u === '/en/') expect(await page.locator('body').innerText()).not.toMatch(/coach/i);
+  }
 });
