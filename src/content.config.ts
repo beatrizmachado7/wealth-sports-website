@@ -13,7 +13,7 @@ const atletas = defineCollection({
     z.object({
       name: z.string(),
       position: z.string(),
-      /** Outras posições em que o atleta também joga (rótulos PT de src/data/positions.ts): só para o Mapa de Talentos */
+      /** Outras posições em que o atleta também joga (posições 2 e 3; rótulos PT de src/data/positions.ts): Mapa de Talentos e, em segundo plano, perfil */
       otherPositions: z.array(z.string()).default([]),
       /** Só para posições por confirmar; o grupo vem sempre da posição (src/data/positions.ts) */
       group: z.enum(GROUPS).optional(),

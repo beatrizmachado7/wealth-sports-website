@@ -1,6 +1,8 @@
 ---
 name: "Antônio Germano"
-position: "Ala Esquerdo"
+position: "Lateral Esquerdo"
+otherPositions:
+  - Ala Esquerdo
 countries: ["BR"]
 club: "Flamengo S20"
 competition: "Copinha"

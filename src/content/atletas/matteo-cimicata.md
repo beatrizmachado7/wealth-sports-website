@@ -1,6 +1,8 @@
 ---
 name: "Matteo Cimicata"
-position: "Médio Ofensivo"
+position: "Médio Centro"
+otherPositions:
+  - Médio Defensivo
 countries: ["CA"]
 club: ""
 competition: ""

@@ -1,6 +1,6 @@
 ---
 name: Vítor Pisco
-position: Médio
+position: Médio Defensivo
 countries:
   - PT
 club: ""

@@ -348,24 +348,22 @@ img,picture,video{-webkit-user-drag:none}
 /* Topo de página sem fotografia: o espaço reservado só ganha forma quando o editor lhe acrescenta uma imagem */
 .page-hero-bg[data-wc-empty]:empty{display:none}
 
-/* Mapa de talentos: campo a preto com linhas cinzentas, sectores a tracejado e nomes na horizontal, sobre o relvado.
-   Passar o rato só realça; nunca move nem troca nada. A posição escolhida distingue-se pelo dourado. */
+/* Mapa de talentos: campo a preto com uma bolinha por posição e a Área Técnica no mesmo quadro (desenho aprovado).
+   Passar o rato só passa a bolinha a dourado; nunca move nem troca nada. A escolhida fica dourada. */
+.talent-stage{background:#000;padding-bottom:clamp(14px,1.8vw,26px);box-shadow:0 30px 60px -40px rgba(5,7,6,.6)}
+.talent-stage .pitch-wrap{background:none;box-shadow:none;overflow:visible}
+.talent-stage .tech-area{margin-top:clamp(8px,1vw,16px)}
 .pitch-lines{stroke:#626262;stroke-width:4.6}.pitch-spots{fill:#626262}
-.zone-tint{fill:transparent;transition:fill .35s ease}
-.zone-tint[data-zone="Guarda-redes"]{fill:#1e1d1b}.zone-tint[data-zone="Avançados"]{fill:#181818}
-.talent-map[data-active] .zone-tint.is-active{fill:rgba(160,126,84,.26)}
-.zone-dividers path{stroke:rgba(178,146,98,.55);stroke-width:1.6;stroke-dasharray:9 6}
-.zone-edge{fill:none;stroke:var(--gold);stroke-width:3;opacity:0;transition:opacity .35s ease;pointer-events:none}
-.pitch-zone{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pitch-zone--lane{z-index:2}
-.pitch-zone-label{font:700 clamp(10.5px,.86vw,14px)/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#cbbcab;text-shadow:0 0 5px #000,0 0 2px #000}
-.pitch-zone--lane .pitch-zone-label{color:#fff;margin-right:34.6%}
-.pitch-zone:not(.pitch-zone--lane) .pitch-zone-label{writing-mode:vertical-rl;rotate:180deg;letter-spacing:.1em}
-.pitch-zone:hover .pitch-zone-label,.pitch-zone[aria-pressed="true"] .pitch-zone-label{color:#d9b27c}
-@media (max-width:700px){.pitch-zone-label{font-size:clamp(7.5px,2.25vw,11px);letter-spacing:.06em}}
-.pitch-zone[data-zone="Avançados"] .pitch-zone-label{margin-right:52%}
-:lang(en) .pitch-zone-label{font-size:clamp(10px,.8vw,13px);letter-spacing:.05em}
-@media (max-width:700px){:lang(en) .pitch-zone-label{font-size:clamp(7px,2.1vw,10.5px);letter-spacing:.03em}}
+.pitch-zone{--d:clamp(29px,2.55vw,42px);position:absolute;width:calc(var(--d) + 10px);height:calc(var(--d) + 10px);margin:calc((var(--d) + 10px) / -2) 0 0 calc((var(--d) + 10px) / -2);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pitch-zone-label{display:grid;place-items:center;width:var(--d);height:var(--d);border:1.5px solid #fff;border-radius:50%;background:#111;color:#fff;font:700 calc(var(--d) * .36)/1 var(--font-body);letter-spacing:0}
+.pitch-zone-label.is-long{font-size:calc(var(--d) * .3)}
+.pitch-zone[aria-pressed="true"] .pitch-zone-label{background:var(--gold);border-color:var(--gold);color:#0b0c0c}
+.pitch-zone:focus-visible{outline-offset:-2px}
+@media (hover:hover){.pitch-zone:hover .pitch-zone-label{background:var(--gold);border-color:var(--gold);color:#0b0c0c}}
+.talent-map .tm-pos.is-sec{color:#6d6d6d}
+/* campo pequeno do perfil: posição 1 a dourado; posições 2 e 3 a cinzento */
+.pitch-mini .pm-sec{fill:#8b8983;stroke:none}
+.pv-fact .pv-pos-sec{margin-top:4px;font:400 .86em/1.4 var(--font-body);color:#77746d}
 .talent-map .tm-photo img{transform:scale(1.04)}
 .talent-map .tm-card:hover .tm-photo img,.talent-map .tm-card:focus-visible .tm-photo img{transform:scale(1.04);filter:saturate(1.05)}
 

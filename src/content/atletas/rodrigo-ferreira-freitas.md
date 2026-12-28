@@ -1,6 +1,8 @@
 ---
 name: "Rodrigo Freitas"
 position: "Médio Defensivo"
+otherPositions:
+  - Defesa Central
 countries: ["PT"]
 club: "Ex-Marítimo"
 competition: ""

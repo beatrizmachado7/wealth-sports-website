@@ -1,6 +1,8 @@
 ---
 name: "João Varudo"
-position: "Lateral Esquerdo"
+position: "Defesa Central"
+otherPositions:
+  - Lateral Esquerdo
 countries: ["PT"]
 club: "Sintrense"
 competition: "Campeonato de Portugal"

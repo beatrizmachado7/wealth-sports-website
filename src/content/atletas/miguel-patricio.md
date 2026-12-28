@@ -1,6 +1,8 @@
 ---
 name: "Miguel Patrício"
 position: "Médio Ofensivo"
+otherPositions:
+  - Extremo
 countries: ["PT"]
 club: "Rio Ave FC"
 competition: "Liga Portugal Betclic / Liga Next Gen"

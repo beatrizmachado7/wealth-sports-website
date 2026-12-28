@@ -21,24 +21,25 @@ test('Ordenar atletas: setas, «1.º», publicar e persistir no site', async ({ 
 });
 
 test('Posições de ala: escolher no painel, publicar e aparecer no mapa e nos filtros', async ({ page, request }) => {
-  await page.goto('/admin/#/atletas/fabio-amaral'); await expect(page.locator('[name="position"] option', { hasText: /^Ala / })).toHaveText(['Ala Esquerdo', 'Ala Direito']);
+  await page.goto('/admin/#/atletas/fabio-amaral'); await expect(page.locator('[name="position"] option', { hasText: /^Ala/ })).toHaveText(['Ala', 'Ala Esquerdo', 'Ala Direito']);
   await expect(page.locator('[name="position"]')).toHaveValue('Ala Direito'); await page.selectOption('[name="position"]', 'Ala Esquerdo'); await page.locator('#pe-save').click(); await expect(page.locator('#pe-msg')).toContainText('Rascunho guardado'); await page.reload(); await expect(page.locator('[name="position"]')).toHaveValue('Ala Esquerdo'); await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado');
   expect(readFileSync(AMARAL, 'utf8')).toContain('position: Ala Esquerdo');
   await expect.poll(async () => (await (await request.get('/atletas/')).text()).includes('data-filter-group="Alas"'), { timeout: 20_000 }).toBe(true);
-  await expect.poll(async () => { const h = await (await request.get('/')).text(); const ids = (a: string, b: string) => [...h.slice(h.indexOf(`id="talent-${a}"`), h.indexOf(`id="talent-${b}"`)).matchAll(/href="\/atletas\/([^/]+)\//g)].map((m) => m[1]).join(); return [ids('ala-esq', 'ala-dir'), ids('ala-dir', 'ava')]; }, { timeout: 20_000 }).toEqual(['fabio-amaral,matias-silva,antonio-germano', 'rafael-moreira,domantas-valantinas']); expect((await request.get('/atletas/fabio-amaral/')).status()).toBe(200);
+  await expect.poll(async () => { const h = await (await request.get('/')).text(); const ids = (a: string, b: string) => [...h.slice(h.indexOf(`id="talent-${a}"`), h.indexOf(`id="talent-${b}"`)).matchAll(/href="\/atletas\/([^/]+)\//g)].map((m) => m[1]).join(); return [ids('lwb', 'rwb'), ids('rwb', 'mdc')]; }, { timeout: 20_000 }).toEqual(['rafael-moreira,fabio-amaral,matias-silva,antonio-germano', 'rafael-moreira,domantas-valantinas']); expect((await request.get('/atletas/fabio-amaral/')).status()).toBe(200);
 });
 
-test('Outras posições: assinalar no painel, publicar, aparecer em todas as zonas do mapa e retirar', async ({ page, request }) => {
-  const zones = async (path = '/') => { const h = await (await request.get(path)).text(); const Z = ['gr', 'def', 'med', 'ala-esq', 'ala-dir', 'ava']; return Z.filter((z, i) => { const a = h.indexOf(`id="talent-${z}"`), b = i < 5 ? h.indexOf(`id="talent-${Z[i + 1]}"`) : h.indexOf('</ul>', a); return h.slice(a, b).includes('/fabio-amaral/'); }).join(); };
-  await page.waitForTimeout(3000); await page.goto('/admin/#/atletas/fabio-amaral'); const op = (n: string) => page.locator(`[data-op="${n}"]`);
-  await expect(op('Ala Direito')).toBeDisabled(); await op('Extremo Direito').check(); await op('Médio Centro').check();
-  await page.locator('#pe-save').click(); await expect(page.locator('#pe-msg')).toContainText('Rascunho guardado'); await page.reload(); await expect(op('Extremo Direito')).toBeChecked(); await expect(op('Médio Centro')).toBeChecked(); await expect(page.locator('[data-op]:checked')).toHaveCount(2);
-  await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado'); expect(readFileSync(AMARAL, 'utf8')).toMatch(/otherPositions:[\s\S]*Médio Centro[\s\S]*Extremo Direito/);
-  await expect.poll(() => zones(), { timeout: 20_000 }).toBe('med,ala-dir,ava'); expect(await zones('/en/')).toBe('med,ala-dir,ava');
-  await page.goto('/'); await expect(page.locator('#talent-ava [href="/atletas/fabio-amaral/"] .tm-pos')).toHaveText('Extremo Direito'); await expect(page.locator('#talent-med [href="/atletas/fabio-amaral/"] .tm-pos')).toHaveText('Médio Centro'); await expect(page.locator('[data-talent-map]')).toHaveAttribute('data-start', 'Médios');
+test('Posições 1, 2 e 3: escolher no painel, publicar, aparecer em todas no mapa e no perfil, e retirar', async ({ page, request }) => {
+  const Z = ['gr', 'le', 'dce', 'dcd', 'ld', 'lwb', 'rwb', 'mdc', 'mc', 'b2b', 'mo', 'ee', 'ed', 'av', 'pl'];
+  const zones = async (path = '/') => { const h = await (await request.get(path)).text(); return Z.filter((z, i) => { const a = h.indexOf(`id="talent-${z}"`), b = i < 14 ? h.indexOf(`id="talent-${Z[i + 1]}"`) : h.indexOf('id="talent-tec"', a); return h.slice(a, b).includes('/fabio-amaral/'); }).join(); };
+  await page.waitForTimeout(3000); await page.goto('/admin/#/atletas/fabio-amaral'); const sel = (n: string) => page.locator(`[name="${n}"]`);
+  await expect(sel('position')).toHaveValue('Ala Direito'); await expect(sel('position2')).toHaveValue('Extremo Direito'); await expect(sel('position3')).toHaveValue('Lateral Direito');
+  await sel('position2').selectOption('Ala Direito'); await page.locator('#pe-save').click(); await expect(page.locator('#pe-msg')).toContainText('duas vezes');
+  await sel('position2').selectOption('Box-to-Box'); await sel('position3').selectOption('Extremo'); await page.locator('#pe-save').click(); await expect(page.locator('#pe-msg')).toContainText('Rascunho guardado'); await page.reload(); await expect(sel('position2')).toHaveValue('Box-to-Box'); await expect(sel('position3')).toHaveValue('Extremo');
+  await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado'); expect(readFileSync(AMARAL, 'utf8')).toMatch(/otherPositions:\s+- Box-to-Box\s+- Extremo\n/);
+  await expect.poll(() => zones(), { timeout: 20_000 }).toBe('rwb,b2b,ee,ed'); expect(await zones('/en/')).toBe('rwb,b2b,ee,ed'); expect(await (await request.get('/atletas/fabio-amaral/')).text()).toContain('Box-to-Box · Extremo');
   const put = (o: string[]) => page.evaluate(async (o) => { const d = await (await fetch('/__wc/api/people/atletas/fabio-amaral')).json(); const f = (d.draft ?? d.published).front; return (await fetch('/__wc/api/people/atletas/fabio-amaral/draft', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...f, otherPositions: o }) })).status; }, o);
-  expect(await put(['Guarda-Redes'])).toBe(200); expect(await put(['Líbero'])).toBeGreaterThanOrEqual(400);
-  await page.goto('/admin/#/atletas/fabio-amaral'); await expect(op('Guarda-Redes')).toBeChecked(); await page.locator('#pe-others').getByText('Guarda-Redes').click(); await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado'); expect(readFileSync(AMARAL, 'utf8')).not.toContain('otherPositions'); await expect.poll(() => zones(), { timeout: 20_000 }).toBe('ala-dir');
+  expect(await put(['Guarda-Redes'])).toBe(200); expect(await put(['Líbero'])).toBeGreaterThanOrEqual(400); expect(await put(['Avançado', 'Médio Centro', 'Extremo'])).toBeGreaterThanOrEqual(400);
+  await page.goto('/admin/#/atletas'); await page.goto('/admin/#/atletas/fabio-amaral'); await expect(sel('position2')).toHaveValue('Guarda-Redes'); await sel('position2').selectOption(''); await page.locator('#pe-pub').click(); await expect(page.locator('#pe-msg')).toContainText('Publicado'); expect(readFileSync(AMARAL, 'utf8')).not.toContain('otherPositions'); await expect.poll(() => zones(), { timeout: 20_000 }).toBe('rwb');
 });
 
 test('Trocar a fotografia de um atleta no painel: o perfil deixa de usar o recorte antigo', async ({ page, request }) => {

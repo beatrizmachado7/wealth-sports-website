@@ -45,6 +45,8 @@ const videos = isCoach ? [] : visibleHighlights(athlete);
 const categories = VIDEO_CATEGORIES.filter((c) => videos.slice(1).some((v) => v.category === c));
 const [first, rest] = splitName(d.name);
 const position = isCoach ? (en ? d.roleEn : d.role) : tPosition(lang, d.position);
+/* posições 2 e 3: em segundo plano, junto ao campo pequeno */
+const others: string[] = isCoach ? [] : d.otherPositions.map((p: string) => tPosition(lang, p));
 const related = isCoach ? [] : (await getNews()).filter((n) => n.data.athletes.includes(athlete.id));
 const countries: string[] = d.countries ?? [];
 const showClub = !d.clubUnknown;
@@ -115,7 +117,7 @@ const seoTitle = `${d.name} · ${position}${club && showClub ? ` · ${club}` : '
   </section>
 
   <section class="pv-facts" data-wc-id="stats" data-wc-label="Dados do perfil" aria-label={ui.personal}><dl class="shell">
-    <div class="pv-fact pv-fact--pos" style="--g:1.28">{!isCoach && <PitchMini position={d.position} label={ui.posAlt(position)} />}<div><dt data-wc-field="stat.position" data-wc-default={isCoach ? ui.stats.role : ui.stats.position}>{W.tx('stat.position', isCoach ? ui.stats.role : ui.stats.position)}</dt><dd>{position}</dd></div></div>
+    <div class="pv-fact pv-fact--pos" style="--g:1.28">{!isCoach && <PitchMini position={d.position} others={d.otherPositions} label={ui.posAlt([position, ...others].join(', '))} />}<div><dt data-wc-field="stat.position" data-wc-default={isCoach ? ui.stats.role : ui.stats.position}>{W.tx('stat.position', isCoach ? ui.stats.role : ui.stats.position)}</dt><dd>{position}{others.length > 0 && <span class="pv-pos-sec">{others.join(' · ')}</span>}</dd></div></div>
     {countries.length > 0 && <div class="pv-fact pv-fact--country" style="--g:1"><dt data-wc-field="stat.country" data-wc-default={ui.stats.country}>{W.tx('stat.country', ui.stats.country)}</dt><dd>{countries.map((c) => <Flag code={c} lang={lang} />)}</dd></div>}
     {facts.map(([id, k, v, g]) => <div class={`pv-fact pv-fact--${id}`} style={`--g:${g}`}><dt data-wc-field={`stat.${id}`} data-wc-default={k}>{W.tx(`stat.${id}`, k)}</dt><dd>{v.map((x) => <span>{x}</span>)}</dd></div>)}
   </dl></section>

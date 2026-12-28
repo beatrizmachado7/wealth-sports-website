@@ -1,6 +1,8 @@
 ---
 name: "Tiago Luís"
-position: "Médio Defensivo"
+position: "Médio Centro"
+otherPositions:
+  - Médio Defensivo
 countries: ["PT"]
 club: "Juventude SC"
 competition: "Campeonato de Portugal"

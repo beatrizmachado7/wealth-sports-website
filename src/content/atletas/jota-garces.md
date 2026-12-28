@@ -1,6 +1,8 @@
 ---
 name: "Jota Garcês"
-position: "Médio"
+position: "Médio Centro"
+otherPositions:
+  - Box-to-Box
 countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"

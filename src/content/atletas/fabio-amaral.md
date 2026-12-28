@@ -1,6 +1,9 @@
 ---
 name: "Fábio Amaral"
 position: "Ala Direito"
+otherPositions:
+  - Extremo Direito
+  - Lateral Direito
 countries: ["PT"]
 club: "Estrela da Amadora Sub 23"
 competition: "Liga Next Gen"

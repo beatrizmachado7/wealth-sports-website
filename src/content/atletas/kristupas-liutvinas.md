@@ -1,6 +1,8 @@
 ---
 name: "Kristupas Liutvinas"
-position: "Médio"
+position: "Médio Centro"
+otherPositions:
+  - Box-to-Box
 countries: ["LT"]
 club: "SL Benfica"
 competition: "Campeonato Nacional Sub17 / Sub19"

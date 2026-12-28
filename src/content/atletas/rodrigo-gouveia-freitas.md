@@ -1,6 +1,9 @@
 ---
 name: "Rodrigo Freitas"
 position: "Médio Ofensivo"
+otherPositions:
+  - Extremo
+  - Avançado
 countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"

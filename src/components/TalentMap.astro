@@ -1,87 +1,55 @@
 ---
 /**
- * Mapa de talentos: campo de futebol horizontal (vista tática de cima, 105 × 68 m)
- * dividido em 4 setores, da esquerda para a direita: Guarda-redes → Defesas → Médios → Avançados.
- * Os atletas vêm da coleção "atletas" (campo "Grupo" do CMS). Nada está escrito à mão aqui:
- * quando um atleta entra, sai ou muda de grupo no CMS, o mapa atualiza-se no build seguinte.
+ * Mapa de talentos: campo de futebol horizontal (vista de cima, 105 × 68 m) com uma bolinha por posição.
+ * As bolinhas e as posições vêm de src/data/positions.ts; os atletas, da coleção "atletas" (campos «Posição 1, 2 e 3» do painel).
+ * Nada está escrito à mão aqui: quando um atleta entra, sai ou muda de posição, o mapa atualiza-se na publicação seguinte.
  */
 import { Picture } from 'astro:assets';
 import { ordenarAlas, type Athlete, type Coach } from '../lib/content';
-import { positionOf } from '../data/positions';
-import { t, athletePath, coachPath, tPosition, tClub, tGroup, type Lang } from '../i18n';
+import { POSITIONS, SPOTS, spotsOf, type SpotKey } from '../data/positions';
+import { t, athletePath, coachPath, tPosition, tClub, type Lang } from '../i18n';
 interface Props { athletes: Athlete[]; coaches?: Coach[]; lang: Lang }
 const { athletes, coaches = [], lang } = Astro.props;
 const ui = t(lang).map;
 
-/* Setores (coordenadas em décimos de metro: 1050 × 680) */
-const ZONES = [
-  { key: 'Guarda-redes', id: 'gr', x0: 0, x1: 165 },
-  { key: 'Defesas', id: 'def', x0: 165, x1: 350 },
-  { key: 'Médios', id: 'med', x0: 350, x1: 703 },
-  { key: 'Avançados', id: 'ava', x0: 703, x1: 1050 },
-] as const;
-/* Desenho pedido (27 dez 2026): as posições são colunas, com o nome na vertical. Guarda-redes e defesas vão de linha lateral a linha lateral;
-   os médios ficam entre as alas; os avançados juntam o corredor central e todo o fundo do campo, cantos incluídos.
-   As alas vão do fim dos defesas até à outra grande área e mantêm o nome na horizontal, centrado na linha de meio-campo.
-   Cada ala é uma posição, com o nome do seu lado: acende sozinha e mostra só os seus atletas (campo «Posição» do atleta). */
-const H = 138.5;
-const LX0 = 350, LX1 = 885;
-const full = (id: string) => id !== 'med';
-/* a linha de meio-campo abre no centro para o nome dos médios se ler */
-const gap = lang === 'en' ? 135 : 91.5;
-const sector = (z: (typeof ZONES)[number], m = 0) => z.id === 'ava' ? attack(m) : full(z.id) ? rect(z.x0, z.x1, 0, 680, m) : rect(z.x0, z.x1, H, 680 - H, m);
-const rect = (x0: number, x1: number, y0: number, y1: number, m = 0) => `M${x0 + m} ${y0 + m}H${x1 - m}V${y1 - m}H${x0 + m}Z`;
-/* zona de uma posição: cada ala é uma zona própria; as restantes juntam-se pelo grupo */
-const zoneOf = (pt?: string) => { const p = positionOf(pt); return p?.group === 'Alas' ? p.pt : p?.group; };
-const mainZone = (a: Athlete) => zoneOf(a.data.position) ?? a.data.group;
-/* um atleta aparece na zona da posição principal e nas das «Outras posições»; primeiro quem joga ali de raiz */
-const inZone = (key: string, order: (l: Athlete[]) => Athlete[] = (l) => l) => [...order(athletes.filter((a) => mainZone(a) === key)), ...athletes.filter((a) => mainZone(a) !== key && a.data.otherPositions.some((p) => zoneOf(p) === key))];
-const byZone = ZONES.map((z) => ({ ...z, label: ui.groups[z.key], list: inZone(z.key) }));
-/* a «esquerda» do jogador é o topo do desenho (ataque da esquerda para a direita) */
-const lanes = ([['Ala Esquerdo', 'ala-esq', 0], ['Ala Direito', 'ala-dir', 680 - H]] as const).map(([key, id, y0]) => ({ key, id, y0, label: tPosition(lang, key), list: inZone(key, ordenarAlas) }));
-/* ordem das listas e da navegação por teclado: da baliza para o ataque */
-const areas = [...byZone.slice(0, 3), ...lanes, byZone[3]];
-const band = (y0: number, m = 0) => rect(LX0, LX1, y0, y0 + H, m);
-const attack = (m = 0) => `M${703 + m} ${H + m}H${LX1 + m}V${m}H${1050 - m}V${680 - m}H${LX1 + m}V${680 - H - m}H${703 + m}Z`;
-const shapes = [...byZone.map((z) => ({ key: z.key as string, d: sector(z), edge: sector(z, 2) })), ...lanes.map((z) => ({ key: z.key as string, d: band(z.y0), edge: band(z.y0, 2) }))];
-/* o mapa abre na posição do 1.º atleta da ordem definida no painel */
-const start = areas.find((z) => athletes[0] && z.key === mainZone(athletes[0]))?.key ?? areas[0].key;
-const pctY = (v: number) => `${(v / 680) * 100}%`;
-const pct = (v: number) => `${(v / 1050) * 100}%`;
-
-/* em cada zona, o cartão mostra a posição que o atleta faz ali */
-const position = (a: Athlete, key: string) => tPosition(lang, mainZone(a) === key ? a.data.position : a.data.otherPositions.find((p) => zoneOf(p) === key));
+const has = (pt: string | undefined, key: SpotKey) => spotsOf(pt).includes(key);
+/* um atleta aparece em todas as suas posições: primeiro quem tem ali a posição 1, depois quem a tem como posição 2 ou 3 */
+const areas = SPOTS.map((s) => {
+  const main = athletes.filter((a) => has(a.data.position, s.key));
+  const other = athletes.filter((a) => !main.includes(a) && a.data.otherPositions.some((p) => has(p, s.key)));
+  const list = [
+    ...(s.key === 'LWB' || s.key === 'RWB' ? ordenarAlas(main) : main).map((a) => ({ a, pos: a.data.position, sec: false })),
+    ...other.map((a) => ({ a, pos: a.data.otherPositions.find((p) => has(p, s.key))!, sec: true })),
+  ];
+  return { ...s, id: s.key.toLowerCase(), sigla: s[lang], label: tPosition(lang, POSITIONS.find((p) => p.key === s.key)!.pt), list };
+});
+/* o mapa abre na posição 1 do 1.º atleta da ordem definida no painel */
+const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
 ---
 <div class="talent-map" data-talent-map data-stagger data-start={start}>
   <div class="talent-stage">
   <div class="pitch-wrap">
     <svg class="pitch" viewBox="-34 -34 1118 748" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-      <rect x="-34" y="-34" width="1118" height="748" fill="#000" />
-      {shapes.map((z) => <path class="zone-tint" data-zone={z.key} d={z.d} />)}
       <g class="pitch-lines" fill="none">
         <rect pathLength="1" x="0" y="0" width="1050" height="680" />
-        <path pathLength="1" d={`M525 0V${340 - gap}M525 ${340 + gap}V680`} />
+        <line pathLength="1" x1="525" y1="0" x2="525" y2="680" />
         <circle pathLength="1" cx="525" cy="340" r="91.5" />
         <rect pathLength="1" x="0" y="138.5" width="165" height="403" />
         <rect pathLength="1" x="885" y="138.5" width="165" height="403" />
         <rect pathLength="1" x="0" y="248.4" width="55" height="183.2" />
         <rect pathLength="1" x="995" y="248.4" width="55" height="183.2" />
+        <path pathLength="1" d="M0 303.4H-25V376.6H0" />
+        <path pathLength="1" d="M1050 303.4H1075V376.6H1050" />
         <path pathLength="1" d="M165 266.9A91.5 91.5 0 0 1 165 413.1" />
         <path pathLength="1" d="M885 266.9A91.5 91.5 0 0 0 885 413.1" />
         <path pathLength="1" d="M0 15A15 15 0 0 0 15 0M1035 0A15 15 0 0 0 1050 15M1050 665A15 15 0 0 0 1035 680M15 680A15 15 0 0 0 0 665" />
       </g>
-      <g class="pitch-spots"><circle cx="110" cy="340" r="5" /><circle cx="940" cy="340" r="5" /></g>
-      <g class="zone-dividers" fill="none"><path d={`M165 0V${H}M165 ${680 - H}V680M${LX0} 0V680M703 ${H}V${680 - H}M${LX1} 0V${H}M${LX1} ${680 - H}V680M${LX0} ${H}H${LX1}M${LX0} ${680 - H}H${LX1}`} /></g>
-      {shapes.map((z) => <path class="zone-edge" data-zone={z.key} d={z.edge} />)}
+      <g class="pitch-spots"><circle cx="110" cy="340" r="5" /><circle cx="525" cy="340" r="5" /><circle cx="940" cy="340" r="5" /></g>
     </svg>
     <div class="pitch-zones" role="group" aria-label={ui.sectors}>
-      {areas.map((z) => 'y0' in z ? (
-        <button type="button" class="pitch-zone pitch-zone--lane" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`} aria-label={z.label} style={`left:${pct(LX0)};width:${pct(LX1 - LX0)};top:${pctY(z.y0)};height:${pctY(H)}`}>
-          <span class="pitch-zone-label">{z.label}</span>
-        </button>
-      ) : (
-        <button type="button" class="pitch-zone" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`} aria-label={z.label} style={`left:${pct(z.x0)};width:${pct(z.x1 - z.x0)};${full(z.id) ? 'top:0;bottom:0' : `top:${pctY(H)};bottom:${pctY(H)}`}`}>
-          <span class="pitch-zone-label">{z.label}</span>
+      {areas.map((z) => (
+        <button type="button" class="pitch-zone" data-zone={z.key} aria-pressed="false" aria-controls={`talent-${z.id}`} aria-label={z.label} style={`left:${(z.x / 105) * 100}%;top:${(z.y / 68) * 100}%`}>
+          <span class:list={['pitch-zone-label', { 'is-long': z.sigla.length > 2 }]}>{z.sigla}</span>
         </button>
       ))}
     </div>
@@ -101,11 +69,11 @@ const position = (a: Athlete, key: string) => tPosition(lang, mainZone(a) === ke
   <div class="talent-lists">
     <p class="talent-hint" data-talent-hint><span class="talent-hint-line" aria-hidden="true"></span>{ui.hint}</p>
     {areas.map((z) => (
-      <div class="talent-list" id={`talent-${z.id}`} data-zone={z.key} role="region" aria-label={'y0' in z ? tPosition(lang, z.key) : z.label}>
-        <div class="talent-list-head"><h3 class="talent-list-title">{'y0' in z ? tPosition(lang, z.key) : tGroup(lang, z.key)}</h3><span class="talent-list-count">{String(z.list.length).padStart(2, '0')}</span></div>
+      <div class="talent-list" id={`talent-${z.id}`} data-zone={z.key} role="region" aria-label={z.label}>
+        <div class="talent-list-head"><h3 class="talent-list-title">{z.label}</h3><span class="talent-list-count">{String(z.list.length).padStart(2, '0')}</span></div>
         {z.list.length ? (
           <ul class="tm-grid">
-            {z.list.map((a, i) => (
+            {z.list.map(({ a, pos, sec }, i) => (
               <li style={`--i:${i}`}>
                 <a class="tm-card" href={athletePath(lang, a.id)}>
                   <span class="tm-photo" style={a.data.focus ? `--focus:${a.data.focus}` : undefined}>
@@ -114,7 +82,7 @@ const position = (a: Athlete, key: string) => tPosition(lang, mainZone(a) === ke
                     ) : <span class="tm-photo-empty" aria-hidden="true">W</span>}
                   </span>
                   <span class="tm-info">
-                    <span class="tm-pos">{position(a, z.key)}</span>
+                    <span class:list={['tm-pos', { 'is-sec': sec }]}>{tPosition(lang, pos)}</span>
                     <span class="tm-name">{a.data.name}</span>
                     {(a.data.club || !a.data.clubUnknown) && <span class="tm-club">{a.data.club ? tClub(lang, a.data.club) : ui.noClub}</span>}
                   </span>
@@ -159,7 +127,6 @@ const position = (a: Athlete, key: string) => tPosition(lang, mainZone(a) === ke
     const buttons = [...map.querySelectorAll<HTMLButtonElement>('button[data-zone]')];
     const lists = [...map.querySelectorAll<HTMLElement>('.talent-list')];
     const keys = [...new Set(buttons.map((b) => b.dataset.zone!))];
-    const shapes = map.querySelectorAll<SVGElement>('svg [data-zone]');
     map.classList.add('is-interactive');
     const holder = lists[0]?.parentElement;
     const activate = (key: string) => {
@@ -167,7 +134,6 @@ const position = (a: Athlete, key: string) => tPosition(lang, mainZone(a) === ke
       map.dataset.active = key;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === key)));
       lists.forEach((l) => { const on = l.dataset.zone === key; l.hidden = !on; l.classList.toggle('is-active', on); });
-      shapes.forEach((el) => el.classList.toggle('is-active', el.dataset.zone === key));
       /* a área de resultados só cresce, para a página não saltar ao trocar de posição */
       const list = lists.find((l) => l.dataset.zone === key);
       if (holder && list) { const h = holder.scrollHeight; if (h > parseFloat(holder.style.minHeight || '0')) holder.style.minHeight = `${Math.ceil(h)}px`; }

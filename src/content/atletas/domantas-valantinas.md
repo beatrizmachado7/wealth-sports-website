@@ -1,6 +1,8 @@
 ---
 name: Domantas Valantinas
 position: Ala Direito
+otherPositions:
+  - Lateral Direito
 countries:
   - LT
 photo: ../../assets/uploads/atletas/domantas-valantinas.webp
@@ -18,8 +20,6 @@ links:
   transfermarkt: https://www.transfermarkt.com/domantas-valantinas/profil/spieler/1545444
 highlights: []
 bioEn: Domantas Valantinas is a Lithuanian attacking midfielder from Vilnius Academy. He stands 1.85 m tall and has represented Lithuania at under-16 level.
-otherPositions:
-  - Lateral Direito
 hideFields: []
 ---
 

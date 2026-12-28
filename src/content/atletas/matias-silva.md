@@ -1,6 +1,8 @@
 ---
 name: Matias Silva
 position: Ala Esquerdo
+otherPositions:
+  - Lateral Esquerdo
 group: Médios
 countries:
   - PT

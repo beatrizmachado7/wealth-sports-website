@@ -1,6 +1,6 @@
 ---
 name: Wesley Santana
-position: Defesa Central
+position: Defesa Central Direito
 group: Médios
 countries:
   - PT

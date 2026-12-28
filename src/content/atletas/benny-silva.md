@@ -1,6 +1,9 @@
 ---
 name: "Benny Silva"
 position: "Médio Defensivo"
+otherPositions:
+  - Médio Centro
+  - Defesa Central
 countries: ["PT"]
 club: "FA Šiauliai"
 competition: "TOPLYGA"

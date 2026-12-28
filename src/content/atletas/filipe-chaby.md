@@ -1,6 +1,8 @@
 ---
 name: "Filipe Chaby"
 position: "Médio Ofensivo"
+otherPositions:
+  - Extremo
 countries: ["PT"]
 club: ""
 competition: ""

@@ -1,14 +1,15 @@
 ---
 /**
- * Mini campo tático vertical (68 × 105; o campo horizontal 105 × 68 rodado, ataque para cima). O ponto vem das coordenadas da posição em src/data/positions.ts
+ * Mini campo tático vertical (68 × 105; o campo horizontal 105 × 68 rodado, ataque para cima). Os pontos vêm das bolinhas de src/data/positions.ts: posição 1 a dourado, posições 2 e 3 a cinzento
  * (ataque da esquerda para a direita). Não tem texto próprio: o significado vai em role="img" + aria-label.
  */
-import { positionOf } from '../data/positions';
-interface Props { position: string; label: string }
-const { position, label } = Astro.props;
-const p = positionOf(position);
+import { SPOTS, spotsOf } from '../data/positions';
+interface Props { position: string; others?: string[]; label: string }
+const { position, others = [], label } = Astro.props;
+const main = SPOTS.filter((s) => spotsOf(position).includes(s.key));
+const sec = SPOTS.filter((s) => !main.includes(s) && others.some((o) => spotsOf(o).includes(s.key)));
 ---
-{p && (
+{main.length > 0 && (
   <svg class="pitch-mini" viewBox="0 0 68 105" role="img" aria-label={label} focusable="false">
     <title>{label}</title>
     <g transform="translate(0 105) rotate(-90)">
@@ -22,8 +23,8 @@ const p = positionOf(position);
         <rect x="0.5" y="24.85" width="5.5" height="18.3" />
         <rect x="99" y="24.85" width="5.5" height="18.3" />
       </g>
-      <circle class="pm-halo" cx={p.x} cy={p.y} r="9" />
-      <circle class="pm-dot" cx={p.x} cy={p.y} r="4.2" />
+      {sec.map((p) => <circle class="pm-sec" cx={p.x} cy={p.y} r="3.4" />)}
+      {main.map((p) => <><circle class="pm-halo" cx={p.x} cy={p.y} r="9" /><circle class="pm-dot" cx={p.x} cy={p.y} r="4.2" /></>)}
     </g>
   </svg>
 )}

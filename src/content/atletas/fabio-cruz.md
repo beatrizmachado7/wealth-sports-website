@@ -1,6 +1,8 @@
 ---
 name: "Fábio Cruz"
 position: "Médio Ofensivo"
+otherPositions:
+  - Extremo
 countries: ["PT"]
 club: "SC Covilhã"
 competition: "Liga 3"

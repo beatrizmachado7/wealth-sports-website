@@ -1,6 +1,8 @@
 ---
 name: "Tiago Madeira"
-position: "Médio Ofensivo"
+position: "Extremo"
+otherPositions:
+  - Médio Ofensivo
 countries: ["PT"]
 club: "Juventude SC"
 competition: "Campeonato de Portugal"

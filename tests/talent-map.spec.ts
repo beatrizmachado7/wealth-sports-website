@@ -13,8 +13,8 @@ for (const path of ['/', '/en/']) {
     const map = page.locator('.talent-map').first();
     await map.scrollIntoViewIfNeeded();
     const zones = page.locator('.pitch-zone');
-    expect(await zones.count()).toBe(6);
-    for (let i = 0; i < 6; i++) {
+    expect(await zones.count()).toBe(15);
+    for (let i = 0; i < 15; i++) {
       const label = zones.nth(i).locator('.pitch-zone-label');
       const before = await label.evaluate(orient);
       expect(before.det, 'determinante positivo = não espelhado').toBe(1);
@@ -25,13 +25,13 @@ for (const path of ['/', '/en/']) {
   });
 }
 
-test('Mapa de Talentos no telemóvel: legendas na vertical (alas na horizontal) e sem espelho', async ({ page }) => {
+test('Mapa de Talentos no telemóvel: siglas na horizontal e sem espelho', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/');
   const labels = page.locator('.pitch-zone-label');
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 15; i++) {
     const o = await labels.nth(i).evaluate(orient);
     expect(o.det).toBe(1);
-    expect(o.wm).toBe((await labels.nth(i).textContent())!.trim().toLowerCase().startsWith('ala') ? 'horizontal-tb' : 'vertical-rl');
+    expect(o.wm).toBe('horizontal-tb');
   }
 });

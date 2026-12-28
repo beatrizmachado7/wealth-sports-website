@@ -1,6 +1,8 @@
 ---
 name: "Vicente Branco"
 position: "Ponta de Lança"
+otherPositions:
+  - Avançado
 countries: ["PT"]
 club: "Casa Pia AC Sub17"
 competition: "Campeonato Nacional Sub17"

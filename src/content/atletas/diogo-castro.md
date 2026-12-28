@@ -1,6 +1,8 @@
 ---
 name: "Diogo Castro"
-position: "Médio Ofensivo"
+position: "Médio Centro"
+otherPositions:
+  - Médio Ofensivo
 countries: ["PT"]
 club: "AD Machico"
 competition: "Campeonato de Portugal"

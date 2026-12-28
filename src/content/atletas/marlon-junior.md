@@ -1,6 +1,8 @@
 ---
 name: "Marlon Júnior"
 position: "Defesa Central"
+otherPositions:
+  - Lateral Esquerdo
 countries: ["PT"]
 club: "Portimonense SC"
 competition: "Liga Portugal Meu Super"

@@ -1,6 +1,8 @@
 ---
 name: "Rui Batalha"
-position: "Extremo Direito"
+position: "Extremo"
+otherPositions:
+  - Médio Ofensivo
 countries: ["PT"]
 club: "Lusitano GC"
 competition: "Liga 3"
