@@ -5,9 +5,10 @@ import type { Store } from './store.ts';
 import { Workspace } from './workspace.ts';
 import { commitChanges, type GhConfig } from './github.ts';
 import * as A from './auth.ts';
+import { createBatch } from './batch.ts';
 
 export type AppEnv = { sessionSecret: string; setupCode?: string; github?: GhConfig; secureCookie?: boolean };
-export type AppDeps = { store: Store; bundle: string; root: string; env: AppEnv; core: (req: Request) => Promise<Response> };
+export type AppDeps = { store: Store; bundle: string; root: string; env: AppEnv; /** tempo máximo de envio de imagens por pedido do lote (testes) */ batchBudgetMs?: number; core: (req: Request) => Promise<Response> };
 
 const json = (o: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra } });
 const eq = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
@@ -24,6 +25,7 @@ export function createApp(d: AppDeps) {
     return s ? `${base}; Max-Age=${12 * 3600}` : `${base}; Max-Age=0`;
   };
   const audit = async (who: string, what: string, detail = '', commit = '') => { const at = new Date().toISOString(); await d.store.set(`audit:${at}-${randomBytes(3).toString('hex')}`, JSON.stringify({ at, who, what, detail, commit })); };
+  const batch = createBatch({ store: d.store, bundle: d.bundle, github: d.env.github, ws, audit, budgetMs: d.batchBudgetMs });
   const ip = (r: Request) => (r.headers.get('x-nf-client-connection-ip') ?? r.headers.get('x-forwarded-for') ?? 'x').split(',')[0].trim();
 
   async function handle(req: Request): Promise<Response> {
@@ -113,6 +115,9 @@ export function createApp(d: AppDeps) {
     }
 
     if (write && user.role !== 'admin' && ADMIN_WRITE.some((r) => r.test(path))) return json({ error: 'Esta alteração requer um administrador.' }, 403);
+
+    // publicação em lote dos rascunhos de atletas: mesma sessão e mesmas permissões da publicação individual
+    if (path.startsWith('/lote/')) { const go = () => batch.handle(path, req, { name: user.name, email: user.email }); if (!write) return go(); const p = queue.then(go, go); queue = p.catch(() => {}); return p; }
 
     // API do conteúdo: área de trabalho local sincronizada com Blobs; publicar = commit no GitHub
     const run = async (): Promise<Response> => {

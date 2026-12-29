@@ -5,6 +5,7 @@ import { viewHighlights } from './highlights.ts';
 import { ensureSession, mountUserMenu } from './session.ts';
 import { viewUsers, viewHistory } from './system.ts';
 import { viewList, viewForm, viewClubs } from './people.ts';
+import { mountLote } from './lote.ts';
 import { viewItemForm, viewPartners, viewSite, viewTranslations, viewLibrary, viewContacts } from './content.ts';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -49,6 +50,7 @@ async function viewOverview() {
     <span class="hc-ico">${icon('edit', 'ico lg')}</span>
     <span><b>Editor do website</b><small>Clica diretamente nos textos e fotografias do website real para os alterar.</small></span>
   </a>
+  <div id="lote"></div>
   <section aria-label="Resumo"><div class="cards">${cards.map(([l, n, id, ic]) => `<a class="card metric" href="#/${id}">${icon(ic)}<strong>${n}</strong><span>${esc(l)}</span></a>`).join('')}</div></section>
   <div class="two">
     <section class="panel"><h2>Ações rápidas</h2><div class="quick">${quick.map(([l, id, ic]) => `<a class="btn" href="#/${id}">${icon(ic)}${esc(l)}</a>`).join('')}</div></section>
@@ -84,12 +86,12 @@ async function route() {
     try {
       if (SIMPLE[mod.id]) await SIMPLE[mod.id](main);
       else if (parts[1]) await (mod.id === 'noticias' || mod.id === 'equipa' ? viewItemForm(main, mod.id, parts[1]) : viewForm(main, mod.id as 'atletas' | 'treinadores', parts[1]));
-      else await viewList(main, mod.id as any);
+      else { await viewList(main, mod.id as any); if (mod.id === 'atletas') { const slot = document.createElement('div'); main.prepend(slot); void mountLote(slot, () => route()); } }
     } catch (e) { main.innerHTML = `<div class="notice err" role="alert">${esc((e as Error).message)}</div>`; }
     main.focus({ preventScroll: true }); return;
   }
   main.innerHTML = mod.id === 'visao-geral' ? '<p class="muted">A ler o conteúdo…</p>' : viewPending(mod);
-  if (mod.id === 'visao-geral') main.innerHTML = await viewOverview();
+  if (mod.id === 'visao-geral') { main.innerHTML = await viewOverview(); const slot = main.querySelector<HTMLElement>('#lote'); if (slot) void mountLote(slot, () => route(), (n) => { const c = main.querySelector<HTMLAnchorElement>('.metric[href="#/historico"]'); if (c) { c.href = '#/atletas'; c.querySelector('strong')!.textContent = String(n); c.querySelector('span')!.textContent = 'Atletas por publicar'; } }); }
   main.focus({ preventScroll: true });
 }
 

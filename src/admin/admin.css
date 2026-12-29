@@ -180,3 +180,27 @@ body.editor-mode .shell{display:none}.edroot{position:fixed;inset:0;background:v
 .pf-act{display:flex;flex-wrap:wrap;gap:8px}.pf-act [hidden]{display:none}.pf-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pf-act:has(.pf-in:focus-visible) label{outline:2px solid var(--gold);outline-offset:2px}
 .pf p{margin:0 0 10px}.pf p.pe-msg{margin:10px 0 0}.pf p.pe-msg:empty{display:none}.pf p:last-child{margin:10px 0 0}
 .warn-t{color:#e6c27a}
+
+/* Publicação em lote de atletas */
+.lote-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:linear-gradient(90deg,#26231a,#1b1e1a);border:1px solid #6b5a3f;border-radius:var(--r);padding:16px 20px;margin-bottom:20px}
+.lote-bar b{font-size:15px}.lote-bar small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.lote-n{color:var(--gold)}
+.lote-badge{background:#050706;color:#e6c18a;border-radius:9px;padding:1px 8px;letter-spacing:0}.btn.premium:disabled{filter:grayscale(.7)}
+dialog.lote{width:min(860px,calc(100vw - 32px));max-width:none;height:min(900px,calc(100dvh - 32px));max-height:none;padding:0;border:1px solid var(--gold-brand);background:#0b0c0c;color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog.lote[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}dialog.lote::backdrop{background:rgba(5,7,6,.78)}
+.lote>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--line)}.lote h2{font:700 22px/1.15 var(--font-brand)}.lote-scope{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.18em}
+.lote-body{overflow:auto;padding:16px 22px;overscroll-behavior:contain;outline:none}.lote>footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#111312}.lote>footer:empty{display:none}.lote>footer p{flex:1 1 220px;color:#e6c27a}.lote .btn{min-height:42px;justify-content:center}
+.lote-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}.lote-tools span{margin-left:auto;font-weight:700}
+.lote-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.lote-card{border:1px solid var(--line);background:#141615;padding:14px 16px;border-radius:var(--r)}.lote-card.on{border-color:var(--gold-brand)}.lote-card.bad{border-color:#5a3532}
+.lote-pick{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:40px}.lote input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--gold);margin:0}.lote-pick b{font-size:15px}.lote-pick small{display:block;color:var(--muted);font-size:12px}
+.lote-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 32px}.lote-tags:empty{display:none}
+.lote-pics{display:flex;flex-wrap:wrap;gap:16px 28px;margin:12px 0 0 32px}.lote-pic p{font-size:12px;margin-bottom:6px}.lote-pic>div{display:flex;align-items:center;gap:8px;color:var(--gold)}.lote-pic i{font-style:normal}.lote figure{margin:0;width:84px}.lote figcaption{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.lote-img{height:112px;background:#0b0c0c;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:11px;text-align:center}.lote-img img{width:100%;height:110px;object-fit:cover}.lote-img.png{background:repeating-conic-gradient(#262826 0 25%,#1a1b1a 0 50%) 0 0/14px 14px}.lote-img.png img{object-fit:contain}
+.lote details{margin:12px 0 0 32px}.lote summary{cursor:pointer;color:var(--gold);font-size:13px;min-height:24px}.lote dl{margin:8px 0 0;display:grid;gap:6px}.lote dl>div{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:4px 12px;font-size:13px}.lote dt{color:var(--muted)}.lote dd{margin:0;overflow-wrap:anywhere}.lote del{color:#a9857f}.lote ins{text-decoration:none;color:#cfe3cf}
+.lote-ask{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0 32px;padding:10px 12px;border:1px solid #6b5a3f;background:#211d14;font-size:13px;cursor:pointer}
+.lote-err,.lote-warn{margin:10px 0 0 32px;font-size:13px}.lote-err{color:var(--err)}.lote-err a{text-decoration:underline}.lote-warn{color:#e6c27a}.lote .notice ul{margin:8px 0 0;padding-left:18px}
+.lote-wait,.lote-ok{display:grid;gap:12px;padding:28px 0}.lote-wait b,.lote-ok b{font-size:18px}.lote progress{width:100%;accent-color:var(--gold)}.lote-ok a{color:var(--gold);text-decoration:underline}.lote-ok .lote-warn,.lote-ok details{margin-left:0}.lote-live{color:#e6c27a}.lote-live.ok{color:var(--ok)}
+@media (max-width:640px){
+  .top{height:auto;min-height:var(--top-h);flex-wrap:wrap;padding-block:10px} /* sem isto, o menu do utilizador alarga a página toda */
+  dialog.lote{inset:0;margin:0;width:100%;height:100dvh;border:0}.lote>header,.lote-body,.lote>footer{padding-inline:16px}.lote>footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}.lote>footer .btn{flex:1 1 auto}.lote>footer p{flex-basis:100%}.lote>footer p:empty{display:none}
+  .lote-tags,.lote-pics,.lote details,.lote-ask,.lote-err,.lote-warn{margin-left:0}.lote dl>div{grid-template-columns:1fr}.lote-tools span{margin-left:0;flex-basis:100%}.lote-bar .btn{width:100%;justify-content:center}
+}

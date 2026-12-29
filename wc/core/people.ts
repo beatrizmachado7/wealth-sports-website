@@ -4,7 +4,7 @@
  * Validação fechada: só os campos conhecidos são aceites; o resto do ficheiro original (vídeos, conquistas, ligações antigas…) é preservado.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync, copyFileSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { parse, stringify } from 'yaml';
 import { POSITIONS } from '../../src/data/positions.ts';
@@ -66,6 +66,14 @@ function dropDraftPng(v: unknown) {
   rmSync(join(perfilDraftDir(), m[1]), { force: true });
 }
 
+/** Onde se confirma que uma imagem existe. Por omissão, no disco; a publicação em lote confirma no armazenamento dos rascunhos e no GitHub. */
+export interface PersonFiles { draftPhoto(name: string): boolean; draftPng(name: string): boolean; publishedPng(name: string): boolean }
+const LOCAL_FILES: PersonFiles = {
+  draftPhoto: (n) => existsSync(join(personPhotoDraftDir(), n)),
+  draftPng: (n) => existsSync(join(perfilDraftDir(), n)),
+  publishedPng: (n) => existsSync(join(perfilPubDir(), n)),
+};
+
 export interface PersonDraft { front: Record<string, any>; body: string; isNew: boolean; savedAt?: string }
 
 const file = (k: Kind, id: string) => join(contentDir(k), `${id}.${JSON_KIND(k) ? 'json' : 'md'}`);
@@ -86,7 +94,7 @@ export function readPublished(k: Kind, id: string) {
   return JSON_KIND(k) ? { front: JSON.parse(readFileSync(f, 'utf8')), body: '' } : comLinks(splitMd(readFileSync(f, 'utf8')));
 }
 /** fichas antigas: o painel já mostra (e grava) o endereço .com do Transfermarkt */
-function comLinks<T extends { front: Record<string, any> }>(d: T): T {
+export function comLinks<T extends { front: Record<string, any> }>(d: T): T {
   const l = d.front?.links; if (l && typeof l.transfermarkt === 'string') l.transfermarkt = linkTransfermarkt(l.transfermarkt);
   if (typeof d.front?.sourceUrl === 'string') d.front.sourceUrl = linkTransfermarkt(d.front.sourceUrl);
   return d;
@@ -131,7 +139,7 @@ const focus = (v: unknown, label: string) => {
 };
 
 /** Valida o que vem do painel e junta-o ao que já existia no ficheiro (campos não editáveis são preservados). */
-export function validatePerson(k: Kind, input: any, base: Record<string, any> = {}, current: Record<string, any> | null = base): PersonDraft['front'] & { __body: string } {
+export function validatePerson(k: Kind, input: any, base: Record<string, any> = {}, current: Record<string, any> | null = base, has: PersonFiles = LOCAL_FILES): PersonDraft['front'] & { __body: string } {
   if (!input || typeof input !== 'object') throw new Error('Pedido inválido.');
   const f: Record<string, any> = { ...base };
   if (k === 'noticias' || k === 'equipa') return validateOther(k, input, f) as any;
@@ -165,8 +173,8 @@ export function validatePerson(k: Kind, input: any, base: Record<string, any> = 
     if (input.perfilPng !== undefined) {
       const png = input.perfilPng; const m = typeof png === 'string' ? png.match(PNG_DRAFT_RE) : null;
       if (!png) delete f.perfilPng;
-      else if (m) { if (!existsSync(join(perfilDraftDir(), m[1]))) throw new Error('A foto de perfil (PNG) perdeu-se antes de ser guardada. Carrega-a de novo.'); f.perfilPng = png; }
-      else if (perfilPub(png) && existsSync(perfilPub(png)!) && png === current?.perfilPng) f.perfilPng = png;
+      else if (m) { if (!has.draftPng(m[1])) throw new Error('A foto de perfil (PNG) perdeu-se antes de ser guardada. Carrega-a de novo.'); f.perfilPng = png; }
+      else if (perfilPub(png) && has.publishedPng(perfilPub(png)!.split(sep).pop()!) && png === current?.perfilPng) f.perfilPng = png;
       else throw new Error('Foto de perfil inválida: carrega o PNG pelo painel.');
     }
     delete f.role; delete f.roleEn;
@@ -264,10 +272,18 @@ export function saveDraft(k: Kind, id: string, input: any): PersonDraft {
 }
 export function discardDraft(k: Kind, id: string) { if (!existsSync(dfile(k, id))) return; const png = k === 'atletas' ? readDraft(k, id)?.front?.perfilPng : null; rmSync(dfile(k, id)); dropDraftPng(png); }
 
-/** Publicação local: escreve o ficheiro do conteúdo (e a fotografia). Menores: exige ocultar a data de nascimento e confirmação explícita. */
-export function publishDraft(k: Kind, id: string, opts: { confirmMinor?: boolean }) {
-  const d = readDraft(k, id);
-  if (!d) return { status: 409, error: 'Não há rascunho para publicar.' };
+export type PublishPlan = {
+  front: Record<string, any>; body: string;
+  /** imagens do rascunho a copiar para o site: nome no rascunho → caminho no repositório */
+  photo?: { draft: string; path: string }; png?: { draft: string; path: string };
+  /** PNG anterior deste atleta, a apagar (caminho no repositório) */
+  removePng?: string;
+};
+/**
+ * Regras de publicação de uma ficha, sem tocar em ficheiros. É a mesma função para a publicação individual e para o lote:
+ * proteção de menores, imagens obrigatoriamente presentes, nomes finais das fotografias e PNG anterior a apagar.
+ */
+export function planPublication(k: Kind, id: string, d: { front: Record<string, any>; body: string }, published: Record<string, any> | null, opts: { confirmMinor?: boolean }, has: PersonFiles = LOCAL_FILES): { status: number; code?: string; error?: string; plan?: PublishPlan } {
   const front = { ...d.front };
   if (k === 'atletas') {
     const age = ageOf(front.birthDate);
@@ -276,29 +292,40 @@ export function publishDraft(k: Kind, id: string, opts: { confirmMinor?: boolean
       if (!opts.confirmMinor) return { status: 409, code: 'minor-confirm', error: 'Atleta menor: é preciso confirmar a revisão legal / autorização do responsável.' };
     }
   }
+  const plan: PublishPlan = { front, body: d.body };
   const pf = PF(k);
   const m = typeof front[pf] === 'string' ? front[pf].match(/^draft:(p-[a-f0-9]{10,16}\.webp)$/) : null;
   if (m) {
-    const src = join(personPhotoDraftDir(), m[1]);
-    if (!existsSync(src)) return { status: 409, error: 'Fotografia em falta no rascunho. Carregue-a de novo.' };
-    mkdirSync(photoPubDir(k), { recursive: true });
-    copyFileSync(src, join(photoPubDir(k), `${id}.webp`));
+    if (!has.draftPhoto(m[1])) return { status: 409, error: 'Fotografia em falta no rascunho. Carregue-a de novo.' };
+    plan.photo = { draft: m[1], path: `src/assets/uploads/${k}/${id}.webp` };
     front[pf] = `../../assets/uploads/${k}/${id}.webp`;
     if (k === 'atletas' || k === 'treinadores') front.semRecorte = true; // fotografia nova: o recorte antigo (sem fundo) deixa de se usar no perfil
   }
   if (k === 'atletas') {
-    const old = perfilPub(readPublished(k, id)?.front?.perfilPng);
+    const old = perfilPub(published?.perfilPng);
     const mp = String(front.perfilPng ?? '').match(PNG_DRAFT_RE);
     if (mp) {
-      const src = join(perfilDraftDir(), mp[1]);
-      if (!existsSync(src)) return { status: 409, error: 'Foto de perfil (PNG) em falta no rascunho. Carrega-a de novo.' };
-      mkdirSync(perfilPubDir(), { recursive: true }); copyFileSync(src, join(perfilPubDir(), `${id}-${mp[2]}.png`));
+      if (!has.draftPng(mp[1])) return { status: 409, error: 'Foto de perfil (PNG) em falta no rascunho. Carrega-a de novo.' };
+      plan.png = { draft: mp[1], path: `src/assets/uploads/perfil/${id}-${mp[2]}.png` };
       front.perfilPng = `../../assets/uploads/perfil/${id}-${mp[2]}.png`;
     }
-    if (old && old !== perfilPub(front.perfilPng)) rmSync(old, { force: true }); // só o PNG anterior deste atleta (continua no histórico do GitHub)
+    if (old && old !== perfilPub(front.perfilPng)) plan.removePng = `src/assets/uploads/perfil/${old.split(sep).pop()}`; // só o PNG anterior deste atleta (continua no histórico do GitHub)
   }
+  return { status: 200, plan };
+}
+
+/** Publicação local: escreve o ficheiro do conteúdo (e a fotografia). Menores: exige ocultar a data de nascimento e confirmação explícita. */
+export function publishDraft(k: Kind, id: string, opts: { confirmMinor?: boolean }) {
+  const d = readDraft(k, id);
+  if (!d) return { status: 409, error: 'Não há rascunho para publicar.' };
+  const { plan, ...fail } = planPublication(k, id, d, readPublished(k, id)?.front ?? null, opts);
+  if (!plan) return fail;
+  const put = (from: string, path: string) => { const to = join(ROOT(), path); mkdirSync(dirname(to), { recursive: true }); copyFileSync(from, to); };
+  if (plan.photo) put(join(personPhotoDraftDir(), plan.photo.draft), plan.photo.path);
+  if (plan.png) put(join(perfilDraftDir(), plan.png.draft), plan.png.path);
+  if (plan.removePng) rmSync(join(ROOT(), plan.removePng), { force: true });
   mkdirSync(contentDir(k), { recursive: true });
-  writeFileSync(file(k, id), serialize(k, front, d.body));
+  writeFileSync(file(k, id), serialize(k, plan.front, plan.body));
   discardDraft(k, id);
   return { status: 200, ok: true };
 }
