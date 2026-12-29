@@ -1,29 +1,30 @@
 ---
-name: "Vítor São Bento"
-position: "Guarda-Redes"
-countries: ["PT"]
-club: "SC Vianense"
-competition: "Liga 3"
+name: Vítor São Bento
+position: Guarda-Redes
+countries:
+  - PT
+club: SC Vianense
+competition: Liga 3
 birthDate: 1993-08-09
 height: 190
-foot: "Direito"
-photo: ../../assets/uploads/atletas/vitor-sao-bento.jpg
+foot: Direito
+photo: ../../assets/uploads/atletas/vitor-sao-bento.webp
 featured: false
 order: 100
 published: true
-status: "validar"
+status: validar
 links:
-  transfermarkt: "https://www.transfermarkt.pt/vitor-sao-bento/profil/spieler/276474"
-  zerozero: "https://www.zerozero.pt/jogador/vitor-sao-bento/187938?search=1"
+  transfermarkt: https://www.transfermarkt.com/vitor-sao-bento/profil/spieler/276474
+  zerozero: https://www.zerozero.pt/jogador/vitor-sao-bento/187938?search=1
 highlights:
   - title: "VÍTOR SÃO BENTO HIGHLIGHTS #1"
-    category: "Highlights"
-    provider: "youtube"
-    url: "https://www.youtube.com/watch?v=DX2tdY4XvFo"
+    category: Highlights
+    provider: youtube
+    url: https://www.youtube.com/watch?v=DX2tdY4XvFo
     thumbnail: ../../assets/uploads/highlights/DX2tdY4XvFo.jpg
-    credit: "Wealthsports Management (YouTube oficial)"
-legacyUrl: "/atleta/vitor-emanuel-goncalves-sao-bento/"
-bioEn: |
+    credit: Wealthsports Management (YouTube oficial)
+legacyUrl: /atleta/vitor-emanuel-goncalves-sao-bento/
+bioEn: |-
   Vítor Emanuel Gonçalves São Bento, from Galegos (Santa Maria), Barcelos, Portugal, is a goalkeeper.
 
   He began his development at Santa Maria FC (2001–2008), followed by SC Braga (2008–2009), CD Aves (2009–2010) and Varzim SC (2010–2011).
@@ -39,7 +40,12 @@ bioEn: |
   He played for Leça FC and in the summer of 2026 joined SC Vianense, in Liga 3.
 
   Vítor São Bento is recognised for his experience and reliability in goal, with spells at several Portuguese clubs and international experience in Greece.
-youtubeAliases: ["Vítor São Bento"]
+youtubeAliases:
+  - Vítor São Bento
+clubUnknown: false
+hideFields: []
+perfilPng: ../../assets/uploads/perfil/vitor-sao-bento-ccdba0afb9ba.png
+semRecorte: true
 ---
 
 Vítor Emanuel Gonçalves São Bento, natural de Galegos (Santa Maria), Barcelos, Portugal, é um guarda-redes.

@@ -1,23 +1,24 @@
 ---
-name: "Arnas Voitinovičius"
-position: "Guarda-Redes"
-countries: ["LT"]
-club: "SL Benfica"
-competition: "Liga Portugal Meu Super / Liga Next Gen"
+name: Arnas Voitinovičius
+position: Guarda-Redes
+countries:
+  - LT
+club: SL Benfica
+competition: Liga Portugal Meu Super / Liga Next Gen
 birthDate: 2006-08-30
 height: 188
-foot: "Direito"
-photo: ../../assets/uploads/atletas/arnas-voitinovicius.jpg
+foot: Direito
+photo: ../../assets/uploads/atletas/arnas-voitinovicius.webp
 featured: true
 order: 1
 published: true
-status: "validar"
+status: validar
 links:
-  transfermarkt: "https://www.transfermarkt.pt/arnas-voitinovicius/profil/spieler/819383"
-  zerozero: "https://www.zerozero.pt/jogador/arnas-voitinovicius/1237967?search=1"
+  transfermarkt: https://www.transfermarkt.com/arnas-voitinovicius/profil/spieler/819383
+  zerozero: https://www.zerozero.pt/jogador/arnas-voitinovicius/1237967?search=1
 highlights: []
-legacyUrl: "/atleta/arnas-voitinovicius/"
-bioEn: |
+legacyUrl: /atleta/arnas-voitinovicius/
+bioEn: |-
   Arnas Voitinovičius is a young Lithuanian goalkeeper, born on 30 August 2006 in Vilnius.
 
   Standing 1.88 m tall, he stands out for his reach and sharp reflexes, making him a promising athlete in his position.
@@ -27,6 +28,10 @@ bioEn: |
   He also represents Lithuania's U21 national team, showing his potential at international level.
 
   Voitinovičius is recognised for his command of the penalty area, agility and technical skills that allow him to make highly difficult saves. His development has been closely followed, and he is considered a rising prospect in European football.
+clubUnknown: false
+hideFields: []
+perfilPng: ../../assets/uploads/perfil/arnas-voitinovicius-12929dfeb68d.png
+semRecorte: true
 ---
 
 Arnas Voitinovičius é um jovem guarda-redes lituano, nascido a 30 de agosto de 2006 em Vilnius.

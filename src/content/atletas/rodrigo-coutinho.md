@@ -1,30 +1,30 @@
 ---
-name: "Rodrigo Coutinho"
-position: "Defesa Central"
-countries: ["PT"]
-club: "Naval 1893"
-competition: "Campeonato de Portugal"
+name: Rodrigo Coutinho
+position: Defesa Central
+countries:
+  - PT
+club: Naval 1893
+competition: Campeonato de Portugal
 birthDate: 2000-04-08
 height: 190
-foot: "Ambos"
-photo: ../../assets/uploads/atletas/rodrigo-coutinho.jpg
+photo: ../../assets/uploads/atletas/rodrigo-coutinho.webp
 featured: false
 order: 100
 published: true
-status: "validar"
+status: validar
 links:
-  transfermarkt: "https://www.transfermarkt.pt/rodrigo-coutinho/profil/spieler/695123"
-  zerozero: "https://www.zerozero.pt/jogador/rodrigo-coutinho/515358?search=1"
+  transfermarkt: https://www.transfermarkt.com/rodrigo-coutinho/profil/spieler/695123
+  zerozero: https://www.zerozero.pt/jogador/rodrigo-coutinho/515358?search=1
 highlights:
-  - title: "BEST OF 2024/25 | RODRIGO COUTINHO"
-    category: "Highlights"
-    provider: "youtube"
-    url: "https://www.youtube.com/watch?v=uMmp6ZDCuuI"
-    date: "2025-05-23"
+  - title: BEST OF 2024/25 | RODRIGO COUTINHO
+    category: Highlights
+    provider: youtube
+    url: https://www.youtube.com/watch?v=uMmp6ZDCuuI
+    date: 2025-05-23
     thumbnail: ../../assets/uploads/highlights/uMmp6ZDCuuI.jpg
-    credit: "Wealthsports Management (YouTube oficial)"
-legacyUrl: "/atleta/rodrigo-de-milne-e-carmo-coutinho/"
-bioEn: |
+    credit: Wealthsports Management (YouTube oficial)
+legacyUrl: /atleta/rodrigo-de-milne-e-carmo-coutinho/
+bioEn: |-
   Rodrigo Milne Carmo Coutinho, born on 8 April 2000 in Portugal, is a defender standing 1.90 m tall.
 
   He began his development at Vitória FC, passing through clubs such as Almada AC, Barreirense, Pinhalnovense and Académica.
@@ -42,6 +42,10 @@ bioEn: |
   He is currently part of Naval 1893.
 
   Rodrigo Coutinho is recognised for his height and physical presence, contributing significantly to the defensive solidity of the teams he represents.
+clubUnknown: false
+hideFields: []
+perfilPng: ../../assets/uploads/perfil/rodrigo-coutinho-89421cee9a09.png
+semRecorte: true
 ---
 
 Rodrigo Milne Carmo Coutinho, nascido a 8 de abril de 2000 em Portugal, é um defesa com 1,90 m de altura.

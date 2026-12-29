@@ -1,26 +1,27 @@
 ---
-name: "Rafael Moreira"
-position: "Ala"
+name: Rafael Moreira
+position: Ala
 otherPositions:
   - Extremo
   - Lateral
-countries: ["PT"]
-club: "CD Mafra"
-competition: "Liga 3"
+countries:
+  - PT
+club: CD Mafra
+competition: Liga 3
 birthDate: 2002-04-05
 height: 182
-foot: "Direito"
-photo: ../../assets/uploads/atletas/rafael-moreira.jpg
+foot: Direito
+photo: ../../assets/uploads/atletas/rafael-moreira.webp
 featured: false
 order: 100
 published: true
-status: "validar"
+status: validar
 links:
-  transfermarkt: "https://www.transfermarkt.pt/rafael-moreira/profil/spieler/549033"
-  zerozero: "https://www.zerozero.pt/jogador/rafael-moreira/486400?search=1"
+  transfermarkt: https://www.transfermarkt.com/rafael-moreira/profil/spieler/549033
+  zerozero: https://www.zerozero.pt/jogador/rafael-moreira/486400?search=1
 highlights: []
-legacyUrl: "/atleta/rafael-mascarenhas-moreira/"
-bioEn: |
+legacyUrl: /atleta/rafael-mascarenhas-moreira/
+bioEn: |-
   Rafael Mascarenhas Moreira is a young Portuguese right winger, born on 5 April 2002 in Lisbon.
 
   He stands out for his pace, dribbling and versatility on the wings, making him a promising attacking player.
@@ -30,6 +31,10 @@ bioEn: |
   After spells in Cyprus with APOEL and Omonia Aradippou, he now plays for CD Mafra in Liga 3.
 
   Rafael Moreira is recognised for his ability to beat opponents one-on-one, his agility and his intelligent attacking positioning. His development continues to be followed with interest, and he is seen as a talent with room to grow in European football.
+clubUnknown: false
+hideFields: []
+perfilPng: ../../assets/uploads/perfil/rafael-moreira-be5090482c8f.png
+semRecorte: true
 ---
 
 Rafael Mascarenhas Moreira é um jovem extremo-direito português, nascido a 5 de abril de 2002 em Lisboa.
