@@ -6,6 +6,7 @@
  */
 import { Picture } from 'astro:assets';
 import { ordenarAlas, type Athlete, type Coach } from '../lib/content';
+import ordemMapa from '../data/ordem-mapa.json';
 import { POSITIONS, SPOTS, spotsOf, type SpotKey } from '../data/positions';
 import { t, athletePath, coachPath, tPosition, tClub, type Lang } from '../i18n';
 interface Props { athletes: Athlete[]; coaches?: Coach[]; lang: Lang }
@@ -21,9 +22,11 @@ const areas = SPOTS.map((s) => {
     ...(s.key === 'LWB' || s.key === 'RWB' ? ordenarAlas(main) : main).map((a) => ({ a, pos: a.data.position, sec: false })),
     ...other.map((a) => ({ a, pos: a.data.otherPositions.find((p) => has(p, s.key))!, sec: true })),
   ];
+  /* lugares fixos definidos em src/data/ordem-mapa.json, do 1.º para o último */
+  for (const [id, lugar] of Object.entries((ordemMapa as unknown as Record<string, Record<string, number>>)[s.key] ?? {}).sort((x, y) => x[1] - y[1])) { const i = list.findIndex((x) => x.a.id === id); if (i >= 0) list.splice(lugar - 1, 0, ...list.splice(i, 1)); }
   return { ...s, id: s.key.toLowerCase(), sigla: s[lang], label: tPosition(lang, POSITIONS.find((p) => p.key === s.key)!.pt), list };
 });
-/* o mapa abre na posição 1 do 1.º atleta da ordem definida no painel */
+/* a lista que se vê ao abrir é a da posição 1 do 1.º atleta; as bolinhas abrem todas iguais, nenhuma escolhida */
 const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
 ---
 <div class="talent-map" data-talent-map data-stagger data-start={start}>
@@ -128,10 +131,10 @@ const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
     const keys = [...new Set(buttons.map((b) => b.dataset.zone!))];
     map.classList.add('is-interactive');
     const holder = lists[0]?.parentElement;
-    const activate = (key: string) => {
+    const activate = (key: string, chosen = true) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(chosen && b.dataset.zone === key)));
       if (map.dataset.active === key) return;
       map.dataset.active = key;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === key)));
       lists.forEach((l) => { const on = l.dataset.zone === key; l.hidden = !on; l.classList.toggle('is-active', on); });
       /* a área de resultados só cresce, para a página não saltar ao trocar de posição */
       const list = lists.find((l) => l.dataset.zone === key);
@@ -148,7 +151,7 @@ const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
         if (next) { e.preventDefault(); next.focus(); }
       });
     }
-    /* abre já com a posição do 1.º atleta do plantel e não muda sozinho */
-    activate(keys.includes(map.dataset.start ?? '') ? map.dataset.start! : keys[0]);
+    /* mostra já a lista do 1.º atleta do plantel, sem nenhuma bolinha a dourado, e não muda sozinho */
+    activate(keys.includes(map.dataset.start ?? '') ? map.dataset.start! : keys[0], false);
   }
 </script>

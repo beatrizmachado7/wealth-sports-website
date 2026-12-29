@@ -378,6 +378,8 @@ img,picture,video{-webkit-user-drag:none}
   .hero .hero-foot{left:0;right:0;justify-content:center}
   .hero .hero-foot small{max-width:none;white-space:nowrap;text-align:center;line-height:1.4;--ls:.08em;letter-spacing:var(--ls);margin-right:calc(var(--ls) * -1);color:rgba(244,244,244,.8);font-size:min(13px,calc((100vw - 32px) / (var(--len) * .675)))}
 }
+/* telemóvel: cidades mais pequenas e discretas */
+@media (max-width:700px){.hero .hero-foot small{font-size:min(9px,calc((100vw - 32px) / (var(--len) * .69)));color:rgba(244,244,244,.58)}}
 /* todas as posições ficam sempre legíveis; a escolhida distingue-se pelo dourado, não por apagar as outras */
 .talent-map[data-active]:not([data-active="Treinadores"]) .tech-area{opacity:1}
 /* telemóvel: a fotografia do topo não ultrapassa a sua área (evita uma linha clara por baixo do degradê) */

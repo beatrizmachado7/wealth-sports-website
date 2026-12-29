@@ -38,6 +38,8 @@ const FOLHA: Record<string, [string, string?]> = {
   'matias-silva': ['LWB', 'LE'], 'tiago-luis': ['MC', 'MDC'], 'matteo-cimicata': ['MC', 'MDC'], 'tiago-madeira': ['EE ED', 'MO'], 'vitor-pisco': ['MDC'], 'santiago-barros': ['MC'], 'nojus-stankevicius': ['DCE DCD'],
   'artiom-sankin': ['GR'], 'kristupas-liutvinas': ['MC', 'B2B'], 'benny-silva': ['MDC', 'MC DCE DCD'], 'arnas-voitinovicius': ['GR'], 'domantas-valantinas': ['RWB', 'LD'], 'antonio-germano': ['LE', 'LWB'], 'guilherme-desembargador': ['EE'],
 };
+/* lugares pedidos a 29 dez */
+const FIXOS: Record<string, Record<string, number>> = { GR: { 'guilherme-alves': 2 }, LD: { 'rafael-moreira': 1 }, MC: { 'kristupas-liutvinas': 1 }, B2B: { 'kristupas-liutvinas': 1 }, MO: { 'miguel-patricio': 1 }, EE: { 'miguel-patricio': 1 }, ED: { 'miguel-patricio': 1 } };
 const BOLAS = ['GR', 'LE', 'DCE', 'DCD', 'LD', 'LWB', 'RWB', 'MDC', 'MC', 'B2B', 'MO', 'EE', 'ED', 'AV', 'PL'];
 
 test('Mapa de talentos: cada atleta nas posições da folha, primeiro quem tem ali a posição 1', async ({ page }) => {
@@ -47,7 +49,7 @@ test('Mapa de talentos: cada atleta nas posições da folha, primeiro quem tem a
       const got = await page.locator(`.talent-list[data-zone="${b}"] a.tm-card`).evaluateAll((e) => e.map((x) => [x.getAttribute('href')!.split('/').at(-2)!, !!x.querySelector('.tm-pos.is-sec')] as const));
       const of = (n: 0 | 1) => Object.entries(FOLHA).filter(([, v]) => (v[n] ?? '').split(' ').includes(b)).map(([id]) => id).sort();
       expect(got.filter((g) => !g[1]).map((g) => g[0]).sort(), `${home} ${b} posição 1`).toEqual(of(0)); expect(got.filter((g) => g[1]).map((g) => g[0]).sort(), `${home} ${b} posições 2 e 3`).toEqual(of(1));
-      const first = got.findIndex((g) => g[1]); if (first >= 0) expect(got.slice(first).every((g) => g[1])).toBe(true);
+      const fixo = FIXOS[b] ?? {}; for (const [id, lugar] of Object.entries(fixo)) expect(got[lugar - 1][0], `${home} ${b}`).toBe(id); const resto = got.filter((g) => !(g[0] in fixo)); const first = resto.findIndex((g) => g[1]); if (first >= 0) expect(resto.slice(first).every((g) => g[1])).toBe(true);
     }
     await page.goto(dir); await expect(page.locator('.athlete-card').filter({ hasText: 'Santiago Barros' })).toHaveCount(1);
   }
@@ -66,7 +68,7 @@ for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [360, 7
     await page.goto('/'); const map = page.locator('[data-talent-map]'), list = page.locator('.talent-list:not([hidden])'); const z = (k: string) => page.locator(`.pitch-zone[data-zone="${k}"]`);
     await expect(map).toHaveAttribute('data-active', 'MO'); await expect(list.locator('.tm-name').first()).toHaveText('Miguel Patrício');
     const snap = () => map.evaluate((m) => JSON.stringify([m.getAttribute('data-active'), m.getBoundingClientRect().height, [...m.querySelectorAll('.pitch-zone,.talent-list:not([hidden]) .tm-card')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(Math.round); })]));
-    const cor = (k: string) => z(k).locator('.pitch-zone-label').evaluate((e) => getComputedStyle(e).backgroundColor); await z('GR').scrollIntoViewIfNeeded(); const dourado = await cor('MO'), s0 = await snap(); expect(await cor('LE')).not.toBe(dourado);
+    const cor = (k: string) => z(k).locator('.pitch-zone-label').evaluate((e) => getComputedStyle(e).backgroundColor); await z('GR').scrollIntoViewIfNeeded(); await page.mouse.move(1, 1); await expect(page.locator('.pitch-zone[aria-pressed="true"]')).toHaveCount(0); expect(new Set(await page.locator('.pitch-zone-label').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))).size, 'ao abrir, todas iguais').toBe(1); await z('MO').click(); await expect(z('MO')).toHaveAttribute('aria-pressed', 'true'); await page.waitForTimeout(600); const dourado = await cor('MO'), s0 = await snap(); expect(await cor('LE')).not.toBe(dourado);
     for (const k of ['GR', 'LE', 'LWB', 'PL']) { await z(k).hover(); await expect.poll(() => cor(k)).toBe(dourado); expect(await snap()).toBe(s0); }
     for (const [k, t] of [['LWB', 'Ala Esquerdo'], ['RWB', 'Ala Direito'], ['DCE', 'Defesa Central Esquerdo'], ['B2B', 'Box-to-Box'], ['AV', 'Avançado']]) {
       await z(k).click(); await expect(map).toHaveAttribute('data-active', k); await expect(page.locator('.pitch-zone[aria-pressed="true"]')).toHaveCount(1); await expect(list).toHaveCount(1); await expect(list.locator('.talent-list-title')).toHaveText(t); await expect(list.locator('.talent-list-count')).toHaveText(String(await list.locator('.tm-card').count()).padStart(2, '0'));
