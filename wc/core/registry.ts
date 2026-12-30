@@ -35,7 +35,7 @@ const RAW: Record<string, PageDef> = {
       texts: [
         { id: 'hero.title.top', label: 'Título do hero (linha 1)' },
         { id: 'hero.title.main', label: 'Título do hero (linha 2)' },
-        { id: 'talent.title', label: 'Título: Mapa de talentos' },
+        { id: 'talent.title', label: 'Título: Mapa de talentos' }, { id: 'talent.phrase', label: 'Mapa de talentos: frase por baixo do campo' },
         { id: 'about.title.top', label: 'Título: A agência (linha 1)' },
         { id: 'about.title.main', label: 'Título: A agência (linha 2)' },
         { id: 'about.text', label: 'Texto da agência (1)' },

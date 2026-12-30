@@ -2,7 +2,7 @@
  * Posições — fonte única. A base de dados guarda o rótulo PT (campos "position" e "otherPositions");
  * daqui saem a tradução EN, o grupo dos filtros e as bolinhas do Mapa de Talentos e do campo pequeno do perfil.
  */
-export type GroupKey = 'Guarda-redes' | 'Defesas' | 'Alas' | 'Médios' | 'Avançados';
+export type GroupKey = 'Guarda-redes' | 'Defesas' | 'Alas' | 'Médios' | 'Extremos' | 'Avançados';
 
 /** Bolinhas do campo (desenho aprovado a 28 dez 2026). Campo horizontal 105 × 68, ataque da esquerda para a direita:
  *  a «esquerda» do jogador é o topo do desenho. `pt`/`en` = sigla; o nome completo é o da posição com a mesma chave. */
@@ -44,9 +44,9 @@ export const POSITIONS: PositionDef[] = [
   { key: 'B2B', pt: 'Box-to-Box', en: 'Box-to-box', group: 'Médios', spots: ['B2B'] },
   { key: 'M', pt: 'Médio', en: 'Midfielder', group: 'Médios', spots: ['MC'] },
   { key: 'MO', pt: 'Médio Ofensivo', en: 'Attacking midfielder', group: 'Médios', spots: ['MO'] },
-  { key: 'E', pt: 'Extremo', en: 'Winger', group: 'Avançados', spots: ['EE', 'ED'] },
-  { key: 'EE', pt: 'Extremo Esquerdo', en: 'Left winger', group: 'Avançados', spots: ['EE'] },
-  { key: 'ED', pt: 'Extremo Direito', en: 'Right winger', group: 'Avançados', spots: ['ED'] },
+  { key: 'E', pt: 'Extremo', en: 'Winger', group: 'Extremos', spots: ['EE', 'ED'] },
+  { key: 'EE', pt: 'Extremo Esquerdo', en: 'Left winger', group: 'Extremos', spots: ['EE'] },
+  { key: 'ED', pt: 'Extremo Direito', en: 'Right winger', group: 'Extremos', spots: ['ED'] },
   { key: 'AV', pt: 'Avançado', en: 'Forward', group: 'Avançados', spots: ['AV'] },
   { key: 'PL', pt: 'Ponta de Lança', en: 'Striker', group: 'Avançados', spots: ['PL'] },
 ];
@@ -54,3 +54,5 @@ export const POSITION_LABELS = POSITIONS.map((p) => p.pt) as [string, ...string[
 export const positionOf = (pt?: string) => POSITIONS.find((p) => p.pt.toLowerCase() === (pt ?? '').trim().toLowerCase());
 export const positionLabel = (lang: 'pt' | 'en', pt?: string) => { const p = positionOf(pt); return p ? p[lang] : pt ?? ''; };
 export const spotsOf = (pt?: string): readonly SpotKey[] => positionOf(pt)?.spots ?? [];
+/** Grupos (filtros da página Atletas) de um atleta: o da posição 1 em primeiro lugar, depois os das posições 2 e 3. */
+export const gruposDe = (d: { position?: string; otherPositions?: string[]; group?: string }): string[] => [...new Set([positionOf(d.position)?.group ?? d.group, ...(d.otherPositions ?? []).map((p) => positionOf(p)?.group)].filter((g): g is GroupKey => !!g))];

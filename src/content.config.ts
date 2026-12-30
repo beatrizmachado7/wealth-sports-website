@@ -5,7 +5,7 @@ import { linkTransfermarkt } from './data/links';
 
 /** Categorias de vídeo suportadas. Só aparecem no site quando têm conteúdo. */
 export const VIDEO_CATEGORIES = ['Highlights', 'Golos', 'Assistências', 'Entrevistas', 'Seleção'] as const;
-export const GROUPS = ['Guarda-redes', 'Defesas', 'Alas', 'Médios', 'Avançados'] as const;
+export const GROUPS = ['Guarda-redes', 'Defesas', 'Alas', 'Médios', 'Extremos', 'Avançados'] as const;
 
 const atletas = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/atletas' }),

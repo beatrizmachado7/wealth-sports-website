@@ -61,11 +61,9 @@ const grid = $<HTMLElement>('[data-roster-grid]');
 if (grid) {
   const cards = $$<HTMLAnchorElement>('.athlete-card', grid);
   const pageSize = Number(grid.dataset.pageSize || 12);
-  const state = { group: 'Todos', query: '', order: 'default', count: pageSize };
+  const state = { group: 'Todos', order: 'default', count: pageSize };
   const params = new URLSearchParams(location.search);
   if (params.get('posicao')) state.group = params.get('posicao')!;
-  const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  const search = $<HTMLInputElement>('#athlete-search')!;
   const sort = $<HTMLSelectElement>('#athlete-sort')!;
   const count = $('#roster-count')!;
   const more = $<HTMLButtonElement>('#load-more')!;
@@ -75,11 +73,18 @@ if (grid) {
   const update = (animate = false) => {
     const before = new Map<HTMLElement, DOMRect>();
     if (animate && canAnim()) cards.forEach((c) => { if (!c.hidden) before.set(c, c.getBoundingClientRect()); });
-    const q = norm(state.query);
-    let list = cards.filter((c) => (state.group === 'Todos' || c.dataset.group === state.group) && (!q || (c.dataset.search || '').includes(q)));
+    const groupsOf = (c: HTMLElement) => (c.dataset.group ?? '').split('|');
+    let list = cards.filter((c) => state.group === 'Todos' || groupsOf(c).includes(state.group));
     if (state.order === 'az') list.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'pt'));
     else if (state.order === 'za') list.sort((a, b) => b.dataset.name!.localeCompare(a.dataset.name!, 'pt'));
-    else list.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+    else {
+      // num filtro: primeiro quem tem ali a posição 1, depois quem também lá joga; por fim, os lugares fixos
+      const other = (c: HTMLElement) => (state.group !== 'Todos' && groupsOf(c)[0] !== state.group ? 1 : 0);
+      list.sort((a, b) => other(a) - other(b) || Number(a.dataset.order) - Number(b.dataset.order));
+      const fixed = list.map((c) => ({ c, at: JSON.parse(c.dataset.places ?? '{}')[state.group] as number | undefined })).filter((x) => x.at).sort((a, b) => a.at! - b.at!);
+      for (const { c, at } of fixed) { list.splice(list.indexOf(c), 1); list.splice(at! - 1, 0, c); }
+    }
+    list.forEach((c) => { const names = JSON.parse(c.dataset.positions ?? 'null'); const el = c.querySelector('.tm-pos'); if (names && el) el.textContent = names[state.group] ?? names[groupsOf(c)[0]]; });
     cards.forEach((c) => { c.hidden = true; });
     list.forEach((c, i) => { grid.appendChild(c); c.hidden = i >= state.count; c.classList.add('is-visible'); });
     if (animate && canAnim()) {
@@ -111,15 +116,13 @@ if (grid) {
     const t = e.target as HTMLElement;
     const g = t.closest<HTMLButtonElement>('[data-filter-group]');
     if (g) { state.group = g.dataset.filterGroup!; state.count = pageSize; update(true); }
-    if (t.closest('#clear-search')) { state.query = ''; search.value = ''; state.count = pageSize; update(true); search.focus(); }
-    if (t.closest('#reset-search')) { Object.assign(state, { group: 'Todos', query: '', order: 'default', count: pageSize }); search.value = ''; sort.value = 'default'; update(true); }
+    if (t.closest('#reset-search')) { Object.assign(state, { group: 'Todos', order: 'default', count: pageSize }); sort.value = 'default'; update(true); }
     if (t.closest('#load-more')) {
       const firstHidden = cards.find((c) => c.hidden && c.parentElement === grid);
       state.count += pageSize; update(true);
       firstHidden?.focus({ preventScroll: true });
     }
   });
-  search.addEventListener('input', () => { state.query = search.value; state.count = pageSize; update(true); });
   sort.addEventListener('change', () => { state.order = sort.value; state.count = pageSize; update(true); });
   // Guardar o estado ao abrir um perfil; a fotografia recebe o nome da transição partilhada em "pageswap".
   let openedCard: HTMLAnchorElement | null = null;
@@ -129,14 +132,14 @@ if (grid) {
     try { sessionStorage.setItem('ws-dir', JSON.stringify({ ...state, y: scrollY })); } catch { }
     openedCard = a; // o nome da transição é atribuído em "pageswap", só ao cartão que realmente abre
   });
-  // Ao voltar atrás, repõe filtro, pesquisa, ordenação, "mostrar mais" e posição de scroll.
+  // Ao voltar atrás, repõe filtro, ordenação, "mostrar mais" e posição de scroll.
   let restoreY = -1;
   try {
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const saved = JSON.parse(sessionStorage.getItem('ws-dir') || 'null');
     if (saved && nav?.type === 'back_forward' && !params.get('posicao')) {
-      Object.assign(state, { group: saved.group, query: saved.query, order: saved.order, count: saved.count });
-      search.value = state.query; sort.value = state.order; restoreY = saved.y;
+      Object.assign(state, { group: saved.group, order: saved.order, count: saved.count });
+      sort.value = state.order; restoreY = saved.y;
     }
   } catch { }
   update();

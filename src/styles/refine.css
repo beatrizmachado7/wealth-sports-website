@@ -190,7 +190,9 @@ html.motion-ok .closing-contacts[data-stagger].is-visible li{opacity:1;transform
 .talent-lists{margin-top:0}
 @media (min-width:971px){
   .talent-map{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(44px,5.5vw,96px);align-items:start}
-  .talent-stage{position:sticky;top:112px}
+  .talent-field{position:sticky;top:112px;transition:transform .6s var(--ease)}
+  /* sem posição escolhida, o campo fica ao centro; ao escolher, desliza para a esquerda e os atletas aparecem à direita */
+  .talent-map.is-interactive:not([data-active]) .talent-field{transform:translateX(calc(63.636% + clamp(44px,5.5vw,96px) / 2))}
 }
 
 /* etiquetas das posições: verticais, centradas em cada zona */

@@ -31,8 +31,8 @@ for (const dev of ['iPhone 15', 'Pixel 7', 'iPhone 15 landscape'])
     await go('/'); await page.locator('#menu-toggle').tap(); const menu = page.locator('#mobile-menu'); await expect(menu).toBeVisible();
     const last = menu.locator('.mobile-menu-contact'); await last.scrollIntoViewIfNeeded(); const b = (await last.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(page.viewportSize()!.height); await last.tap(); await expect(page).toHaveURL(/contactos/);
     await go('/'); await page.locator('.pitch-zone[data-zone="LWB"]').tap(); await expect(page.locator('.talent-list:not([hidden]) .talent-list-title')).toHaveText('Ala Esquerdo');
-    await go('/atletas/'); await page.locator('.filter-btn', { hasText: 'Alas' }).tap(); await expect(page.locator('.athlete-card:visible')).toHaveCount(4); await page.locator('.filter-btn', { hasText: 'Todos' }).tap();
-    await expect(page.locator('#clear-search')).toBeHidden(); await page.locator('#athlete-search').fill('patricio'); await expect(page.locator('.athlete-card:visible')).toHaveCount(1); await page.locator('#clear-search').tap(); await expect(page.locator('#athlete-search')).toHaveValue('');
+    await go('/atletas/'); await page.locator('.filter-btn', { hasText: 'Alas' }).tap(); await expect(page.locator('.athlete-card:visible')).toHaveCount(5); await page.locator('.filter-btn', { hasText: 'Todos' }).tap();
+    
     await go('/atletas/miguel-patricio/'); await page.route(/vsports|youtube/, (r) => r.abort()); const [pop] = await Promise.all([c.waitForEvent('page'), page.locator('.pv-video').tap()]); expect(pop).toBeTruthy(); // no telemóvel abre a página do vídeo
     await go('/contactos/'); await page.locator('.contact-form button[type=submit]').tap(); await expect(page.locator('#contact-name')).toBeFocused(); await expect(page.locator('#contact-name')).toHaveAttribute('aria-invalid', 'true');
     await c.close();
@@ -45,8 +45,8 @@ test('Cabeçalho: uma altura de 160 px gravada no painel deixa de criar a faixa 
 });
 
 for (const dev of ['iPhone SE', 'iPhone 15', 'Pixel 7', 'Galaxy S9+'])
-  test(`${dev}: pesquisa e ordenação dos atletas com o texto inteiro`, async ({ browser }) => {
+  test(`${dev}: ordenação dos atletas com o texto inteiro`, async ({ browser }) => {
     const c = await browser.newContext(ctx(dev)); const page = await c.newPage(); await page.goto('http://localhost:4321/atletas/'); await page.evaluate(() => document.fonts.ready);
-    const r = await page.evaluate(() => { const w = (e: Element, t: string) => { const s = getComputedStyle(e), x = document.createElement('canvas').getContext('2d')!; x.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; return e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - x.measureText(t).width; }; const s = document.querySelector<HTMLSelectElement>('#athlete-sort')!, i = document.querySelector<HTMLInputElement>('#athlete-search')!; return [...[...s.options].map((o) => w(s, o.text)), w(i, i.placeholder)]; });
+    const r = await page.evaluate(() => { const w = (e: Element, t: string) => { const s = getComputedStyle(e), x = document.createElement('canvas').getContext('2d')!; x.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; return e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - x.measureText(t).width; }; const s = document.querySelector<HTMLSelectElement>('#athlete-sort')!; return [...s.options].map((o) => w(s, o.text)); });
     for (const f of r) expect(f).toBeGreaterThan(4); await c.close();
   });

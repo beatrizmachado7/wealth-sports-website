@@ -55,12 +55,6 @@ test('Plantel: filtros, pesquisa, ordenação e mostrar mais', async ({ page }) 
   expect(n).toBeGreaterThan(0);
   for (const g of await visible.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.group))) expect(g).toBe('Guarda-redes');
   await page.getByRole('button', { name: 'Todos' }).click();
-  await page.fill('#athlete-search', 'patricio');
-  await expect(visible).toHaveCount(1);
-  await expect(visible.first()).toContainText('Miguel Patrício');
-  await page.fill('#athlete-search', 'zzzz');
-  await expect(page.locator('#no-results')).toBeVisible();
-  await page.click('#reset-search');
   await page.selectOption('#athlete-sort', 'az');
   const names = await visible.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.name!));
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'pt')));

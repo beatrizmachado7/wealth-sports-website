@@ -1,10 +1,55 @@
 {
-  "_nota": "Lugares fixos no Mapa de Talentos, por posição (bolinha → atleta → lugar). Os restantes atletas seguem a ordem normal: primeiro quem tem ali a posição 1.",
-  "GR": { "guilherme-alves": 2 },
-  "LD": { "rafael-moreira": 1 },
-  "MC": { "kristupas-liutvinas": 1 },
-  "B2B": { "kristupas-liutvinas": 1 },
-  "MO": { "miguel-patricio": 1 },
-  "EE": { "miguel-patricio": 1 },
-  "ED": { "miguel-patricio": 1 }
+  "_nota": "Lugares fixos: atleta → lugar. «mapa» = bolinhas do Mapa de Talentos; «pagina» = filtros da página Atletas. Os restantes seguem a ordem normal: primeiro quem tem ali a posição 1.",
+  "mapa": {
+    "GR": {
+      "guilherme-alves": 2
+    },
+    "LE": {
+      "rafael-moreira": 2
+    },
+    "LD": {
+      "rafael-moreira": 2
+    },
+    "LWB": {
+      "rafael-moreira": 2
+    },
+    "RWB": {
+      "rafael-moreira": 2
+    },
+    "MC": {
+      "kristupas-liutvinas": 1
+    },
+    "B2B": {
+      "kristupas-liutvinas": 1
+    },
+    "MO": {
+      "miguel-patricio": 1
+    },
+    "EE": {
+      "miguel-patricio": 1,
+      "rafael-moreira": 2
+    },
+    "ED": {
+      "miguel-patricio": 1,
+      "rafael-moreira": 2
+    }
+  },
+  "pagina": {
+    "Guarda-redes": {
+      "guilherme-alves": 2
+    },
+    "Defesas": {
+      "rafael-moreira": 2
+    },
+    "Alas": {
+      "rafael-moreira": 2
+    },
+    "Médios": {
+      "miguel-patricio": 1
+    },
+    "Extremos": {
+      "miguel-patricio": 1,
+      "rafael-moreira": 2
+    }
+  }
 }

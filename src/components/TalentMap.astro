@@ -23,13 +23,12 @@ const areas = SPOTS.map((s) => {
     ...other.map((a) => ({ a, pos: a.data.otherPositions.find((p) => has(p, s.key))!, sec: true })),
   ];
   /* lugares fixos definidos em src/data/ordem-mapa.json, do 1.º para o último */
-  for (const [id, lugar] of Object.entries((ordemMapa as unknown as Record<string, Record<string, number>>)[s.key] ?? {}).sort((x, y) => x[1] - y[1])) { const i = list.findIndex((x) => x.a.id === id); if (i >= 0) list.splice(lugar - 1, 0, ...list.splice(i, 1)); }
+  for (const [id, lugar] of Object.entries((ordemMapa.mapa as Record<string, Record<string, number>>)[s.key] ?? {}).sort((x, y) => x[1] - y[1])) { const i = list.findIndex((x) => x.a.id === id); if (i >= 0) list.splice(lugar - 1, 0, ...list.splice(i, 1)); }
   return { ...s, id: s.key.toLowerCase(), sigla: s[lang], label: tPosition(lang, POSITIONS.find((p) => p.key === s.key)!.pt), list };
 });
-/* a lista que se vê ao abrir é a da posição 1 do 1.º atleta; as bolinhas abrem todas iguais, nenhuma escolhida */
-const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
 ---
-<div class="talent-map" data-talent-map data-stagger data-start={start}>
+<div class="talent-map" data-talent-map data-stagger>
+  <div class="talent-field">
   <div class="talent-stage">
   <div class="pitch-wrap">
     <svg class="pitch" viewBox="-34 -34 1118 748" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
@@ -66,6 +65,9 @@ const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
       <span class="tech-label">{ui.tech}</span>
     </button>
   )}
+  </div>
+
+  <slot />
   </div>
 
   <div class="talent-results">
@@ -131,8 +133,8 @@ const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
     const keys = [...new Set(buttons.map((b) => b.dataset.zone!))];
     map.classList.add('is-interactive');
     const holder = lists[0]?.parentElement;
-    const activate = (key: string, chosen = true) => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(chosen && b.dataset.zone === key)));
+    const activate = (key: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === key)));
       if (map.dataset.active === key) return;
       map.dataset.active = key;
       lists.forEach((l) => { const on = l.dataset.zone === key; l.hidden = !on; l.classList.toggle('is-active', on); });
@@ -151,7 +153,7 @@ const start = spotsOf(athletes[0]?.data.position)[0] ?? areas[0].key;
         if (next) { e.preventDefault(); next.focus(); }
       });
     }
-    /* mostra já a lista do 1.º atleta do plantel, sem nenhuma bolinha a dourado, e não muda sozinho */
-    activate(keys.includes(map.dataset.start ?? '') ? map.dataset.start! : keys[0], false);
+    /* ao abrir não há posição escolhida nem atletas à vista: só aparecem quando se clica */
+    lists.forEach((l) => { l.hidden = true; });
   }
 </script>

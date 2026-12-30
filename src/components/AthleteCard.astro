@@ -2,7 +2,8 @@
 import { Picture } from 'astro:assets';
 import type { Athlete } from '../lib/content';
 import { visibleHighlights, normalize, pad } from '../lib/content';
-import { positionOf } from '../data/positions';
+import { gruposDe, positionOf } from '../data/positions';
+import ordemMapa from '../data/ordem-mapa.json';
 import { t, athletePath, tPosition, tClub, tCountryCode, type Lang } from '../i18n';
 interface Props { athlete: Athlete; index: number; lang: Lang; eager?: boolean }
 const { athlete, index, lang, eager = false } = Astro.props;
@@ -10,11 +11,15 @@ const ui = t(lang).card;
 const d = athlete.data;
 const hl = visibleHighlights(athlete).length;
 const position = tPosition(lang, d.position);
+/* filtros: em cada grupo, o cartão mostra a posição que o atleta faz ali; lugares fixos em src/data/ordem-mapa.json */
+const grupos = gruposDe(d);
+const nomes = Object.fromEntries(grupos.map((g) => [g, tPosition(lang, [d.position, ...d.otherPositions].find((p) => positionOf(p)?.group === g) ?? d.position)]));
+const lugares = Object.fromEntries(Object.entries(ordemMapa.pagina as Record<string, Record<string, number>>).flatMap(([g, l]) => (l[athlete.id] ? [[g, l[athlete.id]]] : [])));
 const nat = (d.countries ?? []).map((c: string) => tCountryCode(lang, c)).join(' / ');
 const search = normalize([d.name, nat, d.position, position, positionOf(d.position)?.key ?? '', d.club].join(' '));
 ---
 <a href={athletePath(lang, athlete.id)} class="athlete-card tm-card" aria-label={`${hl ? ui.viewHl : ui.view}: ${d.name}`}
-   data-group={d.group} data-search={search} data-name={d.name} data-order={index} data-reveal style={`--d:${(index % 4) * 0.07}s`}>
+   data-group={grupos.join('|')} data-positions={JSON.stringify(nomes)} data-places={Object.keys(lugares).length ? JSON.stringify(lugares) : undefined} data-search={search} data-name={d.name} data-order={index} data-reveal style={`--d:${(index % 4) * 0.07}s`}>
   <span class="tm-photo" style={d.focus ? `--focus:${d.focus}` : undefined}>
     {d.photo ? (
       <Picture src={d.photo} alt={d.photoAlt || `${d.name}, ${position}`} class="athlete-photo" formats={['webp']}

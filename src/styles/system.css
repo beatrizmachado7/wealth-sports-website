@@ -38,7 +38,7 @@
 .athlete-card.tm-card .tm-photo .athlete-photo{position:static;inset:auto;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 6%);transform-origin:50% 0;filter:saturate(.92);transform:scale(1.04);transition:transform .9s var(--ease),filter .5s ease}
 .athlete-card.tm-card:hover .athlete-photo,.athlete-card.tm-card:focus-visible .athlete-photo{filter:saturate(1.05);transform:scale(1.09)}
 .athlete-card.tm-card .tm-club{white-space:normal;overflow:visible}
-.athlete-card .card-badge{color:var(--c-gold-text)}
+.athlete-card .card-badge{color:var(--c-gold-text);display:flex;margin-top:4px;white-space:nowrap}.athlete-card .card-badge .sep{display:none}
 @media (max-width:520px){.athlete-grid,.roster-section .athlete-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:360px){.athlete-grid,.roster-section .athlete-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.athlete-card{aspect-ratio:auto}}
 /* filtros: texto com fio dourado, sem caixas */
@@ -276,10 +276,6 @@
 .hero-slides img{object-position:center top}
 /* Início (computador): o painel da foto tem proporção 4:5 e a altura do topo, para o jogador aparecer inteiro (sem cortes) */
 @media (min-width:971px){.hero .hero-slides{inset:0 0 0 auto;width:62vw;max-width:none;aspect-ratio:auto}.hero .hero-slides img{object-position:center top;filter:brightness(.9) contrast(1.04);-webkit-mask-image:linear-gradient(to left,#000 55%,rgba(0,0,0,.5) 78%,transparent 94%);mask-image:linear-gradient(to left,#000 55%,rgba(0,0,0,.5) 78%,transparent 94%)}.hero:before{background:linear-gradient(90deg,rgba(5,7,6,.82) 0%,rgba(5,7,6,.4) 35%,rgba(5,7,6,0) 62%)}}
-/* Cartões de atletas: preto e branco, com cor ao passar o cursor */
-.athlete-card.tm-card .tm-photo .athlete-photo{filter:grayscale(1) contrast(1.04);transition:filter .45s ease,transform .9s var(--ease,ease)}
-@media (hover:hover){.athlete-card.tm-card:hover .athlete-photo,.athlete-card.tm-card:focus-visible .athlete-photo{filter:grayscale(0) contrast(1.02)}}
-@media (hover:none){.athlete-card.tm-card:active .athlete-photo{filter:grayscale(0)}}
 @media (prefers-reduced-motion:reduce){.athlete-card.tm-card .tm-photo .athlete-photo{transition:none}}
 /* Perfil: botões externos por baixo de "Ver highlights" */
 .profile-ext{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
@@ -366,6 +362,10 @@ img,picture,video{-webkit-user-drag:none}
 .action[hidden]{display:none}
 /* na Área Técnica mostram-se treinadores: a ligação para os atletas não aparece */
 .talent-map[data-active="Treinadores"]~.talent-all{display:none}
+.talent-field{min-width:0}
+.talent-phrase{margin:clamp(16px,1.6vw,22px) auto 0;max-width:46ch;text-align:center;font:400 clamp(14px,1.05vw,16px)/1.5 var(--font-body);color:#4d4d4d;text-wrap:balance}
+@media (scripting:enabled){.talent-map:not(.is-interactive) .talent-list{display:none}}
+@media (prefers-reduced-motion:reduce){.talent-field{transition:none}}
 .talent-map .tm-pos.is-sec{color:#6d6d6d}
 /* campo pequeno do perfil: posição 1 a dourado; posições 2 e 3 a cinzento */
 .pitch-mini .pm-sec{fill:#8b8983;stroke:none}

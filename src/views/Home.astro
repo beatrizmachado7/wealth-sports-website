@@ -72,7 +72,7 @@ const news = (await getNews()).slice(0, 3);
 
   <section class="section section--light talent-section" id="mapa-de-talentos" data-wc-id="talent" data-wc-label="Mapa de talentos"><div class="shell">
     <SectionBar title={txh('talent.title', ui.featuredTitle)} editId="talent.title" original={ui.featuredTitle} />
-    <TalentMap athletes={athletes} coaches={coaches} lang={lang} />
+    <TalentMap athletes={athletes} coaches={coaches} lang={lang}><p class="talent-phrase" data-wc-field="talent.phrase" data-wc-default={ui.map.phrase}>{tx('talent.phrase', ui.map.phrase)}</p></TalentMap>
     <p class="talent-all" style="margin-top:38px"><a class="text-link" {...WH.link('talent.link', route(lang, 'athletes'))} data-wc-link="talent.link" data-wc-field="talent.link" data-wc-default={ui.seeAll}>{tx('talent.link', ui.seeAll)}</a></p>
   </div></section>
 
