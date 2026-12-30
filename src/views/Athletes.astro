@@ -22,9 +22,6 @@ const PAGE = 12;
     <div class="filter-pills" role="group" aria-label={ui.filter}>
       {groups.map((g, i) => <button type="button" data-filter-group={g} class:list={['filter-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}>{tGroup(lang, g)}</button>)}
     </div>
-    <div class="filter-tools">
-      <label><span class="sr-only">{ui.sort}</span><select id="athlete-sort"><option value="default">{ui.sortFeatured}</option><option value="az">{ui.sortAz}</option><option value="za">{ui.sortZa}</option></select></label>
-    </div>
   </div></section>
   <section class="roster-section" data-wc-id="roster" data-wc-label="Diretório de atletas"><div class="shell">
     <div class="sr-only"><span id="roster-count" role="status" aria-live="polite"></span></div>

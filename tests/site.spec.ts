@@ -45,7 +45,7 @@ test('Páginas têm título, canonical, descrição e um único H1', async ({ pa
   }
 });
 
-test('Plantel: filtros, pesquisa, ordenação e mostrar mais', async ({ page }) => {
+test('Plantel: filtros e mostrar mais', async ({ page }) => {
   await page.goto('/atletas/');
   const visible = page.locator('[data-roster-grid] .athlete-card:visible');
   await expect(visible).toHaveCount(12);
@@ -55,9 +55,6 @@ test('Plantel: filtros, pesquisa, ordenação e mostrar mais', async ({ page }) 
   expect(n).toBeGreaterThan(0);
   for (const g of await visible.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.group))) expect(g).toBe('Guarda-redes');
   await page.getByRole('button', { name: 'Todos' }).click();
-  await page.selectOption('#athlete-sort', 'az');
-  const names = await visible.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.name!));
-  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'pt')));
   await page.click('#load-more');
   expect(await visible.count()).toBeGreaterThan(12);
 });

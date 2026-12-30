@@ -26,8 +26,6 @@ a,button,select,input,textarea,label,summary{-webkit-tap-highlight-color:rgba(16
   /* cartões: «▶ 1 vídeo» passa inteiro para a linha seguinte, sem ponto solto */
   .card-badge{display:flex;margin-top:4px}.card-badge .sep{display:none}
   .form-field select{margin-bottom:8px}
-  /* pesquisa e ordenação em linhas próprias: o texto cabe inteiro com letra de 16 px */
-  .filter-tools{flex-direction:column;align-items:stretch;gap:14px}.filter-tools .filter-search{flex:none;width:100%}.filter-tools label:not(.filter-search){display:block}.filter-tools select{width:100%;max-width:none;min-height:46px}
 }
 
 /* toque: áreas com 44 px, sem aumentar os elementos à vista */

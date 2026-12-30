@@ -120,14 +120,13 @@ test('Mapa ao abrir: campo ao centro, sem atletas; ao escolher, desliza para a e
   }
 });
 
-test('Página Atletas: fotografias a cor, sem pesquisa, filtro Extremos e lugares pedidos', async ({ page }) => {
+test('Página Atletas: fotografias a cor, sem pesquisa nem ordenação, filtro Extremos e lugares pedidos', async ({ page }) => {
   for (const [u, ex, wanted] of [['/atletas/', 'Extremos', 'Extremo'], ['/en/athletes/', 'Wingers', 'Winger']]) {
-    await page.goto(u); await expect(page.locator('#athlete-search, .filter-search')).toHaveCount(0); await expect(page.locator('#athlete-sort')).toBeVisible();
+    await page.goto(u); await expect(page.locator('#athlete-search, .filter-search, .filter-tools, .filters-bar select')).toHaveCount(0);
     expect(await page.locator('.athlete-card .athlete-photo').evaluateAll((e) => e.filter((x) => /grayscale/.test(getComputedStyle(x).filter)).length)).toBe(0);
     const names = () => page.locator('.athlete-card:visible').evaluateAll((e) => e.map((x) => (x as HTMLElement).dataset.name)); const f = (t: string | RegExp) => page.locator('.filter-btn', { hasText: t });
     await f(ex).click(); expect((await names()).slice(0, 2)).toEqual(['Miguel Patrício', 'Rafael Moreira']); expect(await names()).toHaveLength(9); await expect(page.locator('.athlete-card:visible .tm-pos').nth(1)).toHaveText(wanted);
     for (const g of [/^(Defesas|Defenders)$/, /^(Alas|Wing-backs)$/]) { await f(g).click(); expect((await names())[1]).toBe('Rafael Moreira'); } await f(/^(Guarda-redes|Goalkeepers)$/).click(); expect((await names())[1]).toBe('Guilherme Alves');
-    await page.locator('#athlete-sort').selectOption('az'); expect((await names())[0]).toBe('Arnas Voitinovičius');
   }
   await page.goto('/atletas/'); await page.locator('.filter-btn', { hasText: 'Extremos' }).click(); await page.locator('.athlete-card:visible').first().click(); await page.goBack(); await expect(page.locator('.filter-btn.active')).toHaveText('Extremos'); // ao voltar atrás, o filtro mantém-se
 });

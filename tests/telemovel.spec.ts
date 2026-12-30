@@ -43,10 +43,3 @@ test('Cabeçalho: uma altura de 160 px gravada no painel deixa de criar a faixa 
   const st = (h: number) => ({ version: 1, page: 'shell', texts: {}, styles: { 'shell.header': { mobile: { height: h } } }, images: {}, lists: {} });
   expect(visualCss(st(160), SHELL.registry)).not.toContain('160px'); expect(visualCss(st(80), SHELL.registry)).toContain('80px'); void validateState;
 });
-
-for (const dev of ['iPhone SE', 'iPhone 15', 'Pixel 7', 'Galaxy S9+'])
-  test(`${dev}: ordenação dos atletas com o texto inteiro`, async ({ browser }) => {
-    const c = await browser.newContext(ctx(dev)); const page = await c.newPage(); await page.goto('http://localhost:4321/atletas/'); await page.evaluate(() => document.fonts.ready);
-    const r = await page.evaluate(() => { const w = (e: Element, t: string) => { const s = getComputedStyle(e), x = document.createElement('canvas').getContext('2d')!; x.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; return e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - x.measureText(t).width; }; const s = document.querySelector<HTMLSelectElement>('#athlete-sort')!; return [...s.options].map((o) => w(s, o.text)); });
-    for (const f of r) expect(f).toBeGreaterThan(4); await c.close();
-  });
